@@ -3,7 +3,7 @@ import { Model } from 'mongoose';
 import { compact } from 'lodash';
 import { audioPronunciationSchema } from 'src/backend/models/AudioPronunciation';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
-import { IGBO_API_PROJECT_ID } from 'src/backend/config';
+import { IGBO_API_PROJECT_ID, BYTES_TO_SECONDS } from 'src/backend/config';
 import { exampleSchema } from '../models/Example';
 import { wordSchema } from '../models/Word';
 import { wordSuggestionSchema } from '../models/WordSuggestion';
@@ -24,8 +24,6 @@ import { connectDatabase, disconnectDatabase } from '../utils/database';
 import ExampleStyle from '../shared/constants/ExampleStyle';
 import SentenceTypeEnum from '../shared/constants/SentenceTypeEnum';
 import Author from '../shared/constants/Author';
-
-const BYTES_TO_SECONDS = 43800;
 
 const findStat = async ({ type, authorId = Author.SYSTEM, Stat }) => {
   let stat = await Stat.findOne({ type, authorId });

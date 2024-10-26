@@ -9,7 +9,7 @@ import { SidebarProps } from 'react-admin';
 const useStyles = makeStyles(
   (theme) => ({
     root: {
-      height: 'calc(100vh - 3em)',
+      height: '100vh',
     },
     docked: {},
     paper: {},
@@ -24,7 +24,7 @@ const useStyles = makeStyles(
     modal: {},
     fixed: {
       position: 'fixed',
-      height: 'calc(100vh - 3em)',
+      height: '100vh',
       overflowX: 'hidden',
       // hide scrollbar
       scrollbarWidth: 'none',
@@ -36,7 +36,7 @@ const useStyles = makeStyles(
     drawerPaper: {
       position: 'relative',
       width: (props: { open?: boolean }) =>
-        props.open ? get(theme, 'sidebar.width', DRAWER_WIDTH) : get(theme, 'sidebar.closedWidth', CLOSED_DRAWER_WIDTH),
+        props.open ? get(theme, 'sidebar.width', 280) : get(theme, 'sidebar.closedWidth', 50),
       transition: theme.transitions.create('width', {
         easing: theme.transitions.easing.sharp,
         duration: theme.transitions.duration.leavingScreen,

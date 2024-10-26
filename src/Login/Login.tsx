@@ -1,5 +1,5 @@
 import React, { useState, ReactElement, Suspense } from 'react';
-import { Box, Button, Heading, VStack, useDisclosure } from '@chakra-ui/react';
+import { Box, Button, VStack, useDisclosure } from '@chakra-ui/react';
 import UserLoginState from 'src/backend/shared/constants/UserLoginState';
 import GoogleLogin from 'src/Login/components/GoogleLogin';
 import FacebookLogin from 'src/Login/components/FacebookLogin';
@@ -41,8 +41,7 @@ const Login = (): ReactElement => {
         height="full"
         padding={12}
       >
-        <VStack width="full" gap={4} height="100vh" overflow="hidden" maxWidth="400px" justifyContent="center">
-          <Heading>Igbo API Editor Platform</Heading>
+        <VStack width="full" gap={4} height="100vh" overflow="hidden" maxWidth="400px" justifyContent="center" px={1}>
           <GoogleLogin setErrorMessage={setErrorMessage} userLoginState={userLoginState} />
           <FacebookLogin setErrorMessage={setErrorMessage} userLoginState={userLoginState} />
           <OrDivider />
@@ -86,14 +85,6 @@ const Login = (): ReactElement => {
         <div id="recaptcha-container" />
       </Box>
     </Box>
-
-    // <Heading as="h1" fontFamily="Silka" color="white" fontSize="2xl">
-    //         Igbo API Editor Platform
-    //       </Heading>
-
-    //       <Text as="p" color="blue.100" fontSize="md">
-    //         {`© ${moment().year()} Nkọwa okwu. All rights reserved.`}
-    //       </Text>
   );
 };
 

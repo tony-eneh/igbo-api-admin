@@ -4,7 +4,7 @@ import moment from 'moment';
 import getAWSAsset from 'src/utils/getAWSAsset';
 import { JOIN_SLACK_URL } from 'src/Core/constants';
 
-const NkowaokwuImage = getAWSAsset('/images/logo.svg');
+const NkowaokwuImage = getAWSAsset('/images/igboAPIEditorPlatform/sabbi_logo.svg');
 
 const columns = [
   {

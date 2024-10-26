@@ -10,8 +10,8 @@ const Hero = (): ReactElement => (
           The all-in-one platform for data collection and transparency
         </Heading>
         <Text lineHeight="2.5" textAlign="center">
-          Manage your data collection with ease. The Igbo API Editor Platform delivers a powerful suite for data
-          collection, annotating, labeling, managing, and exporting.
+          Manage your data collection with ease. Sabbi delivers a powerful suite for data collection, annotating,
+          labeling, managing, and exporting.
         </Text>
       </VStack>
       <Button

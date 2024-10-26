@@ -3,7 +3,7 @@ import { Button, Hide, HStack, Image, Link } from '@chakra-ui/react';
 import getAWSAsset from 'src/utils/getAWSAsset';
 import { REQUEST_DEMO_URL } from 'src/Core/constants';
 
-const NkowaokwuImage = getAWSAsset('/images/logo.svg');
+const SabbiImage = getAWSAsset('/images/igboAPIEditorPlatform/sabbi.svg');
 
 const NavBar = ({ hideButtons }: { hideButtons?: boolean }): ReactElement => {
   const handleLogin = () => {
@@ -24,7 +24,7 @@ const NavBar = ({ hideButtons }: { hideButtons?: boolean }): ReactElement => {
     >
       <HStack className="w-10/12" justifyContent="space-between">
         <Link href="/home">
-          <Image src={NkowaokwuImage} alt="logo" width="125px" height="40px" />
+          <Image src={SabbiImage} alt="logo" width="125px" height="40px" />
         </Link>
         {hideButtons ? null : (
           <HStack gap={4}>

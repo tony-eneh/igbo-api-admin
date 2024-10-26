@@ -4,9 +4,9 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Toolti
 import { getUserExampleSuggestionRecordings, getUserExampleSuggestionTranslations } from 'src/shared/UserAPI';
 import { UserProfile } from 'src/backend/controllers/utils/interfaces';
 import UserCard from 'src/shared/components/UserCard';
-import { ProjectContext } from 'src/App/contexts/ProjectContext';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 import { FetchedStats } from 'src/Core/Dashboard/components/UserStat/UserStatInterfaces';
+import useProject from 'src/hooks/useProject';
 import IgboSoundboxStats from '../IgboSoundboxStats';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -14,7 +14,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 const UserStat = ({ user }: { user: UserProfile }): ReactElement => {
   const [stats, setStats] = useState<FetchedStats>({});
   const [isLoading, setIsLoading] = useState(true);
-  const project = React.useContext(ProjectContext);
+  const project = useProject();
   const toast = useToast();
 
   useEffect(() => {

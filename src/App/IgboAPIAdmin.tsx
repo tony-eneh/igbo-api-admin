@@ -7,15 +7,16 @@ import { ProjectProvider } from 'src/App/providers/ProjectProvider';
 import dataProvider from 'src/utils/dataProvider';
 import authProvider from 'src/utils/authProvider';
 import { UserProjectPermissionProvider } from 'src/App/providers/UserProjectPermissionProvider';
-import { ProjectContext } from 'src/App/contexts/ProjectContext';
-import { IGBO_API_PROJECT_ID } from 'src/Core/constants';
+import { BillingAccountProvider } from 'src/App/providers/BillingAccountProvider';
+import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
+import useProject from 'src/hooks/useProject';
 import { getResourceObjects, getCustomRouteObjects } from './Resources';
 import Theme from './Theme';
 
 const Resources = memo(() => {
   const [permissions, setPermissions] = useState(usePermissions());
-  const project = React.useContext(ProjectContext);
-  const isIgboAPIProject = project?.id?.toString() === IGBO_API_PROJECT_ID;
+  const project = useProject();
+  const isIgboAPIProject = useIsIgboAPIProject();
   const resources = getResourceObjects(permissions)
     .filter(
       (resource) =>
@@ -47,11 +48,13 @@ const Resources = memo(() => {
 });
 
 const IgboAPIAdmin = (): ReactElement => (
-  <ProjectProvider>
-    <UserProjectPermissionProvider>
-      <Resources />
-    </UserProjectPermissionProvider>
-  </ProjectProvider>
+  <BillingAccountProvider>
+    <ProjectProvider>
+      <UserProjectPermissionProvider>
+        <Resources />
+      </UserProjectPermissionProvider>
+    </ProjectProvider>
+  </BillingAccountProvider>
 );
 
 export default IgboAPIAdmin;

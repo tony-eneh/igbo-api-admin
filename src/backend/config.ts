@@ -13,7 +13,7 @@ export const isAWSProduction = isProduction;
 export const IGBO_API_ROOT =
   !isTesting && isProduction ? 'https://www.igboapi.com/api/v1' : 'http://localhost:8080/api/v1';
 
-// Igbo API Editor Platform
+// Sabbi
 export const IGBO_API_EDITOR_PLATFORM_ROOT =
   !isTesting && isProduction ? 'https://editor.igboapi.com' : 'http://localhost:3030';
 
@@ -90,3 +90,9 @@ export const TWITTER_CONSUMER_KEY = config?.twitter?.consumer_key;
 export const TWITTER_CONSUMER_SECRET = config?.twitter?.consumer_secret;
 export const TWITTER_ACCESS_TOKEN = config?.twitter?.access_token;
 export const TWITTER_ACCESS_TOKEN_SECRET = config?.twitter?.access_token_secret;
+
+// Stripe
+export const STRIPE_SECRET_KEY = config?.stripe?.secret_key;
+
+// Audio
+export const BYTES_TO_SECONDS = 43800;

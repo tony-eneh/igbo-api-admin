@@ -33,6 +33,23 @@ export const getProjectByIdHelper = async ({
 
 /**
  *
+ * @param param0 ownerId is the UserProjectPermission document Id associated with the owner user
+ * @returns Project
+ */
+export const getProjectByOwnerHelper = async ({
+  mongooseConnection,
+  ownerId,
+}: {
+  mongooseConnection: Connection;
+  ownerId: string;
+}): Promise<Interfaces.Project> => {
+  const Project = mongooseConnection.model<Interfaces.Project>('Project', projectSchema);
+
+  return Project.findOne({ ownerId });
+};
+
+/**
+ *
  * @param req Request
  * @param res Response
  * @param next NextFunction
@@ -135,7 +152,6 @@ export const postProject = async (
         visibility: VisibilityType.PRIVATE,
       }),
     );
-    const savedProject = await project.save();
     const userProjectPermissionBody = {
       role: UserRoles.ADMIN,
       firebaseId: user.uid,
@@ -143,11 +159,15 @@ export const postProject = async (
       grantingAdmin: Author.SYSTEM,
     };
 
-    await postUserProjectPermissionHelper({
+    const userProjectPermission = await postUserProjectPermissionHelper({
       mongooseConnection,
       projectId: project.id.toString(),
       body: userProjectPermissionBody,
     });
+
+    project.ownerId = userProjectPermission.id.toString();
+
+    const savedProject = await project.save();
 
     return res.send({ project: savedProject });
   } catch (err) {

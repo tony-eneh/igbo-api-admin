@@ -15,17 +15,23 @@ export const getUserProjectPermissionsHelper = async ({
   mongooseConnection,
   uid,
   status = EntityStatus.ACTIVE,
+  role,
 }: {
   mongooseConnection: Connection;
   uid: string;
   status?: EntityStatus.ACTIVE;
+  role?: UserRoles;
 }): Promise<UserProjectPermission[]> => {
   const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
     'UserProjectPermission',
     userProjectPermissionSchema,
   );
 
-  return UserProjectPermission.find({ firebaseId: uid, ...(status === EntityStatus.UNSPECIFIED ? {} : { status }) });
+  return UserProjectPermission.find({
+    firebaseId: uid,
+    ...(status === EntityStatus.UNSPECIFIED ? {} : { status }),
+    ...(role ? { role } : {}),
+  });
 };
 
 /**

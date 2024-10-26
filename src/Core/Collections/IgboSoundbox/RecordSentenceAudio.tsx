@@ -10,7 +10,7 @@ import ResourceNavigationController from 'src/Core/Collections/components/Resour
 import { API_ROUTE } from 'src/shared/constants';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
-import { UserProjectPermissionContext } from 'src/App/contexts/UserProjectPermissionContext';
+import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import Completed from '../components/Completed';
 import EmptyExamples from './EmptyExamples';
@@ -30,7 +30,7 @@ const RecordSentenceAudio = ({
   const isCompleteEnabled =
     !isUploading && pronunciations.some((pronunciation) => pronunciation) && visitedLastExampleIndex;
   const toast = useToast();
-  const userProjectPermission = React.useContext(UserProjectPermissionContext);
+  const userProjectPermission = useUserProjectPermission();
 
   const handlePronunciation = (audioData) => {
     const updatedPronunciations = [...pronunciations];

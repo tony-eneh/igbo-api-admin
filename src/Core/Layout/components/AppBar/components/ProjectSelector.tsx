@@ -4,14 +4,14 @@ import { Box, Button, HStack, Tooltip, useDisclosure } from '@chakra-ui/react';
 import { ChevronDownIcon } from '@chakra-ui/icons';
 import { usePermissions } from 'react-admin';
 import { LuVenetianMask } from 'react-icons/lu';
-import { ProjectContext } from 'src/App/contexts/ProjectContext';
 import ProjectSelectorModal from 'src/Core/Layout/components/AppBar/components/ProjectSelectorModal';
 import CreateProjectDrawer from 'src/Core/Layout/components/AppBar/components/CreateProjectDrawer';
 import { hasPlatformAdminPermissions } from 'src/shared/utils/permissions';
+import useProject from 'src/hooks/useProject';
 
 const ProjectSelector = (): ReactElement => {
   const permissions = usePermissions();
-  const project = React.useContext(ProjectContext);
+  const project = useProject();
   const { isOpen, onClose, onOpen } = useDisclosure();
   const { isOpen: isCreateProjectOpen, onClose: onCreateProjectClose, onOpen: onCreateProjectOpen } = useDisclosure();
 
@@ -40,7 +40,7 @@ const ProjectSelector = (): ReactElement => {
         rightIcon={<ChevronDownIcon />}
         backgroundColor="transparent"
         borderWidth="1px"
-        borderColor="blue.400"
+        borderColor="gray.400"
         color="gray.700"
         _hover={{ backgroundColor: 'transparent' }}
         _active={{ backgroundColor: 'transparent' }}

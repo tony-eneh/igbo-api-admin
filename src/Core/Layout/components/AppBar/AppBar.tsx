@@ -1,26 +1,16 @@
 import React, { ReactElement } from 'react';
-import { AppBar as DefaultAppBar } from 'react-admin';
-import { Heading } from '@chakra-ui/react';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { Heading, HStack, Show } from '@chakra-ui/react';
 import ProjectSelector from 'src/Core/Layout/components/AppBar/components/ProjectSelector';
+import ToggleSidebarButton from 'src/shared/components/buttons/ToggleSidebarButton';
 
-const AppBar = ({ notifications, ...props }: { notifications: Interfaces.Notification[] }): ReactElement => (
-  <DefaultAppBar
-    sx={{
-      '& .RaAppBar-title': {
-        flex: 1,
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        color: 'var(--chakra-colors-gray-700)',
-      },
-    }}
-    {...props}
-    userMenu={false}
-  >
-    <Heading fontFamily="Silka" fontSize="lg" flex={1} id="react-admin-title" color="white" />
+const AppBar = (): ReactElement => (
+  <HStack width="full" justifyContent="space-between" p={4}>
+    <Show below="md">
+      <ToggleSidebarButton />
+    </Show>
+    <Heading fontFamily="Silka" fontSize="lg" flex={1} id="react-admin-title" />
     <ProjectSelector />
-  </DefaultAppBar>
+  </HStack>
 );
 
 export default AppBar;

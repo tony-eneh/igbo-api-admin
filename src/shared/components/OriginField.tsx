@@ -27,8 +27,8 @@ const sourceFieldConfig = {
     color: 'orange',
   },
   [SuggestionSourceEnum.INTERNAL]: {
-    badge: 'Igbo API Editor Platform',
-    description: 'This suggestion came from the internal Igbo API Editor Platform',
+    badge: 'Sabbi',
+    description: 'This suggestion came from the internal Sabbi',
     color: 'gray',
   },
 };

@@ -4,7 +4,7 @@ import UserLoginState from 'src/backend/shared/constants/UserLoginState';
 
 const AlreadyHaveAnAccount = ({ onClick }: { onClick: (value: UserLoginState) => () => void }): ReactElement => (
   <Box className="w-full">
-    <Text mt={2} fontWeight="bold">
+    <Text my={2} fontWeight="bold">
       Already have an account?
     </Text>
     <Button

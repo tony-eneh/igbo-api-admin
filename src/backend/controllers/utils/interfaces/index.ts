@@ -1,3 +1,4 @@
+export * from './billingAccountInterfaces';
 export * from './corpusInterfaces';
 export * from './corpusSuggestionInterfaces';
 export * from './datasetExportInterfaces';

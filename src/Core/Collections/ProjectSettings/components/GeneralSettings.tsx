@@ -1,7 +1,6 @@
 import React, { ReactElement, useState } from 'react';
 import { Textarea, useToast } from '@chakra-ui/react';
 import Select from 'react-select';
-import { ProjectContext } from 'src/App/contexts/ProjectContext';
 import SettingsLayout from 'src/Core/components/SettingsLayout';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import ProjectLabels from 'src/backend/shared/constants/ProjectLabels';
@@ -10,10 +9,11 @@ import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import { assign, compact, flow } from 'lodash';
 import { putCurrentProject } from 'src/shared/ProjectAPI';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
+import useProject from 'src/hooks/useProject';
 
 const GeneralSettings = (): ReactElement => {
   const [isLoading, setIsLoading] = useState(false);
-  const project = React.useContext(ProjectContext);
+  const project = useProject();
   const toast = useToast();
 
   const formOptions = [

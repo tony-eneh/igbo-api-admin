@@ -6,12 +6,13 @@ import ContactSupport from 'src/Core/Dashboard/components/ContactSupport';
 import Settings from 'src/Core/Layout/components/Settings';
 import { getUserProfile } from 'src/shared/UserAPI';
 import { UserProfile } from 'src/backend/controllers/utils/interfaces';
-import { UserProjectPermissionContext } from 'src/App/contexts/UserProjectPermissionContext';
+import Billing from 'src/Core/Dashboard/components/Billing';
+import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
 
 const auth = getAuth();
 const Profile = (): ReactElement => {
   const [user, setUser] = useState<UserProfile>(null);
-  const userProjectPermission = React.useContext(UserProjectPermissionContext);
+  const userProjectPermission = useUserProjectPermission();
 
   useEffect(() => {
     (async () => {
@@ -20,10 +21,11 @@ const Profile = (): ReactElement => {
     })();
   }, []);
 
-  const tabLabels = ['General', 'Account', 'Support'];
+  const tabLabels = ['General', 'Account', 'Billing', 'Support'];
   const tabPanels = [
     user ? <UserStat user={user} /> : null,
     user ? <AccountSettings user={user} triggerRefetch={userProjectPermission.triggerRefetch} /> : null,
+    user ? <Billing /> : null,
     <ContactSupport />,
   ];
 

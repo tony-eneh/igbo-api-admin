@@ -75,6 +75,7 @@
     "react-select": "^5.8.0",
     "remove-accents": "^0.4.2",
     "string-similarity": "^4.0.3",
+    "stripe": "^17.2.1",
     "tailwindcss": "^1.9.6",
     "twit": "^2.2.11",
     "twitter-api-v2": "^1.12.2",
