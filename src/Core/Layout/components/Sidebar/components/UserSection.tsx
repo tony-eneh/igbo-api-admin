@@ -3,13 +3,13 @@ import { Avatar, Divider, HStack, IconButton, Text, Tooltip, VStack } from '@cha
 import { FiLogOut } from 'react-icons/fi';
 import { useLogout } from 'react-admin';
 import { getAuth } from 'firebase/auth';
-import { UserProjectPermissionContext } from 'src/App/contexts/UserProjectPermissionContext';
 import UserRoleLabels from 'src/backend/shared/constants/UserRoleLabels';
+import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
 
 const auth = getAuth();
 const UserSection = ({ toggleSidebar }: { toggleSidebar?: () => void }): React.ReactElement => {
   const { currentUser } = auth;
-  const userProjectPermission = React.useContext(UserProjectPermissionContext);
+  const userProjectPermission = useUserProjectPermission();
   const logout = useLogout();
 
   const handleNavigateToProfile = () => {

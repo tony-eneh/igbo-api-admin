@@ -1,7 +1,12 @@
 import { getAuth, updateProfile, User } from 'firebase/auth';
 import { camelCase, pick } from 'lodash';
 import network from 'src/Core/Dashboard/network';
-import { UserProfile, UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
+import {
+  BillingHistory,
+  UserProfile,
+  UserProjectPermission,
+  BillingAccountData,
+} from 'src/backend/controllers/utils/interfaces';
 import DialectEnum from 'src/backend/shared/constants/DialectEnum';
 import StatTypes from 'src/backend/shared/constants/StatTypes';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
@@ -71,6 +76,44 @@ export const getUserStats = async (): Promise<{ [key: string]: number }> => {
     {} as { [key: string]: number },
   );
   return stats;
+};
+
+// Billing Account
+
+export const getUserBillingAccount = async (): Promise<BillingAccountData> => {
+  const { data: result } = await request<{ billingAccount: BillingAccountData }>({
+    method: 'GET',
+    url: `${Collection.BILLING_ACCOUNTS}`,
+  });
+  return result.billingAccount;
+};
+
+export const getUserBillingHistory = async (): Promise<BillingHistory[]> => {
+  const { data: result } = await request<{ billingHistory: BillingHistory[] }>({
+    method: 'GET',
+    url: `${Collection.BILLING_ACCOUNTS}/history`,
+  });
+
+  return result.billingHistory;
+};
+
+export const createCheckoutSession = async (productId: string): Promise<void> => {
+  const { data: result } = await request<{ url: string }>({
+    method: 'POST',
+    url: 'create-checkout-session',
+    data: {
+      productId,
+    },
+  });
+  window.location.replace(result.url);
+};
+
+export const createPortalSession = async (): Promise<void> => {
+  const { data: result } = await request<{ url: string }>({
+    method: 'POST',
+    url: 'create-portal-session',
+  });
+  window.location.replace(result.url);
 };
 
 // User Stats on Profile

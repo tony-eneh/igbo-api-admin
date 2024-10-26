@@ -1,11 +1,10 @@
-import React from 'react';
 import { compact } from 'lodash';
-import { ProjectContext } from 'src/App/contexts/ProjectContext';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { DataEntryFlowOption } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
 import { getEditingOptions } from 'src/Core/Dashboard/utils/getEditingOptions';
 import { getCrowdsourcingOptions } from 'src/Core/Dashboard/utils/getCrowdsourcingOptions';
 import { getUserOptions } from 'src/Core/Dashboard/utils/getUserOptions';
+import useProject from 'src/hooks/useProject';
 
 export const getDashboardOptions = ({
   permissions,
@@ -17,7 +16,7 @@ export const getDashboardOptions = ({
   showSelfIdentify: boolean;
 }): DataEntryFlowOption[] => {
   if (!permissions.permissions?.role) return [];
-  const project = React.useContext(ProjectContext);
+  const project = useProject();
 
   const options = getUserOptions({ showSelfIdentify });
 

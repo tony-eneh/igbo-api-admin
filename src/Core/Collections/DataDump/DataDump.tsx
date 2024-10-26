@@ -44,7 +44,6 @@ const isDataCollectionLink = 'http://localhost:3030/#/exampleSuggestions';
 
 const DataDump = (): ReactElement => {
   const [textareaValue, setTextareaValue] = useState('');
-  const [selectedLanguage, setSelectedLanguage] = useState<LanguageEnum>();
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
   const [successes, setSuccesses] = useState<StatusType[][]>([]);
   const [failures, setFailures] = useState([]);
@@ -76,14 +75,11 @@ const DataDump = (): ReactElement => {
   const {
     control,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm({
     defaultValues: {
-      title: '',
-      description: '',
-      types: [],
-      languages: [],
-      license: null,
+      language: LanguageEnum.UNSPECIFIED,
     },
     ...DataDumpResolver(),
     mode: 'onChange',
@@ -166,7 +162,7 @@ const DataDump = (): ReactElement => {
         isOpen={isConfirmationOpen}
         view={Views.SHOW}
         actionHelpers={{
-          data: { file: fileData, text: textareaValue, language: selectedLanguage },
+          data: { file: fileData, text: textareaValue, language: getValues()?.language?.value },
           onProgressFailure,
           onProgressSuccess,
         }}
@@ -219,7 +215,6 @@ const DataDump = (): ReactElement => {
                       options={Object.values(LanguageLabels).filter(
                         (label) => label.value !== LanguageEnum.UNSPECIFIED,
                       )}
-                      onChange={({ value }) => setSelectedLanguage(value)}
                     />
                   )}
                 />

@@ -143,7 +143,7 @@ const CreateProjectSteps = (): ReactElement => {
                 <Select
                   {...props}
                   className="w-full"
-                  placeholder="Select a language"
+                  placeholder="Select a license"
                   options={compact(
                     Object.values(LicenseType)
                       .filter((license) => license !== LicenseType.UNSPECIFIED)

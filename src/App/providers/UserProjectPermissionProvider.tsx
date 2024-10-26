@@ -1,18 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { getAuth } from 'firebase/auth';
-import { ProjectContext } from 'src/App/contexts/ProjectContext';
-import { UserProjectPermissionContext } from 'src/App/contexts/UserProjectPermissionContext';
+import {
+  UserProjectPermissionContext,
+  DEFAULT_USER_PROJECT_PERMISSION,
+} from 'src/App/contexts/UserProjectPermissionContext';
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
 import { getUserProjectPermission } from 'src/shared/ProjectAPI';
 import PlatformAdminUids from 'src/backend/shared/constants/PlatformAdminUids';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
+import useProject from 'src/hooks/useProject';
 
 const auth = getAuth();
 export const UserProjectPermissionProvider = ({ children }: React.PropsWithChildren): React.ReactElement => {
   const [isLoading, setIsLoading] = useState(true);
   const [userProjectPermission, setUserProjectPermission] = useState<UserProjectPermission | null>(null);
-  const project = React.useContext(ProjectContext);
+  const project = useProject();
   const isPlatformAdmin = PlatformAdminUids.includes(auth.currentUser?.uid);
 
   // Waits for project to be fetched to avoid duplicating UserProjectPermission object for user
@@ -39,7 +42,9 @@ export const UserProjectPermissionProvider = ({ children }: React.PropsWithChild
   }, [project]);
 
   return (
-    <UserProjectPermissionContext.Provider value={{ ...(userProjectPermission ?? {}), triggerRefetch: refetch }}>
+    <UserProjectPermissionContext.Provider
+      value={{ ...(userProjectPermission ?? DEFAULT_USER_PROJECT_PERMISSION), triggerRefetch: refetch }}
+    >
       {!isLoading ? children : null}
     </UserProjectPermissionContext.Provider>
   );

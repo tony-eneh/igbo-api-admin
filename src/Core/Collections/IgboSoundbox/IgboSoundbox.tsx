@@ -3,8 +3,8 @@ import { Hide } from '@chakra-ui/react';
 import queryString from 'query-string';
 import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
 import useBeforeWindowUnload from 'src/hooks/useBeforeWindowUnload';
-import { ProjectContext } from 'src/App/contexts/ProjectContext';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
+import useProject from 'src/hooks/useProject';
 import RecordSentenceAudio from './RecordSentenceAudio';
 import VerifySentenceAudio from './VerifySentenceAudio';
 import TranslateSentences from './TranslateSentences';
@@ -76,7 +76,7 @@ const IgboSoundboxRouteManager = ({
 const IgboSoundbox = (): ReactElement => {
   const [currentView, setCurrentView] = useState<IgboSoundboxViews>();
   const [isDirty, setIsDirty] = useState(false);
-  const project = React.useContext(ProjectContext);
+  const project = useProject();
 
   useEffect(() => {
     setIsDirty(false);

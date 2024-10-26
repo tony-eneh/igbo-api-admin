@@ -3,7 +3,7 @@ import EntityStatus from 'src/backend/shared/constants/EntityStatus';
 import LicenseType from 'src/backend/shared/constants/LicenseType';
 import VisibilityType from 'src/backend/shared/constants/VisibilityType';
 
-export const ProjectContext = React.createContext({
+export const DEFAULT_PROJECT = {
   id: '',
   title: '',
   description: '',
@@ -12,5 +12,7 @@ export const ProjectContext = React.createContext({
   license: LicenseType.UNSPECIFIED,
   languages: [],
   types: [],
-  triggerRefetch: () => null,
-});
+  triggerRefetch: (): null => null,
+};
+
+export const ProjectContext = React.createContext(DEFAULT_PROJECT);

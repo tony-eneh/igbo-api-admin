@@ -3,7 +3,7 @@ import EntityStatus from 'src/backend/shared/constants/EntityStatus';
 import GenderEnum from 'src/backend/shared/constants/GenderEnum';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 
-export const UserProjectPermissionContext = React.createContext({
+export const DEFAULT_USER_PROJECT_PERMISSION = {
   _id: '',
   id: '',
   status: EntityStatus.UNSPECIFIED,
@@ -16,5 +16,7 @@ export const UserProjectPermissionContext = React.createContext({
   languages: [],
   gender: GenderEnum.UNSPECIFIED,
   age: new Date(),
-  triggerRefetch: () => null,
-});
+  triggerRefetch: (): null => null,
+};
+
+export const UserProjectPermissionContext = React.createContext(DEFAULT_USER_PROJECT_PERMISSION);

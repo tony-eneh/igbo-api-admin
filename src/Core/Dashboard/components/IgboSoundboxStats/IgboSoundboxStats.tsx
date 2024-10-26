@@ -116,7 +116,7 @@ const IgboSoundboxStats = ({ stats }: { stats: FetchedStats }): ReactElement => 
               <Box>
                 <Text fontFamily="heading">Price to be paid to the user:</Text>
                 <chakra.span fontFamily="heading">
-                  {calculatePayment(contributedStats[0].totalCount, contributedStats[1].totalCount)}
+                  {calculatePayment(contributedStats[0]?.totalCount || 0, contributedStats[1]?.totalCount || 0)}
                 </chakra.span>
               </Box>
             ) : null}

@@ -18,7 +18,7 @@ import { API_ROUTE } from 'src/shared/constants';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import { UserProjectPermissionContext } from 'src/App/contexts/UserProjectPermissionContext';
+import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
 import SandboxAudioReviewer from './SandboxAudioReviewer';
 import Completed from '../components/Completed';
 import EmptyExamples from './EmptyExamples';
@@ -41,7 +41,8 @@ const VerifySentenceAudio = ({
   const isCompleteEnabled =
     !isUploading && reviews.some(({ reviews }) => compact(Object.values(reviews)).length) && visitedLastReviewIndex;
   const toast = useToast();
-  const userProjectPermission = React.useContext(UserProjectPermissionContext);
+  const userProjectPermission = useUserProjectPermission();
+
   const currentExample = Array.isArray(examples)
     ? examples[exampleIndex] || DEFAULT_CURRENT_EXAMPLE
     : DEFAULT_CURRENT_EXAMPLE;

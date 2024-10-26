@@ -17,9 +17,9 @@ import { API_ROUTE } from 'src/shared/constants';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import { UserProjectPermissionContext } from 'src/App/contexts/UserProjectPermissionContext';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import RecorderBase from 'src/shared/components/views/components/AudioRecorder/RecorderBase';
+import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
 import Completed from '../components/Completed';
 import EmptyExamples from './EmptyExamples';
 import { SentenceTranslation, SentenceTranslationPayload } from './types/SoundboxInterfaces';
@@ -42,7 +42,7 @@ const TranslateSentences = ({
   const [isComplete, setIsComplete] = useState(false);
   const [exampleIndex, setExampleIndex] = useState(-1);
   const [visitedLastReviewIndex, setVisitedLastReviewIndex] = useState(false);
-  const userProjectPermission = React.useContext(UserProjectPermissionContext);
+  const userProjectPermission = useUserProjectPermission();
   const isCompleteEnabled =
     !isUploading &&
     translations.some(({ translations }) => compact(Object.values(translations)).length) &&

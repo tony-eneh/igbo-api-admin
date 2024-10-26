@@ -1,6 +1,35 @@
 import React, { ReactElement } from 'react';
-import { Button, Heading, Text, VStack, chakra } from '@chakra-ui/react';
+import { Badge, Button, HStack, Heading, Text, VStack, chakra } from '@chakra-ui/react';
 import { LuCheckCircle2 } from 'react-icons/lu';
+import moment from 'moment';
+import { noop } from 'lodash';
+import StripeProductEnum from 'src/backend/shared/constants/StripeProductEnum';
+import { createCheckoutSession, createPortalSession } from 'src/shared/UserAPI';
+import useBillingAccount from 'src/hooks/useBillingAccount';
+
+const PricingCardButton = ({
+  isPrimary,
+  onClick,
+  isActive,
+  buttonLabel,
+}: {
+  isPrimary: boolean;
+  onClick?: () => void;
+  isActive: boolean;
+  buttonLabel: string;
+}) => (
+  <Button
+    width="full"
+    variant={isPrimary ? 'primary' : ''}
+    {...(onClick ? { onClick } : {})}
+    isDisabled={isActive}
+    disabled={isActive}
+    pointerEvents={isActive ? 'none' : 'auto'}
+    type="submit"
+  >
+    {isActive ? 'Current plan' : buttonLabel}
+  </Button>
+);
 
 const PricingCard = ({
   title,
@@ -10,6 +39,9 @@ const PricingCard = ({
   buttonLabel,
   isPrimary = true,
   onClick,
+  isActive,
+  productId,
+  connectBilling = false,
 }: {
   title: string;
   pricing: string;
@@ -18,33 +50,64 @@ const PricingCard = ({
   buttonLabel: string;
   isPrimary: boolean;
   onClick: () => void;
-}): ReactElement => (
-  <VStack borderRadius="lg" py={12} px={6} borderWidth="1px" borderColor="gray.300" gap={4} alignItems="start">
-    <VStack alignItems="start" gap={2}>
-      <Heading fontSize="2xl" fontWeight="normal">
-        {title}
-      </Heading>
-      <Text fontSize="4xl" fontWeight="medium">
-        {pricing}
-      </Text>
-      <Text fontSize="xl" textAlign="center">
-        {subtitle}
-      </Text>
-    </VStack>
-    <VStack alignItems="start" gap={2}>
-      {features.map(({ text }) => (
-        <Text textAlign="left">
-          <chakra.span mr={2}>
-            <LuCheckCircle2 style={{ display: 'inline' }} />
-          </chakra.span>
-          {text}
+  isActive: boolean;
+  productId: StripeProductEnum;
+  connectBilling: boolean;
+}): ReactElement => {
+  const billingAccount = useBillingAccount();
+  const isBillingAccountActive = billingAccount.isActive;
+
+  return (
+    <VStack borderRadius="lg" py={12} px={6} borderWidth="1px" borderColor="gray.300" gap={4} alignItems="start">
+      <VStack alignItems="start" gap={2} width="full">
+        <HStack width="full" justifyContent="space-between">
+          <Heading fontSize="2xl" fontWeight="normal">
+            {title}
+          </Heading>
+          {isActive ? (
+            <HStack gap={2}>
+              {billingAccount.cancelAtPeriodEnd ? (
+                <Badge>Cancels {moment.unix(billingAccount.currentPeriodEnd).format('MMM D')}</Badge>
+              ) : null}
+              <Badge colorScheme="green">Active</Badge>
+            </HStack>
+          ) : null}
+        </HStack>
+        <Text fontSize="3xl" fontWeight="medium">
+          {pricing}
         </Text>
-      ))}
+        <Text fontSize="xl" textAlign="left">
+          {subtitle}
+        </Text>
+      </VStack>
+      <VStack alignItems="start" gap={2}>
+        {features.map(({ text }) => (
+          <Text textAlign="left">
+            <chakra.span mr={2}>
+              <LuCheckCircle2 style={{ display: 'inline' }} color="var(--chakra-colors-green-300)" />
+            </chakra.span>
+            {text}
+          </Text>
+        ))}
+      </VStack>
+      {connectBilling ? (
+        <PricingCardButton
+          isPrimary={isPrimary}
+          onClick={() =>
+            productId === StripeProductEnum.PRO && !isActive
+              ? createCheckoutSession(productId)
+              : isBillingAccountActive
+              ? createPortalSession()
+              : noop
+          }
+          isActive={isActive}
+          buttonLabel={isBillingAccountActive ? 'Manage plan' : buttonLabel}
+        />
+      ) : (
+        <PricingCardButton isPrimary={isPrimary} onClick={onClick} isActive={isActive} buttonLabel={buttonLabel} />
+      )}
     </VStack>
-    <Button width="full" variant={isPrimary ? 'primary' : ''} onClick={onClick}>
-      {buttonLabel}
-    </Button>
-  </VStack>
-);
+  );
+};
 
 export default PricingCard;

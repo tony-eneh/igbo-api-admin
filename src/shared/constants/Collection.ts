@@ -18,6 +18,7 @@ enum Collection {
   STATS = 'stats',
   PROJECTS = 'projects',
   INVITES = 'invites',
+  BILLING_ACCOUNTS = 'billingAccounts',
 }
 
 export default Collection;

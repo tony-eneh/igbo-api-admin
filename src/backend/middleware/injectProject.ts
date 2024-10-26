@@ -4,9 +4,9 @@ import { getProjectByIdHelper } from 'src/backend/controllers/projects';
 
 /**
  *
- * @param req
- * @param res
- * @param next
+ * @param req Request
+ * @param res Response
+ * @param next NextFunction
  * @returns Injects the associated project. All requests must specify which project it's using
  */
 const injectProject = async (

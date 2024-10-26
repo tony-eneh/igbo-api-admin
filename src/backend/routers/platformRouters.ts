@@ -12,6 +12,7 @@ import mergerRouter from 'src/backend/routers/mergerRouter';
 import adminRouter from 'src/backend/routers/adminRouter';
 import platformAdminRouter from 'src/backend/routers/platformAdminRouter';
 import openRouter from 'src/backend/routers/openRouter';
+import billingAccountRouter from 'src/backend/routers/billingAccountRouter';
 
 const platformRouters = express.Router();
 
@@ -24,6 +25,7 @@ platformRouters.use(authentication);
 
 // Before injecting project or user project permission to request projects first
 platformRouters.use(projectsRouter);
+platformRouters.use(billingAccountRouter);
 
 platformRouters.use(injectProject, injectUserProjectPermission);
 platformRouters.use(apiRouter);

@@ -152,9 +152,12 @@ const theme = createTheme({
       content: {
         backgroundColor: 'var(--chakra-colors-white) !important',
         marginLeft: 'var(--chakra-sizes-0)',
-        padding: '0 var(--chakra-sizes-4) var(--chakra-sizes-12) !important',
+        padding: '0 !important',
         overflowY: 'scroll',
         height: '100vh',
+        '& .list-page:first-child': {
+          padding: '0 var(--chakra-sizes-4) var(--chakra-sizes-12) !important',
+        },
       },
       contentWithSidebar: {
         backgroundColor: 'var(--chakra-colors-white)',
@@ -180,7 +183,7 @@ const theme = createTheme({
       root: {
         color: 'var(--chakra-colors-gray-600)',
         margin: 'var(--chakra-sizes-2) 0',
-        borderRadius: '10px',
+        borderRadius: '6px',
         '&:focus': {
           color: 'var(--chakra-colors-blue-500)',
         },
@@ -189,8 +192,12 @@ const theme = createTheme({
       },
       active: {
         color: 'var(--chakra-colors-blue-500)',
-        backgroundColor: 'var(--chakra-colors-blue-100)',
+        backgroundColor: 'none !important',
         '&:hover': {
+          color: 'var(--chakra-colors-blue-500)',
+          backgroundColor: 'var(--chakra-colors-blue-100)',
+        },
+        '& .MuiListItemIcon-root': {
           color: 'var(--chakra-colors-blue-500)',
         },
       },
