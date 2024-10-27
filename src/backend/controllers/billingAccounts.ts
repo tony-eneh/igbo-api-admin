@@ -36,6 +36,10 @@ export const getPopulatedBillingAccountByUserHelper = async ({
 }): Promise<Interfaces.OutgoingBillingAccount> => {
   const billingAccount = await getBillingAccountByUserHelper({ mongooseConnection, uid });
 
+  if (!billingAccount) {
+    return null;
+  }
+
   const subscriptions = await stripe.subscriptions.list({
     customer: billingAccount.toJSON().stripeId,
     limit: 1,
@@ -112,7 +116,7 @@ export const getBillingAccount = async (
       });
 
       billingAccount = {
-        ...newBillingAccount.toJSON(),
+        ...assign(newBillingAccount.toJSON()),
         productId: '',
         isActive: false,
       };

@@ -9,6 +9,7 @@ import { isProduction, IGBO_API_PROJECT_ID } from 'src/backend/config';
 import { postUserProjectPermissionHelper } from 'src/backend/controllers/userProjectPermissions';
 import Author from 'src/backend/shared/constants/Author';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
+import { postBillingAccountHelper } from 'src/backend/controllers/billingAccounts';
 import { sendNewUserNotification } from '../controllers/email';
 import { incrementTotalUserStat, decrementTotalUserStat } from '../controllers/stats';
 import { findUsers } from '../controllers/users';
@@ -80,10 +81,17 @@ const handleCreateDefaultUserProjectPermission = async ({
 /* Creates a user account and assigns the role to 'user' */
 export const onCreateUserAccount = functions.auth.user().onCreate(async (user) => {
   try {
+    const mongooseConnection = await connectDatabase();
     const role = assignUserRole(user);
 
     await admin.auth().setCustomUserClaims(user.uid, role);
     await sendNewUserNotification({ newUserEmail: user.email });
+    await postBillingAccountHelper({
+      mongooseConnection,
+      uid: user.uid,
+      displayName: user.displayName,
+      email: user.email,
+    });
     await incrementTotalUserStat();
     await handleCreateDefaultUserProjectPermission({ firebaseId: user.uid, email: user.email });
 
