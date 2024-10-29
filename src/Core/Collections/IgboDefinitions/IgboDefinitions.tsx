@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, ReactElement } from 'react';
 import { compact, noop } from 'lodash';
 import { Box, Heading, Input, Link, Spinner, Text, useToast } from '@chakra-ui/react';
-import { ArrowBackIcon, ArrowForwardIcon, ExternalLinkIcon } from '@chakra-ui/icons';
+import { LuArrowLeft, LuArrowRight, LuExternalLink } from 'react-icons/lu';
 import { usePermissions } from 'react-admin';
 import { ActivityButton, Card } from 'src/shared/primitives';
 import { IGBO_DEFINITIONS_STANDARDS_DOC } from 'src/Core/constants';
@@ -119,7 +119,7 @@ const IgboDefinitions = (): ReactElement => {
           Each Igbo definition must follow our{' '}
           <Link textDecoration="underline" href={IGBO_DEFINITIONS_STANDARDS_DOC} target="_blank">
             Igbo Definitions Standards
-            <ExternalLinkIcon boxSize="3" ml={1} />
+            <LuExternalLink ml={1} />
           </Link>{' '}
           document.
         </Text>
@@ -165,7 +165,7 @@ const IgboDefinitions = (): ReactElement => {
           <ActivityButton
             tooltipLabel="Previous Igbo definition"
             onClick={currentCardIndex === 0 ? noop : handlePrevious}
-            icon={<ArrowBackIcon color="gray" />}
+            icon={<LuArrowLeft color="gray" />}
             aria-label="Previous Igbo definition"
             isDisabled={currentCardIndex === 0}
             left={0}
@@ -181,7 +181,7 @@ const IgboDefinitions = (): ReactElement => {
             tooltipLabel="Next Igbo definition"
             onClick={currentCardIndex === wordSuggestions.length - 1 ? noop : handleNext}
             variant="primary"
-            icon={<ArrowForwardIcon color="white" />}
+            icon={<LuArrowRight color="white" />}
             aria-label="Next Igbo definition"
             isDisabled={currentCardIndex === wordSuggestions.length - 1}
             right={0}

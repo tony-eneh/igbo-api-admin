@@ -1,7 +1,7 @@
-import React, { ReactElement } from 'react';
 import { HStack, Text } from '@chakra-ui/react';
+import React, { ReactElement } from 'react';
+import { LuChevronRight } from 'react-icons/lu';
 import { FilterConfig } from 'src/shared/components/FiltersModal/configs/filterConfigInterfaces';
-import { ChevronRightIcon } from '@chakra-ui/icons';
 
 const RenderConfigOption = ({
   config,
@@ -26,7 +26,7 @@ const RenderConfigOption = ({
       {config.icon}
       <Text fontWeight="medium">{config.title}</Text>
     </HStack>
-    <ChevronRightIcon />
+    <LuChevronRight />
   </HStack>
 );
 

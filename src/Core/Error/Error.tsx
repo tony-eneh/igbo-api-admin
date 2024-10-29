@@ -1,24 +1,24 @@
-import React, { ReactElement } from 'react';
-import { Title } from 'react-admin';
 import {
   Accordion,
-  AccordionItem,
   AccordionButton,
-  AccordionPanel,
   AccordionIcon,
+  AccordionItem,
+  AccordionPanel,
   Box,
   Button,
-  Text,
   Link,
+  Text,
 } from '@chakra-ui/react';
-import { WarningIcon, RepeatClockIcon } from '@chakra-ui/icons';
+import React, { ReactElement } from 'react';
+import { Title } from 'react-admin';
+import { LuFileWarning, LuRepeat } from 'react-icons/lu';
 import { SOFTWARE_ENGINEERS_SLACK_CHANNEL } from '../constants';
 
 const Error = ({ errorInfo }: { errorInfo: any }): ReactElement => (
   <Box className="flex flex-col justify-center items-center text-center pt-6 lg:py-12 lg:px-6">
     <Box className="w-11/12 lg:w-8/12">
       <Title title="An Error Occurred" />
-      <WarningIcon w={12} h={12} color="red.500" />
+      <LuFileWarning w={12} h={12} color="red.500" />
       <Text fontSize="4xl">Uh oh! Something went wrong on this page</Text>
       <Text fontSize="2xl">
         {'Try logging out and refreshing the page. If the problem persists, please reach out to our '}
@@ -40,7 +40,7 @@ const Error = ({ errorInfo }: { errorInfo: any }): ReactElement => (
         </Accordion>
       )}
       <Box>
-        <Button onClick={() => window.history.go(-1)} leftIcon={<RepeatClockIcon />} variant="primary">
+        <Button onClick={() => window.history.go(-1)} leftIcon={<LuRepeat />} variant="primary">
           Go back
         </Button>
       </Box>

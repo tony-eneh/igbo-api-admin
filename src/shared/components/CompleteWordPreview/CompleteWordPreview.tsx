@@ -1,28 +1,22 @@
-import React, { ReactElement, useEffect, useState } from 'react';
+import { Badge, Box, ListItem, Text, Tooltip, UnorderedList } from '@chakra-ui/react';
 import { get, has, uniq } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Record } from 'react-admin';
-import {
-  Badge,
-  Box,
-  Text,
-  Tooltip,
-  ListItem,
-  UnorderedList,
-} from '@chakra-ui/react';
-import { InfoOutlineIcon } from '@chakra-ui/icons';
-import { Word } from 'src/backend/controllers/utils/interfaces';
+import { LuInfo } from 'react-icons/lu';
 import determineDocumentCompleteness from 'src/backend/controllers/utils/determineDocumentCompleteness';
-import determineIsAudioAvailable from './determineIsAudioAvailable';
+import { Word } from 'src/backend/controllers/utils/interfaces';
 import DocumentStatus from '../../constants/DocumentStatus';
+import determineIsAudioAvailable from './determineIsAudioAvailable';
 
-const CompleteWordPreview = (
-  { record, className, showFull }:
-  {
-    record: Word | Record,
-    className: string,
-    showFull: boolean,
-  },
-): ReactElement => {
+const CompleteWordPreview = ({
+  record,
+  className,
+  showFull,
+}: {
+  record: Word | Record;
+  className: string;
+  showFull: boolean;
+}): ReactElement => {
   const [availableAudioStatuses, setAvailableAudioStatuses] = useState(null);
   const [documentCompleteness, setDocumentCompleteness] = useState(null);
   const isComplete = get(record, 'isComplete');
@@ -43,55 +37,49 @@ const CompleteWordPreview = (
     return null;
   }
 
-  const {
-    sufficientWordRequirements,
-    completeWordRequirements,
-    recommendRevisiting,
-  } = documentCompleteness;
+  const { sufficientWordRequirements, completeWordRequirements, recommendRevisiting } = documentCompleteness;
 
   const requirements = uniq([...sufficientWordRequirements, ...completeWordRequirements]);
 
-  const documentStatus = sufficientWordRequirements.length && !isComplete
-    ? DocumentStatus.INSUFFICIENT
-    : !completeWordRequirements.length || isComplete
+  const documentStatus =
+    sufficientWordRequirements.length && !isComplete
+      ? DocumentStatus.INSUFFICIENT
+      : !completeWordRequirements.length || isComplete
       ? DocumentStatus.COMPLETE
       : DocumentStatus.SUFFICIENT;
 
   const TooltipLabel = () => {
-    const dialectStatusIndex = (
-      availableAudioStatuses?.length
-      && availableAudioStatuses.findIndex((audioStatus) => has(audioStatus, 'dialect'))
-    );
+    const dialectStatusIndex =
+      availableAudioStatuses?.length && availableAudioStatuses.findIndex((audioStatus) => has(audioStatus, 'dialect'));
     return (
       <>
         <Text>
           {documentStatus.label}
           {recommendRevisiting
-            ? ' Despite the document\'s status, the platform detects that there are more fields to be filled'
+            ? " Despite the document's status, the platform detects that there are more fields to be filled"
             : ''}
         </Text>
         {!showFull ? (
           <>
             {requirements.length ? (
-              <Text fontWeight="bold" my="2">The following metadata are required for completion:</Text>
-            ) : ''}
+              <Text fontWeight="bold" my="2">
+                The following metadata are required for completion:
+              </Text>
+            ) : (
+              ''
+            )}
             <UnorderedList>
-              {
-                availableAudioStatuses?.length
-                && availableAudioStatuses.some((audioStatus) => audioStatus.pronunciation === false) ? (
-                  <ListItem key="requirement-rerecord">
-                    The headword audio pronunciation needs to be rerecorded
-                  </ListItem>
-                  ) : null
-              }
+              {availableAudioStatuses?.length &&
+              availableAudioStatuses.some((audioStatus) => audioStatus.pronunciation === false) ? (
+                <ListItem key="requirement-rerecord">The headword audio pronunciation needs to be rerecorded</ListItem>
+              ) : null}
               {requirements.map((requirement) => (
                 <ListItem key={`requirement-${requirement}`}>{requirement}</ListItem>
               ))}
-              {
-                dialectStatusIndex !== -1
-                && availableAudioStatuses?.length
-                && Object.entries(availableAudioStatuses[dialectStatusIndex] || {})
-                  .map(([dialect, dialectAudioStatus]) => {
+              {dialectStatusIndex !== -1 &&
+                availableAudioStatuses?.length &&
+                Object.entries(availableAudioStatuses[dialectStatusIndex] || {}).map(
+                  ([dialect, dialectAudioStatus]) => {
                     if (!dialectAudioStatus) {
                       return null;
                     }
@@ -100,8 +88,8 @@ const CompleteWordPreview = (
                         {`The dialect variation "${dialect}" audio pronunciation needs to be rerecorded`}
                       </ListItem>
                     );
-                  })
-                }
+                  },
+                )}
             </UnorderedList>
           </>
         ) : null}
@@ -128,12 +116,14 @@ const CompleteWordPreview = (
             >
               {documentStatus.badge}
             </Badge>
-            {recommendRevisiting ? <InfoOutlineIcon color="yellow.600" width="4" className="ml-2" /> : null}
+            {recommendRevisiting ? <LuInfo color="yellow.600" width="4" className="ml-2" /> : null}
           </Box>
           {showFull ? (
             <UnorderedList mt={2}>
               {requirements.map((requirement) => (
-                <ListItem color="red.600" key={`requirement-${requirement}`}>{requirement}</ListItem>
+                <ListItem color="red.600" key={`requirement-${requirement}`}>
+                  {requirement}
+                </ListItem>
               ))}
             </UnorderedList>
           ) : null}

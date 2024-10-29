@@ -1,29 +1,29 @@
-import React, { useEffect, useState } from 'react';
-import { useListContext } from 'react-admin';
 import {
   Box,
   Button,
+  HStack,
+  Heading,
+  IconButton,
   Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalFooter,
   ModalBody,
   ModalCloseButton,
-  IconButton,
-  Text,
-  useBreakpointValue,
-  Heading,
-  VStack,
-  HStack,
+  ModalContent,
+  ModalFooter,
+  ModalOverlay,
   Tag,
+  Text,
+  VStack,
   chakra,
+  useBreakpointValue,
 } from '@chakra-ui/react';
-import { ChevronLeftIcon, CloseIcon } from '@chakra-ui/icons';
-import Collection from 'src/shared/constants/Collection';
+import React, { useEffect, useState } from 'react';
+import { useListContext } from 'react-admin';
 import { FiFilter } from 'react-icons/fi';
+import { LuChevronLeft, LuX } from 'react-icons/lu';
 import { FilterConfig } from 'src/shared/components/FiltersModal/configs/filterConfigInterfaces';
 import RenderConfigOption from 'src/shared/components/FiltersModal/RenderConfigOption';
 import RenderConfigPanel from 'src/shared/components/FiltersModal/RenderConfigPanel';
+import Collection from 'src/shared/constants/Collection';
 
 export enum FilterCategoryType {
   WORD_ATTRIBUTES = 'Word Attributes',
@@ -123,7 +123,7 @@ const FiltersModal = ({
           {filterCategory ? (
             <IconButton
               aria-label="Go back button"
-              icon={<ChevronLeftIcon boxSize={6} />}
+              icon={<LuChevronLeft />}
               onClick={goBack}
               position="absolute"
               top="2"
@@ -161,7 +161,7 @@ const FiltersModal = ({
                   <Tag backgroundColor="gray.200" borderRadius="full" gap={2}>
                     <chakra.span>{Object.keys(localFilter).length} applied</chakra.span>
                     <IconButton
-                      icon={<CloseIcon />}
+                      icon={<LuX />}
                       onClick={onClearFilters}
                       size="xs"
                       color="gray.700"

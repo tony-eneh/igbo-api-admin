@@ -1,19 +1,19 @@
-import React, { ReactElement, useState } from 'react';
 import { Button, Heading, Input, Link, Text, Textarea, useToast, VStack } from '@chakra-ui/react';
-import { ArrowForwardIcon, ExternalLinkIcon } from '@chakra-ui/icons';
-import Select from 'react-select';
-import { Controller, useForm } from 'react-hook-form';
 import { assign, compact, flow } from 'lodash';
-import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import { postProject } from 'src/shared/ProjectAPI';
-import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
+import React, { ReactElement, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { LuArrowRight, LuExternalLink } from 'react-icons/lu';
+import Select from 'react-select';
 import { ProjectData } from 'src/backend/controllers/utils/interfaces';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
-import VisibilityType from 'src/backend/shared/constants/VisibilityType';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import LicenseType from 'src/backend/shared/constants/LicenseType';
 import ProjectLabels from 'src/backend/shared/constants/ProjectLabels';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
+import VisibilityType from 'src/backend/shared/constants/VisibilityType';
+import { postProject } from 'src/shared/ProjectAPI';
+import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
 import CreateProjectResolver from './CreateProjectResolver';
 
 const transformTypes = (data) => assign(data, { types: compact(data.types.map((type) => type.value)) });
@@ -132,7 +132,7 @@ const CreateProjectSteps = (): ReactElement => {
               Learn more about copyright licenses{' '}
               <Link href="https://pitt.libguides.com/copyright/licenses" target="_blank" textDecoration="underline">
                 here
-                <ExternalLinkIcon />
+                <LuExternalLink />
               </Link>
               .
             </Text>
@@ -154,7 +154,7 @@ const CreateProjectSteps = (): ReactElement => {
             />
           </VStack>
           {errors.license && <Text className="error">A license is required.</Text>}
-          <Button type="submit" rightIcon={<ArrowForwardIcon />} isLoading={isLoading}>
+          <Button type="submit" rightIcon={<LuArrowRight />} isLoading={isLoading}>
             Create project
           </Button>
         </VStack>

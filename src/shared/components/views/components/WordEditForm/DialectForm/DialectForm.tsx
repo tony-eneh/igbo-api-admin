@@ -1,12 +1,12 @@
-import React, { useState, ReactElement } from 'react';
 import { Box, Heading, IconButton, Tooltip } from '@chakra-ui/react';
-import { DeleteIcon } from '@chakra-ui/icons';
-import Select from 'react-select';
+import React, { ReactElement, useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { Input } from 'src/shared/primitives';
+import { LuTrash2 } from 'react-icons/lu';
+import Select from 'react-select';
 import Dialects from 'src/backend/shared/constants/Dialect';
-import DialectFormInterface from './DialectFormInterface';
+import { Input } from 'src/shared/primitives';
 import AudioRecorder from '../../AudioRecorder';
+import DialectFormInterface from './DialectFormInterface';
 
 const DialectForm = ({
   index,
@@ -56,7 +56,7 @@ const DialectForm = ({
             <Tooltip label="Delete dialectal variation">
               <IconButton
                 colorScheme="red"
-                icon={<DeleteIcon />}
+                icon={<LuTrash2 />}
                 onClick={() => {
                   const updatedDialects = [...dialects];
                   updatedDialects.splice(index, 1);

@@ -1,9 +1,9 @@
-import React, { ReactElement, useEffect, useState } from 'react';
-import { omit } from 'lodash';
 import { Box, Button, IconButton, Tooltip } from '@chakra-ui/react';
-import { AddIcon, CloseIcon } from '@chakra-ui/icons';
-import { Input } from 'src/shared/primitives';
+import { omit } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { LuPlus, LuX } from 'react-icons/lu';
 import Collection from 'src/shared/constants/Collection';
+import { Input } from 'src/shared/primitives';
 
 const SearchAndAddExampleButton = ({
   append,
@@ -40,7 +40,7 @@ const SearchAndAddExampleButton = ({
           variant="primary"
           aria-label="Search and Add Sentence"
           onClick={handleToggleSearching}
-          leftIcon={<AddIcon />}
+          leftIcon={<LuPlus />}
         >
           Attach Existing Sentence
         </Button>
@@ -62,7 +62,8 @@ const SearchAndAddExampleButton = ({
         <IconButton
           cursor="pointer"
           variant="ghost"
-          icon={<CloseIcon boxSize={6} color="red" background="transparent" />}
+          background="transparent"
+          icon={<LuX color="red" />}
           aria-label="Close search bar"
           onClick={handleClearAndClose}
         />

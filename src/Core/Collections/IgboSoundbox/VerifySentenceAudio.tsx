@@ -1,7 +1,7 @@
 import React, { useEffect, useState, ReactElement } from 'react';
 import { compact, cloneDeep, noop } from 'lodash';
 import { Box, Heading, Link, Text, useToast } from '@chakra-ui/react';
-import { ExternalLinkIcon } from '@chakra-ui/icons';
+import { LuExternalLink } from 'react-icons/lu';
 import pluralize from 'pluralize';
 import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
 import {
@@ -178,7 +178,7 @@ const VerifySentenceAudio = ({
           Each audio should follow our{' '}
           <Link textDecoration="underline" href={RECORDING_AUDIO_STANDARDS_DOC} target="_blank">
             Recording Audio Standards
-            <ExternalLinkIcon boxSize="3" ml={1} />
+            <LuExternalLink boxSize="3" ml={1} />
           </Link>{' '}
           document.
         </Text>

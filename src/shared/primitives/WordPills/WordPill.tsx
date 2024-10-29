@@ -1,7 +1,7 @@
-import React, { ReactElement } from 'react';
-import { get, truncate } from 'lodash';
 import { Box, IconButton, Text, Tooltip, chakra } from '@chakra-ui/react';
-import { CloseIcon } from '@chakra-ui/icons';
+import { get, truncate } from 'lodash';
+import React, { ReactElement } from 'react';
+import { LuX } from 'react-icons/lu';
 
 const WordPill = ({
   nsibidi,
@@ -59,7 +59,7 @@ const WordPill = ({
         _active={{
           backgroundColor: 'transparent',
         }}
-        icon={<CloseIcon boxSize={3} />}
+        icon={<LuX boxSize={3} />}
       />
     </Tooltip>
   </Box>

@@ -1,8 +1,9 @@
-import React, { ReactElement, useState, useEffect } from 'react';
-import { assign, get } from 'lodash';
-import { ShowProps, useShowController } from 'react-admin';
 import { Box, Heading, Skeleton, Text, Tooltip, VStack } from '@chakra-ui/react';
-import { WarningIcon } from '@chakra-ui/icons';
+import diff from 'deep-diff';
+import { assign, get } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { ShowProps, useShowController } from 'react-admin';
+import ReactAudioPlayer from 'react-audio-player';
 import {
   LuArchive,
   LuBadgeCheck,
@@ -11,6 +12,7 @@ import {
   LuDna,
   LuFileAudio,
   LuFileType,
+  LuFileWarning,
   LuFootprints,
   LuGrape,
   LuNetwork,
@@ -20,29 +22,27 @@ import {
   LuWaves,
   LuWholeWord,
 } from 'react-icons/lu';
-import diff from 'deep-diff';
-import ReactAudioPlayer from 'react-audio-player';
-import { DEFAULT_WORD_RECORD } from 'src/shared/constants';
-import View from 'src/shared/constants/Views';
-import Collection from 'src/shared/constants/Collection';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import WordClass from 'src/backend/shared/constants/WordClass';
+import isVerb from 'src/backend/shared/utils/isVerb';
 import { getWord } from 'src/shared/API';
 import CompleteWordPreview from 'src/shared/components/CompleteWordPreview';
-import ResolvedWord from 'src/shared/components/ResolvedWord';
 import ResolvedNsibidiCharacter from 'src/shared/components/ResolvedNsibidiCharacter';
-import generateFlags from 'src/shared/utils/flagHeadword';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
-import isVerb from 'src/backend/shared/utils/isVerb';
-import DocumentStats from 'src/shared/components/views/edits/components/DocumentStats';
+import ResolvedWord from 'src/shared/components/ResolvedWord';
 import ShowTextRenderer from 'src/shared/components/views/components/ShowDocumentStats/component/ShowTextRenderer';
-import { EditDocumentTopBar, ShowDocumentStats, Comments } from '../../components';
+import DocumentStats from 'src/shared/components/views/edits/components/DocumentStats';
+import { DEFAULT_WORD_RECORD } from 'src/shared/constants';
+import Collection from 'src/shared/constants/Collection';
+import View from 'src/shared/constants/Views';
+import generateFlags from 'src/shared/utils/flagHeadword';
+import { Comments, EditDocumentTopBar, ShowDocumentStats } from '../../components';
+import Attributes from '../components/Attributes';
+import ArrayDiff from '../diffFields/ArrayDiff';
+import ArrayDiffField from '../diffFields/ArrayDiffField';
 import DialectDiff from '../diffFields/DialectDiff';
 import DiffField from '../diffFields/DiffField';
-import ArrayDiffField from '../diffFields/ArrayDiffField';
 import ExampleDiff from '../diffFields/ExampleDiff';
-import ArrayDiff from '../diffFields/ArrayDiff';
 import TenseDiff from '../diffFields/TenseDiff';
-import Attributes from '../components/Attributes';
 
 const DIFF_FILTER_KEYS = [
   'id',
@@ -178,7 +178,7 @@ const WordShow = (props: ShowProps): ReactElement => {
                 }
               >
                 <>
-                  {hasFlags ? <WarningIcon color="orange.600" boxSize={3} mr={2} /> : null}
+                  {hasFlags ? <LuFileWarning color="orange.600" boxSize={3} mr={2} /> : null}
                   <DiffField path="word" diffRecord={diffRecord} fallbackValue={word} />
                 </>
               </Tooltip>

@@ -1,7 +1,7 @@
-import React, { ReactElement } from 'react';
 import { Box, Button, IconButton } from '@chakra-ui/react';
-import { AddIcon, DeleteIcon } from '@chakra-ui/icons';
+import React, { ReactElement } from 'react';
 import { Controller, useFieldArray } from 'react-hook-form';
+import { LuPlus, LuTrash2 } from 'react-icons/lu';
 import { Input } from 'src/shared/primitives';
 import FormHeader from '../../../FormHeader';
 import VariationsFormInterface from './VariationsFormInterface';
@@ -23,12 +23,7 @@ const VariationsForm = ({ control }: VariationsFormInterface): ReactElement => {
           tooltip={`Unlike dialects, spelling variations capture the
           variations in spelling within Standard Igbo.`}
         />
-        <Button
-          variant="primary"
-          aria-label="Add Variation"
-          onClick={() => append({ text: '' })}
-          leftIcon={<AddIcon />}
-        >
+        <Button variant="primary" aria-label="Add Variation" onClick={() => append({ text: '' })} leftIcon={<LuPlus />}>
           Add Variation
         </Button>
       </Box>
@@ -44,7 +39,7 @@ const VariationsForm = ({ control }: VariationsFormInterface): ReactElement => {
             <IconButton
               colorScheme="red"
               aria-label="Delete Variation"
-              icon={<DeleteIcon />}
+              icon={<LuTrash2 />}
               onClick={() => remove(index)}
               className="ml-3"
             />

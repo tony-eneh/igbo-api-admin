@@ -1,16 +1,16 @@
-import React, { ReactElement, useEffect, useState } from 'react';
+import { Box, Button, chakra, Grid, Heading, IconButton, Text, Tooltip, useToast } from '@chakra-ui/react';
 import { cloneDeep, get } from 'lodash';
 import moment from 'moment';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { act } from 'react-dom/test-utils';
-import { Box, IconButton, Grid, Heading, Text, useToast, chakra, Tooltip, Button } from '@chakra-ui/react';
-import { ArrowBackIcon } from '@chakra-ui/icons';
+import { LuArrowLeft } from 'react-icons/lu';
+import { UserRanking } from 'src/backend/controllers/utils/interfaces';
+import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
 import LeaderboardType from 'src/backend/shared/constants/LeaderboardType';
+import BottomCardRanking from 'src/Core/Collections/Leaderboard/BottomCardRanking';
+import LeaderboardUser from 'src/Core/Collections/Leaderboard/LeaderboardUser';
 import { getLeaderboardStats } from 'src/shared/DataCollectionAPI';
 import { Spinner } from 'src/shared/primitives';
-import { UserRanking } from 'src/backend/controllers/utils/interfaces';
-import LeaderboardUser from 'src/Core/Collections/Leaderboard/LeaderboardUser';
-import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
-import BottomCardRanking from 'src/Core/Collections/Leaderboard/BottomCardRanking';
 import { LeaderboardRenderer } from './components/LeaderboardRenderer';
 import { leaderboardItems } from './config/leaderboardItems';
 
@@ -134,7 +134,7 @@ const Leaderboard = (): ReactElement => {
             aria-label="reset leaderboard option"
             marginRight={2}
             onClick={handleBackButton}
-            icon={<ArrowBackIcon boxSize={4} color="gray.700" />}
+            icon={<LuArrowLeft color="gray.700" />}
           />
         ) : null}
         Leaderboards

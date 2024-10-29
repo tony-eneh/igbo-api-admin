@@ -1,14 +1,14 @@
-import React, { ReactElement, useState } from 'react';
-import moment from 'moment';
-import { entries, isNaN } from 'lodash';
 import { Box, Button, Text, chakra } from '@chakra-ui/react';
-import { ArrowBackIcon, ArrowForwardIcon } from '@chakra-ui/icons';
+import { entries, isNaN } from 'lodash';
+import moment from 'moment';
+import React, { ReactElement, useState } from 'react';
 import { usePermissions } from 'react-admin';
-import { hasAdminPermissions } from 'src/shared/utils/permissions';
-import { PRICE_PER_RECORDING, PRICE_PER_REVIEW } from 'src/Core/constants';
-import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
+import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 import { FetchedStats } from 'src/Core/Dashboard/components/UserStat/UserStatInterfaces';
+import { PRICE_PER_RECORDING, PRICE_PER_REVIEW } from 'src/Core/constants';
 import StatTypes from 'src/backend/shared/constants/StatTypes';
+import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
+import { hasAdminPermissions } from 'src/shared/utils/permissions';
 import LinearProgressCard from '../LinearProgressCard';
 
 /** Calculates the payment for the provided count */
@@ -90,13 +90,13 @@ const IgboSoundboxStats = ({ stats }: { stats: FetchedStats }): ReactElement => 
       <Box className="w-full">
         <Box className="space-y-2" mb={2}>
           <Box className="flex flex-row justify-between items-center w-full">
-            <Button onClick={handlePreviousMonth} isDisabled={!contributedStats.length} leftIcon={<ArrowBackIcon />}>
+            <Button onClick={handlePreviousMonth} isDisabled={!contributedStats.length} leftIcon={<LuArrowLeft />}>
               Previous month
             </Button>
             <Button
               onClick={handleNextMonth}
               isDisabled={moment().startOf('month').format('MMM, YYYY') === currentMonth}
-              rightIcon={<ArrowForwardIcon />}
+              rightIcon={<LuArrowRight />}
             >
               Next month
             </Button>

@@ -1,7 +1,7 @@
-import React, { ReactElement } from 'react';
-import { noop } from 'lodash';
 import { Box, Text, Tooltip } from '@chakra-ui/react';
-import { InfoOutlineIcon } from '@chakra-ui/icons';
+import { noop } from 'lodash';
+import React, { ReactElement } from 'react';
+import { LuInfo } from 'react-icons/lu';
 
 const FormHeader = ({
   title,
@@ -47,7 +47,7 @@ const FormHeader = ({
       </Box>
       {tooltip ? (
         <Tooltip label={tooltip}>
-          <InfoOutlineIcon color={color} className="ml-2" onClick={handleClickLink} />
+          <LuInfo color={color} className="ml-2" onClick={handleClickLink} />
         </Tooltip>
       ) : null}
     </Box>

@@ -1,19 +1,19 @@
-import React, { ReactElement, useEffect, useState } from 'react';
-import PhoneInput from 'react-phone-input-2';
-import UserLoginState from 'src/backend/shared/constants/UserLoginState';
 import {
   Box,
   Button,
   FormLabel,
+  Input,
   InputGroup,
   InputLeftElement,
   InputRightElement,
-  Input,
-  Text,
   Link,
+  Text,
 } from '@chakra-ui/react';
 import PersonIcon from '@mui/icons-material/Person';
-import { EmailIcon, LockIcon } from '@chakra-ui/icons';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { LuLock, LuMail } from 'react-icons/lu';
+import PhoneInput from 'react-phone-input-2';
+import UserLoginState from 'src/backend/shared/constants/UserLoginState';
 import { IdentifierType } from 'src/Login/components/types';
 
 const SwitchIdentifierMessage = {
@@ -96,7 +96,7 @@ const EmailAndPhoneLogin = ({
       {identifierType === IdentifierType.EMAIL ? (
         <InputGroup>
           <InputLeftElement pointerEvents="none" zIndex="1">
-            <EmailIcon color="gray.400" />
+            <LuMail color="gray.400" />
           </InputLeftElement>
           <Input
             placeholder={SwitchIdentifierMessage[identifierType].placeholder}
@@ -149,7 +149,7 @@ const EmailAndPhoneLogin = ({
           <FormLabel>Password</FormLabel>
           <InputGroup>
             <InputLeftElement pointerEvents="none" zIndex="1">
-              <LockIcon color="gray.400" />
+              <LuLock color="var(--chakra-colors-gray-400)" />
             </InputLeftElement>
             <Input
               placeholder="Password"

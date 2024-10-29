@@ -1,11 +1,11 @@
-import React, { ReactElement, useEffect, useState } from 'react';
-import { compact } from 'lodash';
 import { Box, IconButton, Spinner, Tooltip, useToast } from '@chakra-ui/react';
-import { AddIcon } from '@chakra-ui/icons';
+import { compact } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Control, useFieldArray } from 'react-hook-form';
-import { Input, WordPills } from 'src/shared/primitives';
-import { resolveWord, getWord, getWords } from 'src/shared/API';
+import { LuPlus } from 'react-icons/lu';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
+import { getWord, getWords, resolveWord } from 'src/shared/API';
+import { Input, WordPills } from 'src/shared/primitives';
 import FormHeader from '../../FormHeader';
 import AssociatedWordsFormInterface from './AssociatedWordFormInterface';
 
@@ -130,7 +130,7 @@ const AssociatedWordsForm = ({ errors, control, record }: AssociatedWordsFormInt
             variant="primary"
             aria-label="Add Associated Word"
             onClick={handleAddAssociatedWord}
-            icon={<AddIcon />}
+            icon={<LuPlus />}
           />
         </Tooltip>
       </Box>

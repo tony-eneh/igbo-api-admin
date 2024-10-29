@@ -1,7 +1,7 @@
 import React, { ReactElement } from 'react';
 import { noop } from 'lodash';
 import { Box, HStack, Text, Tooltip } from '@chakra-ui/react';
-import { ArrowBackIcon, ArrowForwardIcon } from '@chakra-ui/icons';
+import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 import { ActivityButton } from 'src/shared/primitives';
 import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
 import { SentenceVerification } from 'src/Core/Collections/IgboSoundbox/types/SoundboxInterfaces';
@@ -31,7 +31,7 @@ const ResourceNavigationController = ({
       <ActivityButton
         tooltipLabel="You will not lose your current progress by going back."
         onClick={index !== 0 ? onBack : noop}
-        leftIcon={<ArrowBackIcon />}
+        leftIcon={<LuArrowLeft />}
         aria-label="Previous sentence"
         isDisabled={index === 0}
         label="Previous"
@@ -39,7 +39,7 @@ const ResourceNavigationController = ({
       <Text fontFamily="Silka" fontWeight="bold">{`${index + 1} / ${resources.length}`}</Text>
       <ActivityButton
         onClick={!resources[index] ? onSkip : index === resources.length - 1 ? noop : onNext}
-        rightIcon={<ArrowForwardIcon />}
+        rightIcon={<LuArrowRight />}
         aria-label="Next sentence"
         isDisabled={index === resources.length - 1}
         label="Next"
