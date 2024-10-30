@@ -1,20 +1,20 @@
 import compact from 'lodash/compact';
 import { Record } from 'react-admin';
-import { EmptyResponse } from 'src/shared/server-validation';
-import { useCallable } from 'src/hooks/useCallable';
-import { bulkUploadExampleSuggestions } from 'src/shared/DataCollectionAPI';
-import {
-  approveDocument,
-  denyDocument,
-  mergeDocument,
-  deleteDocument,
-  combineDocument,
-  bulkDeleteDocuments,
-} from 'src/shared/API';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
-import { bulkSentencesSchema } from 'src/shared/schemas/buildSentencesSchema';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
+import { useCallable } from 'src/hooks/useCallable';
+import {
+  approveDocument,
+  bulkDeleteDocuments,
+  combineDocument,
+  deleteDocument,
+  denyDocument,
+  mergeDocument,
+} from 'src/shared/API';
+import { bulkUploadExampleSuggestions } from 'src/shared/DataCollectionAPI';
+import { bulkSentencesSchema } from 'src/shared/schemas/buildSentencesSchema';
+import { EmptyResponse } from 'src/shared/server-validation';
 import { putUserRole } from 'src/shared/UserAPI';
 import ActionTypes from './ActionTypes';
 import Collections from './Collection';
@@ -44,6 +44,9 @@ export const handleUpdateDocument = useCallable<
   },
   EmptyResponse
 >('updateDocument');
+export const handleSendDocumentReport = useCallable<{ projectId: string; url: string; reason: string }, EmptyResponse>(
+  'sendDocumentReport',
+);
 
 export default {
   [ActionTypes.EDIT]: (resource: string, id: string): string => `/${resource}/${id}/edit`,
