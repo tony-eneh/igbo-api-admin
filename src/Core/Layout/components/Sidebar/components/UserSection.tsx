@@ -17,7 +17,7 @@ const UserSection = forwardRef<HTMLDivElement>(
     const logout = useLogout();
 
     const handleNavigateToProfile = () => {
-      window.location.href = '#/profile';
+      window.location.href = '#/profile?tab=Account';
       if (toggleSidebar) {
         toggleSidebar();
       }

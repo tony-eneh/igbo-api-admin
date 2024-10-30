@@ -1,12 +1,12 @@
-import React from 'react';
 import { compact } from 'lodash';
-import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
+import React from 'react';
+import { LuUser } from 'react-icons/lu';
 import {
-  DataEntryFlowOption,
   DataEntryFlowGroup,
+  DataEntryFlowOption,
 } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
 import Collection from 'src/shared/constants/Collection';
-import { LuUser } from 'react-icons/lu';
+import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
 
 export const getUserOptions = ({
   showSelfIdentify,
@@ -20,7 +20,7 @@ export const getUserOptions = ({
           icon: (props) => <LuUser {...props} />,
           title: 'Self identify',
           subtitle: 'Enter your self-identifying information',
-          hash: '#/profile',
+          hash: '#/profile?tab=Account',
           buttonLabel: 'Go to profile',
           group: DataEntryFlowGroup.GET_STARTED,
         }
