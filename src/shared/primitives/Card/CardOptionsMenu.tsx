@@ -2,9 +2,8 @@ import { IconButton, Link, Menu, MenuButton, MenuItem, MenuList, useDisclosure, 
 import React, { ReactElement } from 'react';
 import { usePermissions } from 'react-admin';
 import { LuCopy, LuExternalLink, LuFlag, LuMoreVertical } from 'react-icons/lu';
-import useProject from 'src/hooks/useProject';
 import ReportDocumentModal from 'src/shared/components/ReportDocumentModal';
-import { handleSendDocumentReport } from 'src/shared/constants/actionsMap';
+import { postDocumentReport } from 'src/shared/UserAPI';
 import copyToClipboard from 'src/shared/utils/copyToClipboard';
 import { hasAtLeastCrowdsourcerPermissions, hasEditorPermissions } from 'src/shared/utils/permissions';
 
@@ -13,7 +12,6 @@ const CardOptionsMenu = ({ href }: { href?: string }): ReactElement => {
   const isCrowdsourcer = hasAtLeastCrowdsourcerPermissions(permissions?.permissions, true);
   const isEditor = hasEditorPermissions(permissions?.permissions, true);
   const toast = useToast();
-  const project = useProject();
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   const handleCopyToClipboard = () => {
@@ -22,7 +20,7 @@ const CardOptionsMenu = ({ href }: { href?: string }): ReactElement => {
 
   const handleConfirmDocumentReport = async ({ reason }: { reason: string }) => {
     try {
-      await handleSendDocumentReport({ projectId: project.id.toString(), url: href, reason });
+      await postDocumentReport({ url: href, reason });
     } catch (err) {
       console.log(err);
     }

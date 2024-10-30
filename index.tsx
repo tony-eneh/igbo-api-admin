@@ -1,26 +1,9 @@
+import bodyParser from 'body-parser';
+import cors from 'cors';
+import express from 'express';
 import * as functions from 'firebase-functions/v1';
 import fs from 'fs';
-import express from 'express';
-import cors from 'cors';
 import mongoose from 'mongoose';
-import bodyParser from 'body-parser';
-import './src/backend/shared/utils/wrapConsole';
-import {
-  onUpdateDashboardStats,
-  onUpdateTotalAudioDashboardStats,
-  getLoginStats,
-} from './src/backend/controllers/stats';
-import { onExportData } from './src/backend/controllers/exports';
-import triggersRouter from './src/backend/routers/triggersRouter';
-import testRouter from './src/backend/routers/testRouter';
-import errorHandler from './src/backend/middleware/errorHandler';
-import afterRes from './src/backend/middleware/afterRes';
-import { onCopyFirebaseUsers, onCreateUserAccount, onDeleteUser } from './src/backend/functions/users';
-import { onRequestDeleteDocument, onUpdateDocument } from './src/backend/functions/documents';
-import { onTwitterAuth, onTwitterCallback, onDeleteConstructedTermPoll } from './src/backend/controllers/polls';
-import platformRouters from './src/backend/routers/platformRouters';
-import { onMediaSignedRequest } from './src/backend/controllers/media';
-import PubSubTopic from './src/backend/shared/constants/PubSubTopic';
 import {
   CORS_CONFIG,
   EXPRESS_PORT,
@@ -28,6 +11,23 @@ import {
   WORD_CHECKLIST_URL,
   isProduction,
 } from './src/backend/config';
+import { onExportData } from './src/backend/controllers/exports';
+import { onMediaSignedRequest } from './src/backend/controllers/media';
+import { onDeleteConstructedTermPoll, onTwitterAuth, onTwitterCallback } from './src/backend/controllers/polls';
+import {
+  getLoginStats,
+  onUpdateDashboardStats,
+  onUpdateTotalAudioDashboardStats,
+} from './src/backend/controllers/stats';
+import { onRequestDeleteDocument, onUpdateDocument } from './src/backend/functions/documents';
+import { onCopyFirebaseUsers, onCreateUserAccount, onDeleteUser } from './src/backend/functions/users';
+import afterRes from './src/backend/middleware/afterRes';
+import errorHandler from './src/backend/middleware/errorHandler';
+import platformRouters from './src/backend/routers/platformRouters';
+import testRouter from './src/backend/routers/testRouter';
+import triggersRouter from './src/backend/routers/triggersRouter';
+import PubSubTopic from './src/backend/shared/constants/PubSubTopic';
+import './src/backend/shared/utils/wrapConsole';
 
 const server = express();
 const index = fs.readFileSync(`${__dirname}/index.html`, 'utf-8');

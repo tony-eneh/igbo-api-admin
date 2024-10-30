@@ -5,6 +5,7 @@ import {
   getUserExampleSuggestionTranslations,
 } from 'src/backend/controllers/exampleSuggestions';
 import { getLeaderboard } from 'src/backend/controllers/leaderboard';
+import { postReport } from 'src/backend/controllers/reports';
 import { getUserStats } from 'src/backend/controllers/stats';
 import { getUserProfile } from 'src/backend/controllers/users';
 import authorization from 'src/backend/middleware/authorization';
@@ -40,5 +41,8 @@ crowdsourcerRouter.get('/leaderboard', getLeaderboard);
 // Crowdsourcer
 crowdsourcerRouter.post(`/${Collection.USERS}/referral`, createReferral);
 crowdsourcerRouter.get(`/${Collection.USERS}/:uid`, getUserProfile);
+
+// Reporting
+crowdsourcerRouter.post(`/${Collection.REPORTS}`, postReport);
 
 export default crowdsourcerRouter;

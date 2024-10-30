@@ -44,9 +44,6 @@ export const handleUpdateDocument = useCallable<
   },
   EmptyResponse
 >('updateDocument');
-export const handleSendDocumentReport = useCallable<{ projectId: string; url: string; reason: string }, EmptyResponse>(
-  'sendDocumentReport',
-);
 
 export default {
   [ActionTypes.EDIT]: (resource: string, id: string): string => `/${resource}/${id}/edit`,
