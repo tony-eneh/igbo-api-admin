@@ -6,6 +6,7 @@ import {
   AccordionPanel,
   Box,
   Button,
+  HStack,
   Link,
   Text,
 } from '@chakra-ui/react';
@@ -18,8 +19,10 @@ const Error = ({ errorInfo }: { errorInfo: any }): ReactElement => (
   <Box className="flex flex-col justify-center items-center text-center pt-6 lg:py-12 lg:px-6">
     <Box className="w-11/12 lg:w-8/12">
       <Title title="An Error Occurred" />
-      <LuFileWarning w={12} h={12} color="red.500" />
-      <Text fontSize="4xl">Uh oh! Something went wrong on this page</Text>
+      <HStack width="full" justifyContent="center">
+        <LuFileWarning size="36px" color="red.500" />
+      </HStack>
+      <Text fontSize="4xl">An Error Has Occurred</Text>
       <Text fontSize="2xl">
         {'Try logging out and refreshing the page. If the problem persists, please reach out to our '}
         <Link href={SOFTWARE_ENGINEERS_SLACK_CHANNEL} color="teal.500" isExternal>

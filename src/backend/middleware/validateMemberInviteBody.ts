@@ -1,9 +1,11 @@
-import { Response, NextFunction } from 'express';
+import { NextFunction, Response } from 'express';
 import Joi from 'joi';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 
 export const memberInviteSchema = Joi.object().keys({
-  email: Joi.string().required(),
+  emails: Joi.array().min(1).items(Joi.string().required()),
+  role: Joi.alternatives().try(...Object.values(UserRoles)),
 });
 
 export default async (req: Interfaces.EditorRequest, res: Response, next: NextFunction): Promise<Response | void> => {

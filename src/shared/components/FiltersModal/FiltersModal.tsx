@@ -178,7 +178,12 @@ const FiltersModal = ({
               </HStack>
               <VStack width="full" alignItems="start" gap={2}>
                 {config.map((c) => (
-                  <RenderConfigOption config={c} onClick={setFilterView} isCurrentOption={c.title === filterView} />
+                  <RenderConfigOption
+                    key={c.title}
+                    config={c}
+                    onClick={setFilterView}
+                    isCurrentOption={c.title === filterView}
+                  />
                 ))}
               </VStack>
             </VStack>

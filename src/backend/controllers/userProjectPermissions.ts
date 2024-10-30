@@ -1,4 +1,4 @@
-import { Response, NextFunction } from 'express';
+import { NextFunction, Response } from 'express';
 import { Connection, Document, Types } from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
@@ -171,7 +171,7 @@ export const getUserProjectPermissionsByProjectHelper = async ({
   skip: number;
   limit: number;
   status?: EntityStatus;
-}): Promise<Document<unknown, any, Interfaces.UserProjectPermission>> => {
+}): Promise<Document<unknown, any, Interfaces.UserProjectPermission>[]> => {
   const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
     'UserProjectPermission',
     userProjectPermissionSchema,

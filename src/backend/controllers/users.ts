@@ -1,8 +1,8 @@
 /* Get all users from Firebase */
-import { Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import * as admin from 'firebase-admin';
 import { UserRecord } from 'firebase-functions/v1/auth';
-import { filter, compact, reduce, merge, assign } from 'lodash';
+import { assign, compact, filter, merge, reduce } from 'lodash';
 import { Connection } from 'mongoose';
 import {
   deleteUserProjectPermissionHelper,
@@ -182,7 +182,7 @@ export const getUsers = async (
         .slice(skip, limit)
         .map((userProjectPermission) => userProjectPermission.toJSON());
 
-      const userProjectPermissionsWithoutFirebase = userProjectPermissions.filter(({ firebaseId }) => !firebaseId);
+      const userProjectPermissionsWithoutFirebase = allUserProjectPermissions.filter(({ firebaseId }) => !firebaseId);
 
       const uids = userProjectPermissions.map(({ firebaseId }) => firebaseId);
 

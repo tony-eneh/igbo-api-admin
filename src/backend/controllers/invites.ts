@@ -1,4 +1,4 @@
-import { Response, NextFunction } from 'express';
+import { NextFunction, Response } from 'express';
 import { Connection } from 'mongoose';
 import { IGBO_API_EDITOR_PLATFORM_ROOT, IGBO_API_PROJECT_ID } from 'src/backend/config';
 import { sendMemberAcceptedInviteAdmin, sendMemberInvite } from 'src/backend/controllers/email';
@@ -83,13 +83,6 @@ export const acceptMemberInviteForIgboAPI = async (
       throw new Error("You don't have access to this resource");
     }
 
-    const userProjectPermissionPayload = {
-      email: user.email,
-      role: UserRoles.CROWDSOURCER,
-      firebaseId: user.uid,
-      grantingAdmin: Author.SYSTEM,
-    };
-
     const existingUserProjectPermission = await getUserProjectPermissionHelper({
       mongooseConnection,
       projectId: invitingProjectId,
@@ -107,6 +100,13 @@ export const acceptMemberInviteForIgboAPI = async (
       return res.send({ userProjectPermission: existingUserProjectPermission });
     }
 
+    const userProjectPermissionPayload = {
+      email: user.email,
+      role: UserRoles.CROWDSOURCER,
+      firebaseId: user.uid,
+      grantingAdmin: Author.SYSTEM,
+    };
+
     const userProjectPermission = await postUserProjectPermissionHelper({
       mongooseConnection,
       projectId: invitingProjectId,
@@ -123,9 +123,9 @@ export const acceptMemberInviteForIgboAPI = async (
  * @param req
  * @param res
  * @param next
- * @returns A success message or throws an error for inviting a new project member
+ * @returns A success message or throws an error for inviting new project members
  */
-export const inviteMember = async (
+export const inviteMembers = async (
   req: Interfaces.EditorRequest,
   res: Response,
   next: NextFunction,
@@ -133,45 +133,66 @@ export const inviteMember = async (
   try {
     const { mongooseConnection, body, user } = req;
     const { projectId } = req.query;
-    const { email } = body;
+    const { emails, role = UserRoles.CROWDSOURCER } = body;
     const project = await getProjectByIdHelper({ mongooseConnection, projectId });
-    const existingUserProjectPermission = await getUserProjectPermissionByEmailHelper({
-      mongooseConnection,
-      projectId,
-      email,
-      status: EntityStatus.UNSPECIFIED,
-    });
-    if (existingUserProjectPermission) {
-      throw new Error('An invite for this user already exists. The user must accept their existing invite.');
+    const existingUserProjectPermissions = (
+      await Promise.all(
+        emails.map((email) =>
+          getUserProjectPermissionByEmailHelper({
+            mongooseConnection,
+            projectId,
+            email,
+            status: EntityStatus.UNSPECIFIED,
+          }),
+        ),
+      )
+    ).filter((userProjectPermission) => Boolean(userProjectPermission));
+
+    const existingInvitationEmails = existingUserProjectPermissions.map(
+      (userProjectPermission) => userProjectPermission.toJSON().email,
+    );
+    if (Boolean(existingInvitationEmails.length)) {
+      console.warn(
+        `An invite for this user already exists.
+        The following users must accept their invites must 
+        accept their existing invite: ${existingInvitationEmails.join(', ')}`,
+      );
     }
 
-    const userProjectPermissionPayload = {
-      status: EntityStatus.PENDING,
-      email,
-      role: UserRoles.CROWDSOURCER,
-      firebaseId: '',
-      grantingAdmin: user.uid,
-    };
+    const nonExistingInvitationEmails = emails.filter((email) => !existingInvitationEmails.includes(email));
 
-    const userProjectPermission = await postUserProjectPermissionHelper({
-      mongooseConnection,
-      projectId,
-      body: userProjectPermissionPayload,
-    });
+    await Promise.all(
+      nonExistingInvitationEmails.map(async (email) => {
+        const userProjectPermissionPayload = {
+          status: EntityStatus.PENDING,
+          email,
+          role,
+          firebaseId: '',
+          grantingAdmin: user.uid,
+        };
 
-    // eslint-disable-next-line max-len
-    const acceptUrl = `${IGBO_API_EDITOR_PLATFORM_ROOT}/invites/accept?projectId=${projectId}&permissionId=${userProjectPermission.id}`;
+        const userProjectPermission = await postUserProjectPermissionHelper({
+          mongooseConnection,
+          projectId,
+          body: userProjectPermissionPayload,
+        });
 
-    console.log({ acceptUrl, userProjectPermissionId: userProjectPermission.id });
+        // eslint-disable-next-line max-len
+        const acceptUrl = `${IGBO_API_EDITOR_PLATFORM_ROOT}/invites/accept?projectId=${projectId}&permissionId=${userProjectPermission.id}`;
 
-    await sendMemberInvite({
-      to: email,
-      projectId,
-      permissionId: userProjectPermission.id,
-      acceptUrl,
-      projectTitle: project.toJSON().title,
-      grantingAdmin: user.email,
-    });
+        console.log({ acceptUrl, userProjectPermissionId: userProjectPermission.id });
+
+        await sendMemberInvite({
+          to: email,
+          projectId,
+          permissionId: userProjectPermission.id,
+          acceptUrl,
+          projectTitle: project.toJSON().title,
+          grantingAdmin: user.email,
+        });
+      }),
+    );
+
     return res.send({ success: true });
   } catch (err) {
     return next(err);

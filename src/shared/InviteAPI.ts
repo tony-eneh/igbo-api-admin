@@ -1,13 +1,20 @@
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { IGBO_API_PROJECT_ID } from 'src/Core/constants';
 import Collection from 'src/shared/constants/Collection';
 import { request } from 'src/shared/utils/request';
 
-export const postMemberInvite = async ({ email }: { email: string }): Promise<{ success: boolean }> => {
+export const postMemberInvites = async ({
+  emails,
+  role = UserRoles.CROWDSOURCER,
+}: {
+  emails: string[];
+  role: UserRoles;
+}): Promise<{ success: boolean }> => {
   const { data: result } = await request<{ success: boolean }>({
     method: 'POST',
     url: `${Collection.INVITES}/`,
-    data: { email },
+    data: { emails, role },
   });
   return result;
 };
