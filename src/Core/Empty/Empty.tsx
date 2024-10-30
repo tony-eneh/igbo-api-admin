@@ -1,11 +1,11 @@
-import React, { ReactElement } from 'react';
-import PropTypes from 'prop-types';
-import { useListContext } from 'react-admin';
 import { Box, Heading, Text } from '@chakra-ui/react';
-import { InfoIcon } from '@chakra-ui/icons';
 import { startCase } from 'lodash';
-import { CreateButton } from 'src/shared/primitives';
+import PropTypes from 'prop-types';
+import React, { ReactElement } from 'react';
+import { useListContext } from 'react-admin';
+import { LuInfo } from 'react-icons/lu';
 import Collection from 'src/shared/constants/Collection';
+import { CreateButton } from 'src/shared/primitives';
 
 const emptyMap = {
   [Collection.WORDS]: 'Words',
@@ -19,7 +19,7 @@ const Empty = ({ showCreate }: { showCreate: boolean }): ReactElement => {
   return (
     <Box className="flex flex-col justify-center items-center text-center pt-6 lg:py-12 lg:px-6">
       <Box className="flex flex-col justify-center items-center w-11/12 lg:w-8/12 lg:space-y-6 h-72">
-        <InfoIcon w={12} h={12} color="gray.500" />
+        <LuInfo w={12} h={12} color="gray.500" />
         <Box textAlign="center" m={1} className="lg:space-y-2">
           <Heading fontSize="xl" fontFamily="Silka">{`No ${startCase(emptyMap[resource] || resource)}`}</Heading>
           {showCreate ? (

@@ -1,13 +1,13 @@
-import React, { ReactElement, useCallback, useEffect, useState } from 'react';
+import { Box, chakra, Link, Popover, PopoverContent, Text, Tooltip } from '@chakra-ui/react';
 import { debounce } from 'lodash';
+import React, { ReactElement, useCallback, useEffect, useState } from 'react';
 import { Record } from 'react-admin';
-import { Box, Link, Text, Tooltip, Popover, PopoverContent, chakra } from '@chakra-ui/react';
-import { ExternalLinkIcon, InfoOutlineIcon } from '@chakra-ui/icons';
-import WordClass from 'src/backend/shared/constants/WordClass';
-import View from 'src/shared/constants/Views';
-import { getWords, getWordSuggestions } from 'src/shared/API';
+import { LuExternalLink, LuInfo } from 'react-icons/lu';
 import { WordSuggestion } from 'src/backend/controllers/utils/interfaces';
+import WordClass from 'src/backend/shared/constants/WordClass';
 import WordClassEnum from 'src/backend/shared/constants/WordClassEnum';
+import { getWords, getWordSuggestions } from 'src/shared/API';
+import View from 'src/shared/constants/Views';
 
 const SuggestedWords = ({ word, id: wordId }: { word: string; id: string | Record['id'] }): ReactElement => {
   const [openWordPopover, setOpenWordPopover] = useState(null);
@@ -53,7 +53,7 @@ const SuggestedWords = ({ word, id: wordId }: { word: string; id: string | Recor
               <Text fontWeight="bold" my={2}>
                 Similar existing words:
               </Text>
-              <InfoOutlineIcon color="gray.600" boxSize={3} className="ml-2" />
+              <LuInfo color="gray.600" className="ml-2" />
             </Box>
           </Tooltip>
           <Box className="grid grid-cols-3 xl:grid-cols-4 gap-2 relative">
@@ -69,7 +69,7 @@ const SuggestedWords = ({ word, id: wordId }: { word: string; id: string | Recor
                   >
                     <Text pointerEvents="none">{word}</Text>
                   </Link>
-                  <ExternalLinkIcon color="blue.400" boxSize={3} />
+                  <LuExternalLink color="blue.400" />
                 </Box>
                 <Popover isOpen={id === openWordPopover} placement="bottom-start">
                   <PopoverContent top={7} p={5}>
@@ -110,7 +110,7 @@ const SuggestedWords = ({ word, id: wordId }: { word: string; id: string | Recor
               <Text fontWeight="bold" my={2}>
                 Similar existing word suggestions:
               </Text>
-              <InfoOutlineIcon color="gray.600" boxSize={3} className="ml-2" />
+              <LuInfo color="gray.600" boxSize={3} className="ml-2" />
             </Box>
           </Tooltip>
           <Box className="grid grid-cols-3 xl:grid-cols-4 gap-2 relative">
@@ -126,7 +126,7 @@ const SuggestedWords = ({ word, id: wordId }: { word: string; id: string | Recor
                   >
                     <Text pointerEvents="none">{word}</Text>
                   </Link>
-                  <ExternalLinkIcon color="blue.400" boxSize={3} />
+                  <LuExternalLink color="blue.400" />
                 </Box>
                 <Popover isOpen={id === openWordPopover} placement="bottom-start">
                   <PopoverContent top={7} p={5}>

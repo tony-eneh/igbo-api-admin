@@ -10,7 +10,7 @@ import {
   Tooltip,
   chakra,
 } from '@chakra-ui/react';
-import { CheckIcon, CloseIcon } from '@chakra-ui/icons';
+import { LuCheck, LuX } from 'react-icons/lu';
 import type StatusType from './StatusType';
 
 const UploadStatus = ({ statuses, index }: { statuses: StatusType[]; index: number }): ReactElement => {
@@ -40,13 +40,13 @@ const UploadStatus = ({ statuses, index }: { statuses: StatusType[]; index: numb
           <AccordionPanel>
             <Text color="green" fontWeight="bold">
               <chakra.span mr={3}>
-                <CheckIcon color="green" boxSize={4} />
+                <LuCheck color="green" boxSize={4} />
               </chakra.span>
               {`${successCount} Succeeded`}
             </Text>
             <Text color="red" fontWeight="bold">
               <chakra.span mr={3}>
-                <CloseIcon color="red" boxSize={4} />
+                <LuX color="red" boxSize={4} />
               </chakra.span>
               {`${failureCount} Failed`}
             </Text>

@@ -1,21 +1,21 @@
-import React, { ChangeEvent, ReactElement, useState } from 'react';
 import {
   Box,
   Button,
+  chakra,
   Heading,
   IconButton,
   Input,
   Link,
   Text,
-  chakra,
-  Tooltip,
   Textarea,
+  Tooltip,
   useToast,
 } from '@chakra-ui/react';
-import { AddIcon, DeleteIcon } from '@chakra-ui/icons';
+import React, { ChangeEvent, ReactElement, useState } from 'react';
+import { LuPlus, LuTrash2 } from 'react-icons/lu';
 import ConstructedPollThread from 'src/backend/shared/constants/ConstructedPollThread';
-import { submitConstructedTermPoll } from 'src/shared/API';
 import { CONSTRUCTED_TERMS_REVIEW_DOC } from 'src/Core/constants';
+import { submitConstructedTermPoll } from 'src/shared/API';
 import Tweet from './components/Tweet';
 
 const MINIMUM_POLL_OPTIONS = 2;
@@ -164,7 +164,7 @@ const PollsCreate = (): ReactElement => {
                   <IconButton
                     variant="primary"
                     aria-label="Add poll option"
-                    icon={<AddIcon />}
+                    icon={<LuPlus />}
                     onClick={handleAddPollOption}
                   />
                 ) : null}
@@ -184,7 +184,7 @@ const PollsCreate = (): ReactElement => {
                           ml={4}
                           color="red"
                           aria-label="Delete poll option"
-                          icon={<DeleteIcon />}
+                          icon={<LuTrash2 />}
                           onClick={handleDeletePollOption(index)}
                         />
                       </Tooltip>

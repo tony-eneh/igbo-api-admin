@@ -1,26 +1,26 @@
 import React from 'react';
-import { FiHome, FiBarChart, FiBook, FiBookOpen, FiFolder } from 'react-icons/fi';
+import { FiBarChart, FiBook, FiBookOpen, FiFolder, FiHome } from 'react-icons/fi';
 import {
-  LuSettings,
-  LuHardDriveUpload,
-  LuFileStack,
-  LuFileEdit,
-  LuUserCheck,
   LuCamera,
+  LuFileEdit,
+  LuFileStack,
+  LuHardDriveUpload,
+  LuSettings,
   LuText,
+  LuUserCheck,
   LuVote,
 } from 'react-icons/lu';
 
-import {
-  hasAdminPermissions,
-  hasEditorPermissions,
-  hasAccessToPlatformPermissions,
-  hasPlatformAdminPermissions,
-} from 'src/shared/utils/permissions';
 import Home from 'src/Core/Home';
 import Pricing from 'src/Core/Pricing';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
+import {
+  hasAccessToPlatformPermissions,
+  hasAdminPermissions,
+  hasEditorPermissions,
+  hasPlatformAdminPermissions,
+} from 'src/shared/utils/permissions';
 import withLastRoute from './withLastRoute';
 
 const WordList = React.lazy(() => import('src/Core/Collections/Words/WordList'));
@@ -97,6 +97,8 @@ export interface Resource {
   group: ResourceGroup;
   generalProject?: boolean; // Routes visible for any general project
   projectTypes?: ProjectType[];
+  // Default route that is accessible by anyone regardless if the user has a current project
+  isPublic?: boolean;
 }
 
 const defaultRoutes = (permissions: { role?: UserRoles }) =>
@@ -109,6 +111,7 @@ const defaultRoutes = (permissions: { role?: UserRoles }) =>
       group: ResourceGroup.UNSPECIFIED,
       generalProject: true,
       projectTypes: Object.values(ProjectType),
+      isPublic: true,
     },
   ]) || [];
 

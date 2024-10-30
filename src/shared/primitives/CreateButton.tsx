@@ -1,10 +1,10 @@
-import React, { ReactElement } from 'react';
 import { Button } from '@chakra-ui/react';
-import { AddIcon } from '@chakra-ui/icons';
+import React, { ReactElement } from 'react';
+import { LuPlus } from 'react-icons/lu';
 
 const CreateButton = ({ basePath }: { basePath: string }): ReactElement => (
   <Button
-    leftIcon={<AddIcon />}
+    leftIcon={<LuPlus />}
     onClick={() => {
       window.location.hash = `#${basePath}/create`;
     }}

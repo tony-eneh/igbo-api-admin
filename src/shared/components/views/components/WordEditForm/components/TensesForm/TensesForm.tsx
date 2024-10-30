@@ -1,10 +1,10 @@
-import React, { ReactElement } from 'react';
-import { capitalize } from 'lodash';
-import { Controller } from 'react-hook-form';
 import { Box, Text, Tooltip } from '@chakra-ui/react';
-import { InfoOutlineIcon } from '@chakra-ui/icons';
-import { Input } from 'src/shared/primitives';
+import { capitalize } from 'lodash';
+import React, { ReactElement } from 'react';
+import { Controller } from 'react-hook-form';
+import { LuInfo } from 'react-icons/lu';
 import TenseEnum from 'src/backend/shared/constants/TenseEnum';
+import { Input } from 'src/shared/primitives';
 import FormHeader from '../../../FormHeader';
 import TensesFormInterface from './TensesFormInterface';
 
@@ -43,7 +43,7 @@ const TensesForm = ({ record, errors, control }: TensesFormInterface): ReactElem
                           'current verb is considered "special" like a medial verb'
                         }
                       >
-                        <InfoOutlineIcon color="gray" boxSize={4} className="ml-2" />
+                        <LuInfo color="gray" boxSize={4} className="ml-2" />
                       </Tooltip>
                     ) : null}
                   </Text>

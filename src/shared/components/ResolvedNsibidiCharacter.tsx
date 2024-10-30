@@ -1,6 +1,6 @@
-import React, { useEffect, useState, ReactElement } from 'react';
 import { Box, Spinner, Text, Tooltip } from '@chakra-ui/react';
-import { WarningIcon } from '@chakra-ui/icons';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { LuFileWarning } from 'react-icons/lu';
 import { getNsibidiCharacter } from '../API';
 import Collections from '../constants/Collection';
 
@@ -37,7 +37,7 @@ const ResolvedNsibidiCharacter = ({ nsibidiCharacterId }: { nsibidiCharacterId: 
           <Text color="orange.600" fontWeight="bold" cursor="default">
             {resolvedNsibidiCharacter.nsibidi}
           </Text>
-          <WarningIcon color="orange.600" boxSize={3} className="ml-2" />
+          <LuFileWarning color="orange.600" boxSize={3} className="ml-2" />
         </Box>
       </Tooltip>
     )

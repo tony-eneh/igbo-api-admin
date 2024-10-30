@@ -1,9 +1,9 @@
 import * as functions from 'firebase-functions/v1';
 import { get } from 'lodash';
-import Collections from 'src/shared/constants/Collection';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { findUser } from 'src/backend/controllers/users';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import ActionTypes from 'src/shared/constants/ActionTypes';
+import Collections from 'src/shared/constants/Collection';
 import { sendDocumentDeletionRequestNotification } from '../controllers/email';
 import { postNotification } from '../controllers/notifications';
 
@@ -39,7 +39,6 @@ export const onRequestDeleteDocument = functions.https.onCall(
       });
       return { redirect: false };
     } catch (err) {
-      // console.log(err);
       return err;
     }
   },

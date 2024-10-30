@@ -1,16 +1,16 @@
-import React, { ReactElement, useEffect, useState } from 'react';
-import { get } from 'lodash';
 import { Box, Text, chakra } from '@chakra-ui/react';
-import { WarningIcon } from '@chakra-ui/icons';
+import { get } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
+import { LuFileWarning } from 'react-icons/lu';
 import determineIsAsCompleteAsPossible from 'src/backend/controllers/utils/determineIsAsCompleteAsPossible';
+import OnwuCharacters from 'src/shared/constants/OnwuCharacters';
 import { Input } from 'src/shared/primitives';
 import generateFlags from 'src/shared/utils/flagHeadword';
-import OnwuCharacters from 'src/shared/constants/OnwuCharacters';
 import FormHeader from '../../../FormHeader';
+import HeadwordAttributes from './HeadwordAttributes';
 import HeadwordInterface from './HeadwordFormInterface';
 import SuggestedWords from './SuggestedWords';
-import HeadwordAttributes from './HeadwordAttributes';
 
 const generateIPALabel = (word = '') => {
   const cleanedWord = word.normalize('NFC');
@@ -118,7 +118,7 @@ const HeadwordForm = ({ errors, control, getValues, record, watch, onChange }: H
       {Object.values(flags).map((message: string) =>
         message ? (
           <Box key={message} className="flex flex-row items-start">
-            <WarningIcon boxSize={3} mr={2} mt={2} color="orange.600" />
+            <LuFileWarning boxSize={3} mr={2} mt={2} color="orange.600" />
             <Text color="orange.600" fontSize="sm">
               {message}
             </Text>

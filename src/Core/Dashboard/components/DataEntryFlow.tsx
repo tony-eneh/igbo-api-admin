@@ -1,6 +1,6 @@
 import React, { ReactElement } from 'react';
 import { Box, Button, Show, Image, Text, HStack } from '@chakra-ui/react';
-import { ArrowForwardIcon } from '@chakra-ui/icons';
+import { LuArrowRight } from 'react-icons/lu';
 import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
 
 const handleNavigation = ({ hash, state }: { hash: string; state?: IgboSoundboxViews }) => {
@@ -62,7 +62,7 @@ const DataEntryFlow = ({
       borderRadius="md"
       textAlign="center"
       onClick={() => handleNavigation({ hash, state })}
-      rightIcon={<ArrowForwardIcon />}
+      rightIcon={<LuArrowRight />}
     >
       {buttonLabel || 'Start here'}
     </Button>

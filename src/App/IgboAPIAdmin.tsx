@@ -1,35 +1,41 @@
-import React, { memo, ReactElement, useState } from 'react';
-import { AdminContext, AdminUI, Resource, usePermissions } from 'react-admin';
-import { Route } from 'react-router-dom';
-import { Dashboard, Layout, Error, Loading } from 'src/Core';
-import Login from 'src/Login';
-import { ProjectProvider } from 'src/App/providers/ProjectProvider';
-import dataProvider from 'src/utils/dataProvider';
-import authProvider from 'src/utils/authProvider';
-import { UserProjectPermissionProvider } from 'src/App/providers/UserProjectPermissionProvider';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { AdminContext, AdminUI, Resource } from 'react-admin';
+import { Route } from 'react-router';
 import { BillingAccountProvider } from 'src/App/providers/BillingAccountProvider';
+import { ProjectProvider } from 'src/App/providers/ProjectProvider';
+import { UserProjectPermissionProvider } from 'src/App/providers/UserProjectPermissionProvider';
+import { getCustomRouteObjects, getResourceObjects } from 'src/App/Resources';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
+import { Dashboard, Error, Layout, Loading } from 'src/Core';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 import useProject from 'src/hooks/useProject';
-import { getResourceObjects, getCustomRouteObjects } from './Resources';
+import Login from 'src/Login';
+import authProvider from 'src/utils/authProvider';
+import dataProvider from 'src/utils/dataProvider';
 import Theme from './Theme';
 
-const Resources = memo(() => {
-  const [permissions, setPermissions] = useState(usePermissions());
+const Resources = () => {
+  const [permissions, setPermissions] = useState<{ role: UserRoles }>({ role: UserRoles.USER });
   const project = useProject();
   const isIgboAPIProject = useIsIgboAPIProject();
-  const resources = getResourceObjects(permissions)
-    .filter(
-      (resource) =>
-        isIgboAPIProject ||
-        (!isIgboAPIProject &&
-          resource.generalProject &&
-          Boolean(project.types.filter((type) => resource.projectTypes.includes(type)).length)),
-    )
-    .map((resource) => <Resource key={resource.name} {...resource} />);
+  const rawResources = getResourceObjects(permissions).filter(
+    (resource) =>
+      resource.isPublic ||
+      isIgboAPIProject ||
+      (!isIgboAPIProject &&
+        resource.generalProject &&
+        Boolean(project.types.filter((type) => resource.projectTypes.includes(type)).length)),
+  );
+
+  const resources = rawResources.map((resource) => <Resource key={resource.name} {...resource} />);
 
   const customRoutes = getCustomRouteObjects()
     .filter((resource) => isIgboAPIProject || (!isIgboAPIProject && resource.generalProject))
     .map((customRoute) => <Route key={customRoute.path} {...customRoute} />);
+
+  useEffect(() => {
+    setPermissions({ role: localStorage.getItem('igbo-api-admin-permissions') as UserRoles });
+  }, []);
 
   return (
     <AdminContext dataProvider={dataProvider} authProvider={authProvider}>
@@ -37,7 +43,7 @@ const Resources = memo(() => {
         layout={(props) => <Layout {...props} error={Error} />}
         dashboard={Dashboard}
         loginPage={Login}
-        loading={() => <Loading setPermissions={setPermissions} />}
+        loading={Loading}
         theme={Theme}
         customRoutes={customRoutes}
       >
@@ -45,7 +51,7 @@ const Resources = memo(() => {
       </AdminUI>
     </AdminContext>
   );
-});
+};
 
 const IgboAPIAdmin = (): ReactElement => (
   <BillingAccountProvider>

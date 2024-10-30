@@ -1,5 +1,6 @@
 /* Main list of all collections available in the platform */
 enum Collection {
+  UNSPECIFIED = 'unspecified',
   WORDS = 'words',
   EXAMPLES = 'examples',
   CORPORA = 'corpora',
@@ -19,6 +20,7 @@ enum Collection {
   PROJECTS = 'projects',
   INVITES = 'invites',
   BILLING_ACCOUNTS = 'billingAccounts',
+  REPORTS = 'reports',
 }
 
 export default Collection;

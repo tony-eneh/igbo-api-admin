@@ -1,6 +1,6 @@
-import React, { ReactElement } from 'react';
 import { Box, Button, Heading, Progress, Skeleton, Text, Tooltip } from '@chakra-ui/react';
-import { ArrowForwardIcon, InfoIcon } from '@chakra-ui/icons';
+import React, { ReactElement } from 'react';
+import { LuArrowRight, LuInfo } from 'react-icons/lu';
 
 const GOAL_UNITS = 2000;
 
@@ -39,7 +39,7 @@ const OptionCard = ({
           {description}
         </Text>
         <Button
-          rightIcon={<ArrowForwardIcon color="white" boxSize={4} />}
+          rightIcon={<LuArrowRight color="white" />}
           onClick={handleOnClick}
           backgroundColor="green.300"
           color="white"
@@ -69,7 +69,7 @@ const OptionCard = ({
         <Skeleton isLoaded={typeof currentStat === 'number'}>
           <Tooltip label={tooltipLabel}>
             <Box className="flex flex-row items-center space-x-2">
-              <InfoIcon color="gray" boxSize={4} />
+              <LuInfo color="gray" boxSize={4} />
               <Text fontFamily="Silka" fontWeight="bold">{`${currentStat} recordings`}</Text>
             </Box>
           </Tooltip>

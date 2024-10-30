@@ -1,20 +1,20 @@
 import { Response } from 'express';
 import { omit } from 'lodash';
 import {
-  SENDGRID_API_KEY,
-  MERGED_SUGGESTION_TEMPLATE,
-  REJECTED_SUGGESTION_TEMPLATE,
-  MERGED_STATS_TEMPLATE,
-  SUGGESTIONS_REVIEW_REMINDER_TEMPLATE,
-  NEW_USER_NOTIFICATION_TEMPLATE,
-  UPDATED_ROLE_NOTIFICATION,
+  AUDIO_PRONUNCIATION_DELETION_NOTIFICATION,
+  DATASET_EXPORT,
   DOCUMENT_DELETION_REQUEST_NOTIFICATION,
   DOCUMENT_UPDATE_NOTIFICATION,
-  REPORT_USER_NOTIFICATION,
-  AUDIO_PRONUNCIATION_DELETION_NOTIFICATION,
-  MEMBER_INVITE,
   MEMBER_ACCEPTED_INVITE,
-  DATASET_EXPORT,
+  MEMBER_INVITE,
+  MERGED_STATS_TEMPLATE,
+  MERGED_SUGGESTION_TEMPLATE,
+  NEW_USER_NOTIFICATION_TEMPLATE,
+  REJECTED_SUGGESTION_TEMPLATE,
+  REPORT_USER_NOTIFICATION,
+  SENDGRID_API_KEY,
+  SUGGESTIONS_REVIEW_REMINDER_TEMPLATE,
+  UPDATED_ROLE_NOTIFICATION,
 } from 'src/backend/config';
 import constructMessage from 'src/backend/controllers/email/utils/constructMessage';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
@@ -165,16 +165,16 @@ export const sendDocumentUpdateNotification = async (data: Interfaces.DocumentUp
   return sendEmail(message);
 };
 
-export const sendReportUserNotification = async (
-  req: Interfaces.EditorRequest,
-  res: Response,
+/**
+ * Notifies project admins and managers about a erroneous document
+ */
+export const onSendDocumentReportNotification = async (
+  data: Interfaces.SendDocumentReportNotification,
 ): Promise<Response<any>> => {
-  const { body } = req;
-  const adminEmails = (await findAdminUserEmails()) as [string];
   const message = constructMessage({
-    to: adminEmails,
+    to: data.to,
     templateId: REPORT_USER_NOTIFICATION,
-    dynamic_template_data: body,
+    dynamic_template_data: omit(data, ['to']),
   });
   await sendEmail(message);
   return res.send({ message: 'success' });

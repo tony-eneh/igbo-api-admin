@@ -1,7 +1,7 @@
+import { Box, Button, IconButton, Menu, MenuButton, MenuItem, MenuList, Text } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
 import { useListContext } from 'react-admin';
-import { Box, Button, Menu, MenuButton, MenuList, MenuItem, Text, IconButton } from '@chakra-ui/react';
-import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from '@chakra-ui/icons';
+import { LuChevronDown, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import numberWithCommas from 'src/utils/numberWithCommas';
 
 const Pagination = (): ReactElement => {
@@ -23,7 +23,7 @@ const Pagination = (): ReactElement => {
             isDisabled={page <= 1}
             onClick={() => setPage(page - 1)}
             aria-label="Previous"
-            icon={<ChevronLeftIcon />}
+            icon={<LuChevronLeft />}
           />
           {page !== 1 ? <Button onClick={() => setPage(1)}>1</Button> : null}
           {page > 2 ? <Button onClick={() => setPage(page - 1)}>{numberWithCommas(page - 1)}</Button> : null}
@@ -41,13 +41,13 @@ const Pagination = (): ReactElement => {
             key="next"
             isDisabled={page === nbPages}
             onClick={() => setPage(page + 1)}
-            icon={<ChevronRightIcon />}
+            icon={<LuChevronRight />}
             aria-label="Next"
           />
           <Menu id="per-page-menu">
             {({ isOpen }) => (
               <>
-                <MenuButton as={Button} rightIcon={<ChevronDownIcon />}>
+                <MenuButton as={Button} rightIcon={<LuChevronDown />}>
                   {perPage}
                 </MenuButton>
                 {isOpen ? (

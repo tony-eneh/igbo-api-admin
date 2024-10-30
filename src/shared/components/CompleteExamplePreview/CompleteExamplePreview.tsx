@@ -1,29 +1,23 @@
-import React, { ReactElement, useEffect, useState } from 'react';
+import { Badge, Box, ListItem, Text, Tooltip, UnorderedList } from '@chakra-ui/react';
 import { compact, uniq } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Record } from 'react-admin';
-import {
-  Badge,
-  Box,
-  Text,
-  Tooltip,
-  ListItem,
-  UnorderedList,
-} from '@chakra-ui/react';
-import { InfoOutlineIcon } from '@chakra-ui/icons';
-import { Word } from 'src/backend/controllers/utils/interfaces';
+import { LuInfo } from 'react-icons/lu';
 import determineExampleCompleteness from 'src/backend/controllers/utils/determineExampleCompleteness';
+import { Word } from 'src/backend/controllers/utils/interfaces';
 import { getWord } from 'src/shared/API';
 import DocumentStatus from '../../constants/DocumentStatus';
 
-const CompleteExamplePreview = (
-  { record = { id: null }, className, showFull }:
-  {
-    label?: string,
-    record?: Word | Record,
-    className?: string,
-    showFull?: boolean,
-  },
-): ReactElement => {
+const CompleteExamplePreview = ({
+  record = { id: null },
+  className,
+  showFull,
+}: {
+  label?: string;
+  record?: Word | Record;
+  className?: string;
+  showFull?: boolean;
+}): ReactElement => {
   const [exampleCompleteness, setExampleCompleteness] = useState(null);
   const [hasDisconnectedAssociatedWords, setHasDisconnectedAssociatedWords] = useState(false);
   const { isComplete } = record;
@@ -31,11 +25,13 @@ const CompleteExamplePreview = (
   useEffect(() => {
     (async () => {
       setExampleCompleteness(await determineExampleCompleteness(record));
-      await Promise.all(record.associatedWords.map(async (associatedWordId) => {
-        await getWord(associatedWordId).catch(() => {
-          setHasDisconnectedAssociatedWords(true);
-        });
-      }));
+      await Promise.all(
+        record.associatedWords.map(async (associatedWordId) => {
+          await getWord(associatedWordId).catch(() => {
+            setHasDisconnectedAssociatedWords(true);
+          });
+        }),
+      );
     })();
   }, [record]);
 
@@ -43,23 +39,18 @@ const CompleteExamplePreview = (
     return null;
   }
 
-  const {
-    completeExampleRequirements,
-    recommendRevisiting,
-  } = exampleCompleteness;
+  const { completeExampleRequirements, recommendRevisiting } = exampleCompleteness;
   const sufficientExampleRequirements = compact([
     ...exampleCompleteness.sufficientExampleRequirements,
     hasDisconnectedAssociatedWords && 'Unlinked associated words must be linked',
   ]);
 
-  const requirements = uniq([
-    ...sufficientExampleRequirements,
-    ...completeExampleRequirements,
-  ]);
+  const requirements = uniq([...sufficientExampleRequirements, ...completeExampleRequirements]);
 
-  const documentStatus = sufficientExampleRequirements.length && !isComplete
-    ? DocumentStatus.INSUFFICIENT
-    : !completeExampleRequirements.length || isComplete
+  const documentStatus =
+    sufficientExampleRequirements.length && !isComplete
+      ? DocumentStatus.INSUFFICIENT
+      : !completeExampleRequirements.length || isComplete
       ? DocumentStatus.COMPLETE
       : DocumentStatus.SUFFICIENT;
 
@@ -68,22 +59,30 @@ const CompleteExamplePreview = (
       <Text>
         {documentStatus.label}
         {recommendRevisiting
-          ? ' Despite the document\'s status, the platform detects that there are more fields to be filled'
+          ? " Despite the document's status, the platform detects that there are more fields to be filled"
           : ''}
       </Text>
       {!showFull ? (
         <>
           {sufficientExampleRequirements.length ? (
-            <Text fontWeight="bold" my="2">The following metadata are required for sufficient status:</Text>
-          ) : ''}
+            <Text fontWeight="bold" my="2">
+              The following metadata are required for sufficient status:
+            </Text>
+          ) : (
+            ''
+          )}
           <UnorderedList>
             {sufficientExampleRequirements.map((requirement) => (
               <ListItem key={`requirement-${requirement}`}>{requirement}</ListItem>
             ))}
           </UnorderedList>
           {completeExampleRequirements.length ? (
-            <Text fontWeight="bold" my="2">The following metadata are required for completion:</Text>
-          ) : ''}
+            <Text fontWeight="bold" my="2">
+              The following metadata are required for completion:
+            </Text>
+          ) : (
+            ''
+          )}
           <UnorderedList>
             {completeExampleRequirements.map((requirement) => (
               <ListItem key={`requirement-${requirement}`}>{requirement}</ListItem>
@@ -113,12 +112,14 @@ const CompleteExamplePreview = (
             >
               {documentStatus.badge}
             </Badge>
-            {recommendRevisiting ? <InfoOutlineIcon color="yellow.600" width="4" className="ml-2" /> : null}
+            {recommendRevisiting ? <LuInfo color="yellow.600" width="4" className="ml-2" /> : null}
           </Box>
           {showFull ? (
             <UnorderedList mt={2}>
               {requirements.map((requirement) => (
-                <ListItem color="red.600" key={`requirement-${requirement}`}>{requirement}</ListItem>
+                <ListItem color="red.600" key={`requirement-${requirement}`}>
+                  {requirement}
+                </ListItem>
               ))}
             </UnorderedList>
           ) : null}

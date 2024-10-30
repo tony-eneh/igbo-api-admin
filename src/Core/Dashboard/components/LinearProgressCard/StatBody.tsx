@@ -1,6 +1,6 @@
-import React, { ReactElement } from 'react';
 import { Box, Divider, HStack, Text, Tooltip } from '@chakra-ui/react';
-import { InfoIcon } from '@chakra-ui/icons';
+import React, { ReactElement } from 'react';
+import { LuInfo } from 'react-icons/lu';
 import numberWithCommas from 'src/utils/numberWithCommas';
 
 const StatBody = ({
@@ -17,7 +17,7 @@ const StatBody = ({
   <>
     <HStack width="full" justifyContent="space-between" alignItems="center">
       <HStack alignItems="center" gap={2} width="full">
-        <Tooltip label={description}>{leftIcon || <InfoIcon color="gray.500" boxSize={4} />}</Tooltip>
+        <Tooltip label={description}>{leftIcon || <LuInfo color="gray.500" />}</Tooltip>
         <Text className="text-gray-800" fontFamily="Silka">
           {heading}
         </Text>

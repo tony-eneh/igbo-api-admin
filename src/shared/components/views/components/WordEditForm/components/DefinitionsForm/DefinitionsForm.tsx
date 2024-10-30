@@ -1,11 +1,11 @@
-import React, { ReactElement } from 'react';
 import { Box, Button, Tooltip } from '@chakra-ui/react';
-import { AddIcon, DeleteIcon } from '@chakra-ui/icons';
+import React, { ReactElement } from 'react';
 import { useFieldArray } from 'react-hook-form';
+import { LuPlus, LuTrash2 } from 'react-icons/lu';
 import { DefinitionSchema } from 'src/backend/controllers/utils/interfaces';
 import FormHeader from '../../../FormHeader';
-import DefinitionsFormInterface from './DefinitionsFormInterface';
 import DefinitionForm from './DefinitionForm';
+import DefinitionsFormInterface from './DefinitionsFormInterface';
 
 const DefinitionsForm = ({ errors, control, getValues, record }: DefinitionsFormInterface): ReactElement => {
   const {
@@ -42,7 +42,7 @@ const DefinitionsForm = ({ errors, control, getValues, record }: DefinitionsForm
           variant="primary"
           aria-label="Add Definition Group"
           onClick={handleAddDefinitionGroup}
-          leftIcon={<AddIcon />}
+          leftIcon={<LuPlus />}
         >
           Add Definition Group
         </Button>
@@ -55,7 +55,7 @@ const DefinitionsForm = ({ errors, control, getValues, record }: DefinitionsForm
                 <Button
                   variant="ghost"
                   colorScheme="red"
-                  leftIcon={<DeleteIcon color="red" />}
+                  leftIcon={<LuTrash2 color="red" />}
                   padding={0}
                   onClick={() => handleDeleteDefinitionGroup(index)}
                   _hover={{

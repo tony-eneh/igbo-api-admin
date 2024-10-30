@@ -1,8 +1,8 @@
-import { FirebaseAuthProvider } from 'react-admin-firebase';
 import { omit } from 'lodash';
+import { FirebaseAuthProvider } from 'react-admin-firebase';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 import useFirebaseConfig from 'src/hooks/useFirebaseConfig';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
 
 const clearLocalStorage = () => {
   window.localStorage.removeItem(LocalStorageKeys.UID);
@@ -30,7 +30,7 @@ export default {
   getPermissions: async (): Promise<{ role: UserRoles }> => {
     const role = window.localStorage.getItem(LocalStorageKeys.PERMISSIONS) as UserRoles;
     if (!role) {
-      return role;
+      return { role: UserRoles.USER };
     }
     return { role };
   },

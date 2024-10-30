@@ -1,6 +1,6 @@
-import React from 'react';
 import { Box, Button, Flex, Text, useToast } from '@chakra-ui/react';
-import { CopyIcon } from '@chakra-ui/icons';
+import React from 'react';
+import { LuCopy } from 'react-icons/lu';
 import copyToClipboard from 'src/shared/utils/copyToClipboard';
 
 const ReferralCode = ({ referralCode }: { referralCode: string }): React.ReactElement => {
@@ -27,7 +27,7 @@ const ReferralCode = ({ referralCode }: { referralCode: string }): React.ReactEl
           </Text>
         </Flex>
         <Flex alignItems="center">
-          <Button leftIcon={<CopyIcon />} backgroundColor="green.100" onClick={onCopyReferralCode}>
+          <Button leftIcon={<LuCopy />} backgroundColor="green.100" onClick={onCopyReferralCode}>
             <Text fontFamily="heading">Copy</Text>
           </Button>
         </Flex>

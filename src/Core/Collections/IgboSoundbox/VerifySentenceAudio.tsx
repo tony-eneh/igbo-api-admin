@@ -1,27 +1,27 @@
-import React, { useEffect, useState, ReactElement } from 'react';
-import { compact, cloneDeep, noop } from 'lodash';
 import { Box, Heading, Link, Text, useToast } from '@chakra-ui/react';
-import { ExternalLinkIcon } from '@chakra-ui/icons';
+import { cloneDeep, compact, noop } from 'lodash';
 import pluralize from 'pluralize';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { LuExternalLink } from 'react-icons/lu';
+import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import ProjectType from 'src/backend/shared/constants/ProjectType';
+import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
+import { RECORDING_AUDIO_STANDARDS_DOC } from 'src/Core/constants';
+import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
+import { API_ROUTE } from 'src/shared/constants';
+import Collections from 'src/shared/constants/Collection';
+import Views from 'src/shared/constants/Views';
 import {
   getRandomExampleSuggestionsToReview,
   putReviewForRandomExampleSuggestions,
 } from 'src/shared/DataCollectionAPI';
-import Spinner from 'src/shared/primitives/Spinner';
-import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
-import ReviewActions from 'src/backend/shared/constants/ReviewActions';
-import { RECORDING_AUDIO_STANDARDS_DOC } from 'src/Core/constants';
-import ProjectType from 'src/backend/shared/constants/ProjectType';
 import { Card } from 'src/shared/primitives';
-import { API_ROUTE } from 'src/shared/constants';
-import Collections from 'src/shared/constants/Collection';
-import Views from 'src/shared/constants/Views';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
-import SandboxAudioReviewer from './SandboxAudioReviewer';
+import Spinner from 'src/shared/primitives/Spinner';
 import Completed from '../components/Completed';
 import EmptyExamples from './EmptyExamples';
+import SandboxAudioReviewer from './SandboxAudioReviewer';
 import { SentenceVerification } from './types/SoundboxInterfaces';
 
 const DEFAULT_CURRENT_EXAMPLE = { source: { text: '', language: LanguageEnum.UNSPECIFIED, pronunciations: [] } };
@@ -176,9 +176,9 @@ const VerifySentenceAudio = ({
         </Heading>
         <Text fontFamily="Silka">
           Each audio should follow our{' '}
-          <Link textDecoration="underline" href={RECORDING_AUDIO_STANDARDS_DOC} target="_blank">
+          <Link textDecoration="underline" href={RECORDING_AUDIO_STANDARDS_DOC} target="_blank" gap={2}>
             Recording Audio Standards
-            <ExternalLinkIcon boxSize="3" ml={1} />
+            <LuExternalLink style={{ display: 'inline-block' }} />
           </Link>{' '}
           document.
         </Text>

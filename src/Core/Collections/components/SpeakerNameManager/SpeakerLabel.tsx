@@ -1,6 +1,6 @@
 import React, { ReactElement } from 'react';
 import { Link, Tooltip, chakra } from '@chakra-ui/react';
-import { ExternalLinkIcon } from '@chakra-ui/icons';
+import { LuExternalLink } from 'react-icons/lu';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
 import { FormattedUser } from 'src/backend/controllers/utils/interfaces';
@@ -17,7 +17,7 @@ const SpeakerLabel = ({ currentSpeaker }: { currentSpeaker: FormattedUser }): Re
         href={`#/${Collections.USERS}/${currentSpeaker.uid}/${Views.SHOW}`}
       >
         {currentSpeaker?.displayName || ''}
-        <ExternalLinkIcon boxSize="3" color="gray.500" ml={1} />
+        <LuExternalLink color="gray.500" ml={1} />
       </Link>
     </Tooltip>
   </chakra.span>

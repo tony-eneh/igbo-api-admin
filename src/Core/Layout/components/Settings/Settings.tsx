@@ -1,5 +1,5 @@
+import { Heading, VStack } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
-import { VStack, Heading } from '@chakra-ui/react';
 import SettingTabs from 'src/Core/Layout/components/Settings/components/SettingsTabs';
 
 const Settings = ({

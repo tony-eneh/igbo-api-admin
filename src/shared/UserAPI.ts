@@ -2,10 +2,11 @@ import { getAuth, updateProfile, User } from 'firebase/auth';
 import { camelCase, pick } from 'lodash';
 import network from 'src/Core/Dashboard/network';
 import {
+  BillingAccountData,
   BillingHistory,
+  ReportData,
   UserProfile,
   UserProjectPermission,
-  BillingAccountData,
 } from 'src/backend/controllers/utils/interfaces';
 import DialectEnum from 'src/backend/shared/constants/DialectEnum';
 import StatTypes from 'src/backend/shared/constants/StatTypes';
@@ -114,6 +115,18 @@ export const createPortalSession = async (): Promise<void> => {
     url: 'create-portal-session',
   });
   window.location.replace(result.url);
+};
+
+// Reporting
+
+export const postDocumentReport = async (data: { url: string; reason: string }): Promise<ReportData> => {
+  const { data: result } = await request<{ report: ReportData }>({
+    method: 'POST',
+    url: `${Collection.REPORTS}`,
+    data,
+  });
+
+  return result.report;
 };
 
 // User Stats on Profile

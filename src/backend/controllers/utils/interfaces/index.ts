@@ -11,6 +11,7 @@ export * from './notificationInterfaces';
 export * from './nsibidiCharacterInterfaces';
 export * from './projectInterfaces';
 export * from './pronunciationInterfaces';
+export * from './reportInterfaces';
 export * from './requestInterfaces';
 export * from './statInterfaces';
 export * from './suggestionInterfaces';

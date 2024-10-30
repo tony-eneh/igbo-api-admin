@@ -1,6 +1,6 @@
-import React, { ReactElement } from 'react';
 import { Box, Button } from '@chakra-ui/react';
-import { AddIcon } from '@chakra-ui/icons';
+import React, { ReactElement } from 'react';
+import { LuPlus } from 'react-icons/lu';
 import FormHeader from '../../../FormHeader';
 import DialectForm from '../../DialectForm/DialectForm';
 import CurrentDialectFormsInterface from './CurrentDialectFormsInterface';
@@ -61,7 +61,7 @@ const CurrentDialectsForms = ({
         }}
         width="full"
         variant="primary"
-        leftIcon={<AddIcon color="white" boxSize={5} />}
+        leftIcon={<LuPlus color="white" boxSize={5} />}
       >
         Add Dialectal Variation
       </Button>

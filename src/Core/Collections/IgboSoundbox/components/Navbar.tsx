@@ -1,8 +1,8 @@
-import React, { useState, ReactElement } from 'react';
 import { Box, Button, Text } from '@chakra-ui/react';
-import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
+import React, { ReactElement, useState } from 'react';
+import { LuArrowLeft } from 'react-icons/lu';
 import ConfirmModal from 'src/shared/components/ConfirmModal';
-import { ArrowBackIcon } from '@chakra-ui/icons';
+import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
 import NavbarWrapper from '../../components/NavbarWrapper';
 
 const Navbar = ({
@@ -50,7 +50,7 @@ const Navbar = ({
           <Button
             color="blue.500"
             variant="ghost"
-            leftIcon={<ArrowBackIcon color="blue.500" boxSize={4} />}
+            leftIcon={<LuArrowLeft color="blue.500" />}
             onClick={withConfirmation(IgboSoundboxViews.HOME)}
             fontWeight="bold"
             fontFamily="Silka"

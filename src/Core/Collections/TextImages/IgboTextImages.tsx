@@ -1,14 +1,14 @@
-import React, { ReactElement, useEffect, useState } from 'react';
-import { compact, noop } from 'lodash';
 import { Box, Heading, Link, Text, useToast } from '@chakra-ui/react';
-import { ArrowBackIcon, ArrowForwardIcon, ExternalLinkIcon } from '@chakra-ui/icons';
-import NavbarWrapper from 'src/Core/Collections/components/NavbarWrapper';
-import { ActivityButton, FilePicker, Textarea } from 'src/shared/primitives';
+import { compact, noop } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { LuArrowLeft, LuArrowRight, LuExternalLink } from 'react-icons/lu';
 import { FileDataType } from 'src/Core/Collections/TextImages/types';
-import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
-import { postTextImages } from 'src/shared/DataCollectionAPI';
 import Completed from 'src/Core/Collections/components/Completed';
+import NavbarWrapper from 'src/Core/Collections/components/NavbarWrapper';
+import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
 import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
+import { postTextImages } from 'src/shared/DataCollectionAPI';
+import { ActivityButton, FilePicker, Textarea } from 'src/shared/primitives';
 
 type IgboTextPayloadType = FileDataType & {
   igbo: string;
@@ -116,7 +116,7 @@ const IgboTextImages = (): ReactElement => {
           Upload screenshot images of Igbo text.{' '}
           <Link textDecoration="underline" href={IGBO_TEXT_IMAGES_EXAMPLE} target="_blank">
             Click here for an example.
-            <ExternalLinkIcon boxSize="3" ml={1} />
+            <LuExternalLink boxSize="3" ml={1} />
           </Link>
         </Text>
         <Box className="flex flex-col lg:flex-row justify-center items-center space-y-12 lg:space-y-0 lg:space-x-12">
@@ -169,7 +169,7 @@ const IgboTextImages = (): ReactElement => {
                 <ActivityButton
                   tooltipLabel="Previous Igbo text image"
                   onClick={fileDataIndex === 0 ? noop : handlePrevious}
-                  icon={<ArrowBackIcon color="gray" />}
+                  icon={<LuArrowLeft color="gray" />}
                   aria-label="Previous Igbo definition"
                   isDisabled={fileDataIndex === 0}
                   left={0}
@@ -178,7 +178,7 @@ const IgboTextImages = (): ReactElement => {
                   tooltipLabel="Next Igbo text image"
                   onClick={fileDataIndex === fileData?.length - 1 ? noop : handleNext}
                   variant="primary"
-                  icon={<ArrowForwardIcon color="white" />}
+                  icon={<LuArrowRight color="white" />}
                   aria-label="Previous Igbo definition"
                   isDisabled={fileDataIndex === fileData?.length - 1}
                   right={0}

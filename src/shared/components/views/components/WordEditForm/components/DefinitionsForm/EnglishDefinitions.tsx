@@ -1,8 +1,8 @@
-import React, { ReactElement } from 'react';
-import { get } from 'lodash';
-import { Control, Controller } from 'react-hook-form';
 import { Box, IconButton } from '@chakra-ui/react';
-import { DeleteIcon } from '@chakra-ui/icons';
+import { get } from 'lodash';
+import React, { ReactElement } from 'react';
+import { Control, Controller } from 'react-hook-form';
+import { LuTrash2 } from 'react-icons/lu';
 import { Textarea } from 'src/shared/primitives';
 import AddSection from './AddSection';
 
@@ -48,7 +48,7 @@ const EnglishDefinitions = ({
               data-test={`delete-button-definitions[${groupIndex}].definitions[${nestedDefinitionIndex}]`}
               className="ml-3"
               aria-label="Delete"
-              icon={<DeleteIcon />}
+              icon={<LuTrash2 />}
             />
           ) : null}
         </Box>

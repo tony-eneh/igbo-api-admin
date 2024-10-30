@@ -1,19 +1,19 @@
 import express from 'express';
-import { getLeaderboard } from 'src/backend/controllers/leaderboard';
+import { createReferral } from 'src/backend/controllers/crowdsourcer';
 import {
   getUserExampleSuggestionRecordings,
   getUserExampleSuggestionTranslations,
 } from 'src/backend/controllers/exampleSuggestions';
-import { sendReportUserNotification } from 'src/backend/controllers/email';
-import authorization from 'src/backend/middleware/authorization';
-import resourcePermission from 'src/backend/middleware/resourcePermission';
-import { createReferral } from 'src/backend/controllers/crowdsourcer';
+import { getLeaderboard } from 'src/backend/controllers/leaderboard';
+import { postReport } from 'src/backend/controllers/reports';
 import { getUserStats } from 'src/backend/controllers/stats';
-import cacheControl from 'src/backend/middleware/cacheControl';
-import Collection from 'src/shared/constants/Collection';
 import { getUserProfile } from 'src/backend/controllers/users';
-import { crowdsourcerRoles } from 'src/backend/shared/constants/RolePermissions';
+import authorization from 'src/backend/middleware/authorization';
+import cacheControl from 'src/backend/middleware/cacheControl';
+import resourcePermission from 'src/backend/middleware/resourcePermission';
 import soundboxRouter from 'src/backend/routers/crowdsourcerRouter/soundboxRouter';
+import { crowdsourcerRoles } from 'src/backend/shared/constants/RolePermissions';
+import Collection from 'src/shared/constants/Collection';
 
 const crowdsourcerRouter = express.Router();
 crowdsourcerRouter.use(authorization(crowdsourcerRoles));
@@ -38,11 +38,11 @@ crowdsourcerRouter.get(
 // Leaderboard
 crowdsourcerRouter.get('/leaderboard', getLeaderboard);
 
-// Email
-crowdsourcerRouter.post('/email/report', sendReportUserNotification);
-
 // Crowdsourcer
 crowdsourcerRouter.post(`/${Collection.USERS}/referral`, createReferral);
 crowdsourcerRouter.get(`/${Collection.USERS}/:uid`, getUserProfile);
+
+// Reporting
+crowdsourcerRouter.post(`/${Collection.REPORTS}`, postReport);
 
 export default crowdsourcerRouter;

@@ -35,6 +35,13 @@ export interface DocumentDeletionRequestNotification {
   definition: string;
 }
 
+export interface SendDocumentReportNotification {
+  to: string[];
+  reportedUserName: string;
+  url: string;
+  reason: string;
+}
+
 export interface AudioPronunciationDeletionNotification {
   to: string;
   firstDenierEmail: string;

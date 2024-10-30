@@ -1,10 +1,10 @@
+import { Box, IconButton } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
 import { Control, Controller, UseFormGetValues } from 'react-hook-form';
-import { Box, IconButton } from '@chakra-ui/react';
-import { DeleteIcon } from '@chakra-ui/icons';
+import { LuTrash2 } from 'react-icons/lu';
 import { Textarea } from 'src/shared/primitives';
-import AddSection from './AddSection';
 import NsibidiForm from '../NsibidiForm';
+import AddSection from './AddSection';
 
 const IgboDefinitions = ({
   definitions,
@@ -59,7 +59,7 @@ const IgboDefinitions = ({
             data-test={`delete-button-definitions[${groupIndex}].igboDefinitions[${igboDefinitionIndex}]`}
             className="ml-3"
             aria-label="Delete"
-            icon={<DeleteIcon />}
+            icon={<LuTrash2 />}
           />
         </Box>
       </Box>

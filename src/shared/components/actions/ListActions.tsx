@@ -1,20 +1,21 @@
-import React, { ReactElement, useState, useEffect } from 'react';
 import { Box, Button, HStack, Input, Tooltip, useDisclosure, useToast } from '@chakra-ui/react';
+import queryString from 'query-string';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { sanitizeListRestProps, TopToolbar, useListContext, usePermissions } from 'react-admin';
 import { FiFilter } from 'react-icons/fi';
 import { LuPlus } from 'react-icons/lu';
-import { sanitizeListRestProps, TopToolbar, useListContext, usePermissions } from 'react-admin';
-import queryString from 'query-string';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
+import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
+import FiltersModal from 'src/shared/components/FiltersModal';
+import ExampleSuggestionFilterConfig from 'src/shared/components/FiltersModal/configs/ExampleSuggestionFilterConfig';
+import UserFilterConfig from 'src/shared/components/FiltersModal/configs/UserFilterConfig';
+import WordSuggestionFilterConfig from 'src/shared/components/FiltersModal/configs/WordSuggestionFilterConfig';
+import InviteMembersModal from 'src/shared/components/InviteMembersModal';
 import Collection from 'src/shared/constants/Collection';
 import { CustomListActionProps } from 'src/shared/interfaces';
+import { postMemberInvites } from 'src/shared/InviteAPI';
 import { CreateButton } from 'src/shared/primitives';
 import { hasAdminOrMergerPermissions, hasAdminPermissions } from 'src/shared/utils/permissions';
-import FiltersModal from 'src/shared/components/FiltersModal';
-import { postMemberInvite } from 'src/shared/InviteAPI';
-import InviteMembersModal from 'src/shared/components/InviteMembersModal';
-import ExampleSuggestionFilterConfig from 'src/shared/components/FiltersModal/configs/ExampleSuggestionFilterConfig';
-import WordSuggestionFilterConfig from 'src/shared/components/FiltersModal/configs/WordSuggestionFilterConfig';
-import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
-import UserFilterConfig from 'src/shared/components/FiltersModal/configs/UserFilterConfig';
 
 const ListActions = (props: CustomListActionProps): ReactElement => {
   const { className, exporter, resource, ...rest } = props;
@@ -69,13 +70,13 @@ const ListActions = (props: CustomListActionProps): ReactElement => {
     setJumpToPage(target.value);
   };
 
-  const onInviteMember = async ({ email }: { email: string }) => {
+  const onInviteMember = async ({ emails, role }: { emails: string[]; role: UserRoles }) => {
     setIsLoading(true);
     try {
-      await postMemberInvite({ email });
+      await postMemberInvites({ emails, role });
       toast({
         title: 'Success',
-        description: 'Your invitation has been sent to your teammate.',
+        description: 'Project invitations have been sent to your teammates.',
         status: 'success',
         duration: 4000,
         isClosable: true,
@@ -84,7 +85,7 @@ const ListActions = (props: CustomListActionProps): ReactElement => {
     } catch (err) {
       toast({
         title: 'Error',
-        description: 'Unable to send invitation to your teammate.',
+        description: 'Unable to send invitations to your teammates.',
         status: 'error',
         duration: 4000,
         isClosable: true,
@@ -158,7 +159,7 @@ const ListActions = (props: CustomListActionProps): ReactElement => {
           <HStack gap={2}>
             {isUserResource && isAdmin ? (
               <Button rightIcon={<LuPlus />} onClick={onOpenInviteMemberModal} variant="primary">
-                Invite Member
+                Invite Members
               </Button>
             ) : null}
             {isSuggestionResource ||

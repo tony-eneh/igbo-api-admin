@@ -15,9 +15,8 @@ import {
   useToast,
   VStack,
 } from '@chakra-ui/react';
-import { ExternalLinkIcon } from '@chakra-ui/icons';
 import { Controller, useForm } from 'react-hook-form';
-import { LuHardDriveUpload } from 'react-icons/lu';
+import { LuExternalLink, LuHardDriveUpload } from 'react-icons/lu';
 import Select from 'react-select';
 import { FilePicker, Textarea } from 'src/shared/primitives';
 import { Confirmation } from 'src/shared/components';
@@ -223,7 +222,7 @@ const DataDump = (): ReactElement => {
                 Don&apos;t see your language? Request to support a new language via our{' '}
                 <Link href={JOIN_SLACK_URL} target="_blank" textDecoration="underline">
                   Slack
-                  <ExternalLinkIcon />
+                  <LuExternalLink />
                 </Link>
                 .
               </Text>
