@@ -130,9 +130,14 @@ const CreateProjectSteps = (): ReactElement => {
             <Text fontWeight="medium">License</Text>
             <Text fontSize="xs" color="gray.600">
               Learn more about copyright licenses{' '}
-              <Link href="https://pitt.libguides.com/copyright/licenses" target="_blank" textDecoration="underline">
+              <Link
+                href="https://pitt.libguides.com/copyright/licenses"
+                target="_blank"
+                textDecoration="underline"
+                gap={2}
+              >
                 here
-                <LuExternalLink />
+                <LuExternalLink style={{ display: 'inline-block' }} />
               </Link>
               .
             </Text>

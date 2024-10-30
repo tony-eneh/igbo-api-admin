@@ -67,6 +67,7 @@
     "@mui/icons-material": "^5.10.9",
     "@mui/material": "^5.10.11",
     "@sendgrid/mail": "^7.4.0",
+    "@uidotdev/usehooks": "^2.4.1",
     "archiver": "^7.0.1",
     "autoprefixer": "^10.0.1",
     "aws-sdk": "^2.888.0",

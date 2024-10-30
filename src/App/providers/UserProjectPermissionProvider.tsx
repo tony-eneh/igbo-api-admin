@@ -1,5 +1,4 @@
 import { getAuth } from 'firebase/auth';
-import { noop } from 'lodash';
 import React, { useEffect, useState } from 'react';
 import {
   DEFAULT_USER_PROJECT_PERMISSION,
@@ -8,7 +7,7 @@ import {
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
 import PlatformAdminUids from 'src/backend/shared/constants/PlatformAdminUids';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
-import Loading from 'src/Core/Loading';
+import { Loading } from 'src/Core';
 import useProject from 'src/hooks/useProject';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
 import { getUserProjectPermission } from 'src/shared/ProjectAPI';
@@ -47,7 +46,7 @@ export const UserProjectPermissionProvider = ({ children }: React.PropsWithChild
     <UserProjectPermissionContext.Provider
       value={{ ...(userProjectPermission ?? DEFAULT_USER_PROJECT_PERMISSION), triggerRefetch: refetch }}
     >
-      {isLoading ? <Loading setPermissions={noop} /> : children}
+      {isLoading ? <Loading /> : children}
     </UserProjectPermissionContext.Provider>
   );
 };

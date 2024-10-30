@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { noop } from 'lodash';
 import { getAuth, onAuthStateChanged } from '@firebase/auth';
-import Loading from 'src/Core/Loading';
-import { ProjectContext, DEFAULT_PROJECT } from 'src/App/contexts/ProjectContext';
+import React, { useEffect, useState } from 'react';
+import { DEFAULT_PROJECT, ProjectContext } from 'src/App/contexts/ProjectContext';
 import { ProjectData } from 'src/backend/controllers/utils/interfaces';
+import { Loading } from 'src/Core';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
 import { getAllUserProjects, getCurrentProject } from 'src/shared/ProjectAPI';
 
@@ -43,7 +42,7 @@ export const ProjectProvider = ({ children }: React.PropsWithChildren): React.Re
 
   return (
     <ProjectContext.Provider value={{ ...(currentProject ?? DEFAULT_PROJECT), triggerRefetch: refetch }}>
-      {isLoading ? <Loading setPermissions={noop} /> : children}
+      {isLoading ? <Loading /> : children}
     </ProjectContext.Provider>
   );
 };
