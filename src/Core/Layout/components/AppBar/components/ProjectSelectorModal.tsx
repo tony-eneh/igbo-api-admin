@@ -1,27 +1,26 @@
-import React, { ReactElement, useEffect, useState } from 'react';
 import {
   Button,
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
-  ModalBody,
-  ModalCloseButton,
-  HStack,
   chakra,
   Divider,
-  VStack,
+  HStack,
   IconButton,
+  Modal,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalOverlay,
   Tooltip,
+  VStack,
 } from '@chakra-ui/react';
-import { StarIcon } from '@chakra-ui/icons';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { FiSettings } from 'react-icons/fi';
-import { getAllUserProjects } from 'src/shared/ProjectAPI';
+import { LuPlus, LuStar } from 'react-icons/lu';
 import { ProjectData } from 'src/backend/controllers/utils/interfaces';
-import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
-import { LuPlus } from 'react-icons/lu';
+import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
+import { getAllUserProjects } from 'src/shared/ProjectAPI';
 
 const ProjectSelectorModal = ({
   isOpen,
@@ -95,7 +94,7 @@ const ProjectSelectorModal = ({
                   return (
                     <HStack width="full" justifyContent="space-between" key={project.id.toString()}>
                       <HStack gap={0}>
-                        <StarIcon opacity={isCurrentProject ? 1 : 0} pointerEvents="none" />
+                        <LuStar opacity={isCurrentProject ? 1 : 0} pointerEvents="none" />
                         <Button
                           key={project.id.toString()}
                           variant="ghost"

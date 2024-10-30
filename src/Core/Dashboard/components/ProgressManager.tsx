@@ -6,12 +6,10 @@ import generateGreetings from 'src/Core/Dashboard/components/utils/generateGreet
 import { DataEntryFlowGroup } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { getDashboardOptions } from 'src/Core/Dashboard/utils/getDashboardOptions';
-import GenderEnum from 'src/backend/shared/constants/GenderEnum';
-import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
 import { FiDownloadCloud } from 'react-icons/fi';
 import ExportModal from 'src/Core/Dashboard/components/ExportModal';
 import { hasPlatformAdminPermissions } from 'src/shared/utils/permissions';
-import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
+import useShowSelfIdentify from 'src/hooks/useShowSelfIdentify';
 
 export const DataEntryFlowGroupLabels = {
   [DataEntryFlowGroup.GET_STARTED]: {
@@ -28,16 +26,9 @@ export const DataEntryFlowGroupLabels = {
   },
 };
 
-const getShouldShowSelfIdentify = (userProjectPermission: UserProjectPermission) =>
-  !userProjectPermission.languages ||
-  !userProjectPermission.languages.length ||
-  userProjectPermission.gender === null ||
-  userProjectPermission.gender === GenderEnum.UNSPECIFIED;
-
 const ProgressManager = ({ permissions }: { permissions: { permissions?: { role: UserRoles } } }): ReactElement => {
-  const userProjectPermission = useUserProjectPermission();
   const isIgboAPIProject = useIsIgboAPIProject();
-  const showSelfIdentify = getShouldShowSelfIdentify(userProjectPermission);
+  const showSelfIdentify = useShowSelfIdentify();
   const options = getDashboardOptions({ permissions, isIgboAPIProject, showSelfIdentify });
   const { isOpen, onOpen, onClose } = useDisclosure();
 

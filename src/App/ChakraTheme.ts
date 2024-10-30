@@ -152,7 +152,8 @@ export default extendTheme({
       baseStyle: {
         container: {
           borderRadius: 'md',
-          boxShadow: 'md',
+          boxShadow: 'none',
+          padding: '2 3',
         },
       },
     },
@@ -232,6 +233,9 @@ export default extendTheme({
         borderColor: 'gray.400',
         fontFamily: 'heading',
         boxShadow: 'sm',
+        '&:disabled': {
+          pointerEvents: 'none',
+        },
       },
       variants: {
         ghost: {

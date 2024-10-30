@@ -1,8 +1,3 @@
-import React, { createElement, useMemo } from 'react';
-import { capitalize } from 'lodash';
-import { MenuItemLink, MenuProps, usePermissions, useToggleSidebar } from 'react-admin';
-import { withRouter } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   Accordion,
   AccordionButton,
@@ -14,12 +9,17 @@ import {
   Image,
   Text,
 } from '@chakra-ui/react';
+import { motion } from 'framer-motion';
+import { capitalize } from 'lodash';
+import React, { createElement, useMemo, useRef } from 'react';
+import { MenuItemLink, MenuProps, usePermissions, useToggleSidebar } from 'react-admin';
+import { withRouter } from 'react-router-dom';
 import { getResourceObjects, Resource, ResourceGroup, ResourceGroupLabels } from 'src/App/Resources';
 import UserSection from 'src/Core/Layout/components/Sidebar/components/UserSection';
-import getAWSAsset from 'src/utils/getAWSAsset';
-import ToggleSidebarButton from 'src/shared/components/buttons/ToggleSidebarButton';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 import useProject from 'src/hooks/useProject';
+import ToggleSidebarButton from 'src/shared/components/buttons/ToggleSidebarButton';
+import getAWSAsset from 'src/utils/getAWSAsset';
 
 const SabbiImage = getAWSAsset('/images/igboAPIEditorPlatform/sabbi.svg');
 
@@ -27,6 +27,7 @@ const Menu = ({ onMenuClick }: MenuProps) => {
   const permissions = usePermissions();
   const project = useProject();
   const isIgboAPIProject = useIsIgboAPIProject();
+  const ref = useRef<HTMLDivElement>(null);
 
   const [isOpen] = useToggleSidebar();
   const resourceRoutes = useMemo(
@@ -84,7 +85,7 @@ const Menu = ({ onMenuClick }: MenuProps) => {
             borderColor="transparent"
             height="full"
             overflowY="visible"
-            pb={16}
+            pb={ref.current ? ref.current.getBoundingClientRect().height : 16}
           >
             {groupedResourceRoutes.map(([key, routes], index) => (
               <AccordionItem borderTopWidth={0} key={key}>
@@ -120,7 +121,7 @@ const Menu = ({ onMenuClick }: MenuProps) => {
               </AccordionItem>
             ))}
           </Accordion>
-          <UserSection />
+          <UserSection ref={ref} />
         </>
       )}
     </motion.div>

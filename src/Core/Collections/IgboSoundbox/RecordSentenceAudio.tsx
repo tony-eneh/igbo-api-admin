@@ -1,17 +1,19 @@
-import React, { useEffect, useState, ReactElement } from 'react';
-import { Box, Heading, Text, useToast, chakra } from '@chakra-ui/react';
+import { Box, chakra, Heading, Link, Text, useToast } from '@chakra-ui/react';
 import pluralize from 'pluralize';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { LuExternalLink } from 'react-icons/lu';
 import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
-import { getRandomExampleSuggestionsToRecord, putAudioForRandomExampleSuggestions } from 'src/shared/DataCollectionAPI';
-import { Card, Spinner } from 'src/shared/primitives';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
-import RecorderBase from 'src/shared/components/views/components/AudioRecorder/RecorderBase';
 import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
+import { RECORDING_AUDIO_STANDARDS_DOC } from 'src/Core/constants';
+import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
+import RecorderBase from 'src/shared/components/views/components/AudioRecorder/RecorderBase';
 import { API_ROUTE } from 'src/shared/constants';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
-import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import { getRandomExampleSuggestionsToRecord, putAudioForRandomExampleSuggestions } from 'src/shared/DataCollectionAPI';
+import { Card, Spinner } from 'src/shared/primitives';
 import Completed from '../components/Completed';
 import EmptyExamples from './EmptyExamples';
 
@@ -166,7 +168,12 @@ const RecordSentenceAudio = ({
           <chakra.span fontWeight="bold" mr="2">
             Note:
           </chakra.span>
-          Sentence may contain grammatical and spelling errors. Record audio to match the exact spelling of each word.
+          Sentence may contain grammatical and spelling errors. Please refer to{' '}
+          <Link textDecoration="underline" href={RECORDING_AUDIO_STANDARDS_DOC} target="_blank" gap={2}>
+            Recording Audio Standards
+            <LuExternalLink style={{ display: 'inline-block' }} />
+          </Link>{' '}
+          document for more information.
         </Text>
         <Card text={currentExample.source.text} href={currentExampleHref} />
       </Box>

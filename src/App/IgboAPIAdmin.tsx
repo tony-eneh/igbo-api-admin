@@ -1,16 +1,16 @@
 import React, { memo, ReactElement, useState } from 'react';
 import { AdminContext, AdminUI, Resource, usePermissions } from 'react-admin';
 import { Route } from 'react-router-dom';
-import { Dashboard, Layout, Error, Loading } from 'src/Core';
-import Login from 'src/Login';
-import { ProjectProvider } from 'src/App/providers/ProjectProvider';
-import dataProvider from 'src/utils/dataProvider';
-import authProvider from 'src/utils/authProvider';
-import { UserProjectPermissionProvider } from 'src/App/providers/UserProjectPermissionProvider';
 import { BillingAccountProvider } from 'src/App/providers/BillingAccountProvider';
+import { ProjectProvider } from 'src/App/providers/ProjectProvider';
+import { UserProjectPermissionProvider } from 'src/App/providers/UserProjectPermissionProvider';
+import { Dashboard, Error, Layout, Loading } from 'src/Core';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 import useProject from 'src/hooks/useProject';
-import { getResourceObjects, getCustomRouteObjects } from './Resources';
+import Login from 'src/Login';
+import authProvider from 'src/utils/authProvider';
+import dataProvider from 'src/utils/dataProvider';
+import { getCustomRouteObjects, getResourceObjects } from './Resources';
 import Theme from './Theme';
 
 const Resources = memo(() => {

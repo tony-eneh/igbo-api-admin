@@ -1,13 +1,12 @@
-import React, { ReactElement } from 'react';
-import { truncate } from 'lodash';
 import { Box, Button, HStack, Tooltip, useDisclosure } from '@chakra-ui/react';
-import { ChevronDownIcon } from '@chakra-ui/icons';
+import { truncate } from 'lodash';
+import React, { ReactElement } from 'react';
 import { usePermissions } from 'react-admin';
-import { LuVenetianMask } from 'react-icons/lu';
-import ProjectSelectorModal from 'src/Core/Layout/components/AppBar/components/ProjectSelectorModal';
+import { LuChevronDown, LuVenetianMask } from 'react-icons/lu';
 import CreateProjectDrawer from 'src/Core/Layout/components/AppBar/components/CreateProjectDrawer';
-import { hasPlatformAdminPermissions } from 'src/shared/utils/permissions';
+import ProjectSelectorModal from 'src/Core/Layout/components/AppBar/components/ProjectSelectorModal';
 import useProject from 'src/hooks/useProject';
+import { hasPlatformAdminPermissions } from 'src/shared/utils/permissions';
 
 const ProjectSelector = (): ReactElement => {
   const permissions = usePermissions();
@@ -37,7 +36,7 @@ const ProjectSelector = (): ReactElement => {
         </Tooltip>,
       )}
       <Button
-        rightIcon={<ChevronDownIcon />}
+        rightIcon={<LuChevronDown />}
         backgroundColor="transparent"
         borderWidth="1px"
         borderColor="gray.400"
