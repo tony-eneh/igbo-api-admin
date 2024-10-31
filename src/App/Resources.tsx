@@ -11,8 +11,6 @@ import {
   LuVote,
 } from 'react-icons/lu';
 
-import Home from 'src/Core/Home';
-import Pricing from 'src/Core/Pricing';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import {
@@ -300,22 +298,6 @@ export const getResourceObjects = (permissions: { role?: UserRoles }): Resource[
 ];
 
 export const getCustomRouteObjects = (): any => [
-  {
-    exact: true,
-    path: '/home',
-    component: () => <Home />,
-    group: ResourceGroup.UNSPECIFIED,
-    noLayout: true,
-    generalProject: true,
-  },
-  {
-    exact: true,
-    path: '/pricing',
-    component: () => <Pricing />,
-    group: ResourceGroup.UNSPECIFIED,
-    noLayout: true,
-    generalProject: true,
-  },
   {
     exact: true,
     path: '/profile',
