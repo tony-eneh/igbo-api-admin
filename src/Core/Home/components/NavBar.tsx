@@ -1,6 +1,6 @@
 import { Button, Hide, HStack, Image, Link } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
-import { REQUEST_DEMO_URL } from 'src/Core/constants';
+import { REQUEST_DEMO_URL, SABBI_HOME } from 'src/Core/constants';
 import getAWSAsset from 'src/utils/getAWSAsset';
 
 const SabbiImage = getAWSAsset('/images/igboAPIEditorPlatform/sabbi.svg');
@@ -23,7 +23,7 @@ const NavBar = ({ hideButtons }: { hideButtons?: boolean }): ReactElement => {
       zIndex={1}
     >
       <HStack className="w-10/12" justifyContent="space-between">
-        <Link href="/home">
+        <Link href={SABBI_HOME}>
           <Image src={SabbiImage} alt="logo" width="125px" height="40px" />
         </Link>
         {hideButtons ? null : (
