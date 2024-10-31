@@ -29,6 +29,7 @@ export const BillingAccountProvider = ({ children }: React.PropsWithChildren): R
         }
       } else {
         setIsLoading(false);
+        window.location.hash = '#/login';
       }
     });
 
