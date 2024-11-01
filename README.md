@@ -4,7 +4,7 @@ The Sabbi is a multi-lingual, multi-modal African language data collection and m
 
 ![](./docs/igbo_api_editor_platform.png)
 
-The platform is deployed at [https://platform.sabbidata.com](https://platform.sabbidata.com/)
+The platform is deployed at [https://dashboard.sabbidata.com](https://dashboard.sabbidata.com/)
 
 ### Join our Community
 
