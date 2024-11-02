@@ -587,6 +587,7 @@ export const getUserExampleSuggestionRecordings = async (
     );
     return res.send({ timestampedExampleSuggestions });
   } catch (err) {
+    console.error(err);
     return next(new Error('An error has occurred while returning all total recorded example suggestions'));
   }
 };

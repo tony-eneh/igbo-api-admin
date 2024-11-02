@@ -19,7 +19,7 @@ const isEligibleAudioPronunciation = ({
     denials: Joi.array().max(MINIMUM_DENIALS).items(Joi.string().allow('', null)),
     audio: Joi.string().pattern(new RegExp('^http')).required(),
     speaker: Joi.string().valid(uid).required(),
-    review: Joi.boolean().valid(true, false, null, undefined).optional(),
+    review: Joi.boolean().valid(true, false).optional(),
     archived: Joi.boolean().valid(false).optional(),
   });
 
