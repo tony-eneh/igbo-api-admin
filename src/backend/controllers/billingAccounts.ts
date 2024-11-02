@@ -2,7 +2,7 @@ import { NextFunction, Response } from 'express';
 import { assign, pick } from 'lodash';
 import { Connection } from 'mongoose';
 import { stripe } from 'src/backend/controllers/stripe';
-import { getSubscriptionByBillingAccount } from 'src/backend/controllers/subscriptions';
+import { getSubscriptionByBillingAccountHelper } from 'src/backend/controllers/subscriptions';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { billingAccountSchema } from 'src/backend/models/BillingAccount';
 import StripeProductEnum from 'src/backend/shared/constants/StripeProductEnum';
@@ -59,7 +59,7 @@ export const getPopulatedBillingAccountByUserHelper = async ({
     return null;
   }
 
-  const subscription = (await getSubscriptionByBillingAccount({
+  const subscription = (await getSubscriptionByBillingAccountHelper({
     mongooseConnection,
     billingAccountId: billingAccount.id,
   })) || {

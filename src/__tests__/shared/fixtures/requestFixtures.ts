@@ -1,9 +1,9 @@
-import { cloneDeep } from 'lodash';
 import { NextFunction, Response } from 'express';
+import { cloneDeep } from 'lodash';
 import { Connection } from 'mongoose';
 import { EditorRequest } from 'src/backend/controllers/utils/interfaces';
 
-export const findOneMock = jest.fn((data) => data);
+export const findOneMock = jest.fn((data) => ({ ...data, save: () => data, toJSON: () => data }));
 export const saveMock = jest.fn(async (data) => ({ ...data, save: () => data, toJSON: () => data }));
 
 export const mongooseConnectionFixture = ({ findOne }: { findOne?: any } = {}) => {
@@ -16,13 +16,17 @@ export const mongooseConnectionFixture = ({ findOne }: { findOne?: any } = {}) =
       return findOneMock(findOne);
     }
 
+    static deleteOne() {
+      return { success: true };
+    }
+
     save() {
       return saveMock({ ...this.data, toJSON: () => this.data });
     }
   }
   // @ts-expect-error Connection
   return {
-    model: () => Document,
+    model: jest.fn(() => Document),
   } as Connection;
 };
 

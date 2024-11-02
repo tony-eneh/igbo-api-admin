@@ -7,7 +7,7 @@ import { subscriptionSchema } from 'src/backend/models/Subscription';
  * @param param0
  * @returns Subscription associated with the Billing account
  */
-export const getSubscriptionByBillingAccount = async ({
+export const getSubscriptionByBillingAccountHelper = async ({
   mongooseConnection,
   billingAccountId,
 }: {
