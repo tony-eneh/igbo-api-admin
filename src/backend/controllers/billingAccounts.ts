@@ -1,9 +1,28 @@
+import { NextFunction, Response } from 'express';
+import { assign, pick } from 'lodash';
 import { Connection } from 'mongoose';
-import { Response, NextFunction } from 'express';
-import { assign } from 'lodash';
-import { billingAccountSchema } from 'src/backend/models/BillingAccount';
 import { stripe } from 'src/backend/controllers/stripe';
+import { getSubscriptionByBillingAccountHelper } from 'src/backend/controllers/subscriptions';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { billingAccountSchema } from 'src/backend/models/BillingAccount';
+import StripeProductEnum from 'src/backend/shared/constants/StripeProductEnum';
+
+/**
+ *
+ * @param param0
+ * @returns Billing account associated with the user's Stripe Id
+ */
+export const getBillingAccountByStripeIdHelper = async ({
+  mongooseConnection,
+  stripeId,
+}: {
+  mongooseConnection: Connection;
+  stripeId: string;
+}): Promise<Interfaces.BillingAccount> => {
+  const BillingAccount = mongooseConnection.model('BillingAccount', billingAccountSchema);
+
+  return BillingAccount.findOne({ stripeId });
+};
 
 /**
  *
@@ -40,26 +59,33 @@ export const getPopulatedBillingAccountByUserHelper = async ({
     return null;
   }
 
-  const subscriptions = await stripe.subscriptions.list({
-    customer: billingAccount.toJSON().stripeId,
-    limit: 1,
-  });
+  const subscription = (await getSubscriptionByBillingAccountHelper({
+    mongooseConnection,
+    billingAccountId: billingAccount.id,
+  })) || {
+    toJSON: () => ({
+      productId: StripeProductEnum.UNSPECIFIED,
+      status: 'incomplete',
+      cancelAtPeriodEnd: 0,
+      currentPeriodEnd: 0,
+      isDiscounted: false,
+      price: 0,
+    }),
+  };
 
   const outgoingBillingAccount: Interfaces.OutgoingBillingAccount = {
     ...assign(billingAccount.toJSON()),
-    productId: '',
-    isActive: false,
-    cancelAtPeriodEnd: false,
-    currentPeriodEnd: null,
+    ...assign(
+      pick(subscription.toJSON(), [
+        'productId',
+        'status',
+        'cancelAtPeriodEnd',
+        'currentPeriodEnd',
+        'isDiscounted',
+        'price',
+      ]),
+    ),
   };
-
-  const firstSubscription = subscriptions.data[0];
-  if (Boolean(firstSubscription)) {
-    outgoingBillingAccount.productId = firstSubscription.items.data[0].plan.product as string;
-    outgoingBillingAccount.isActive = firstSubscription.items.data[0].plan.active;
-    outgoingBillingAccount.cancelAtPeriodEnd = firstSubscription.cancel_at_period_end;
-    outgoingBillingAccount.currentPeriodEnd = firstSubscription.current_period_end;
-  }
 
   return outgoingBillingAccount;
 };

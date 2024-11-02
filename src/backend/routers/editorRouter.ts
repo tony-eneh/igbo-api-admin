@@ -1,46 +1,46 @@
 import express from 'express';
-import {
-  deleteOldWordSuggestions,
-  getWordSuggestion,
-  getWordSuggestions,
-  putWordSuggestion,
-  postWordSuggestion,
-  approveWordSuggestion,
-  denyWordSuggestion,
-} from 'src/backend/controllers/wordSuggestions';
-import { getAssociatedWordSuggestions, getAssociatedWordSuggestionsByTwitterId } from 'src/backend/controllers/words';
-import { putCorpus, mergeCorpus } from 'src/backend/controllers/corpora';
+import { mergeCorpus, putCorpus } from 'src/backend/controllers/corpora';
 import { getAssociatedExampleSuggestions } from 'src/backend/controllers/examples';
 import {
-  getExampleSuggestion,
-  getExampleSuggestions,
-  putExampleSuggestion,
-  postExampleSuggestion,
   approveExampleSuggestion,
   denyExampleSuggestion,
+  getExampleSuggestion,
+  getExampleSuggestions,
+  postExampleSuggestion,
+  putExampleSuggestion,
 } from 'src/backend/controllers/exampleSuggestions';
 import { getExampleTranscriptionFeedback } from 'src/backend/controllers/exampleTranscriptionFeedback';
+import { deleteNotification, getNotification, getNotifications } from 'src/backend/controllers/notifications';
 import {
-  getNsibidiCharacters,
+  deleteNsibidiCharacter,
   getNsibidiCharacter,
+  getNsibidiCharacters,
   postNsibidiCharacter,
   putNsibidiCharacter,
-  deleteNsibidiCharacter,
 } from 'src/backend/controllers/nsibidiCharacters';
-import { getStats } from 'src/backend/controllers/stats';
 import { getPolls } from 'src/backend/controllers/polls';
-import { getNotifications, getNotification, deleteNotification } from 'src/backend/controllers/notifications';
-import validId from 'src/backend/middleware/validId';
+import { getStats } from 'src/backend/controllers/stats';
+import { getAssociatedWordSuggestions, getAssociatedWordSuggestionsByTwitterId } from 'src/backend/controllers/words';
+import {
+  approveWordSuggestion,
+  deleteOldWordSuggestions,
+  denyWordSuggestion,
+  getWordSuggestion,
+  getWordSuggestions,
+  postWordSuggestion,
+  putWordSuggestion,
+} from 'src/backend/controllers/wordSuggestions';
 import authorization from 'src/backend/middleware/authorization';
-import validateExampleBody from 'src/backend/middleware/validateExampleBody';
-import validateWordBody from 'src/backend/middleware/validateWordBody';
-import validateCorpusBody from 'src/backend/middleware/validateCorpusBody';
-import validateCorpusMerge from 'src/backend/middleware/validateCorpusMerge';
-import validateNsibidiCharacterBody from 'src/backend/middleware/validateNsibidiCharacterBody';
 import interactWithSuggestion from 'src/backend/middleware/interactWithSuggestion';
 import resolveWordDocument from 'src/backend/middleware/resolveWordDocument';
-import Collection from 'src/shared/constants/Collection';
+import validateCorpusBody from 'src/backend/middleware/validateCorpusBody';
+import validateCorpusMerge from 'src/backend/middleware/validateCorpusMerge';
+import validateExampleBody from 'src/backend/middleware/validateExampleBody';
+import validateNsibidiCharacterBody from 'src/backend/middleware/validateNsibidiCharacterBody';
+import validateWordBody from 'src/backend/middleware/validateWordBody';
+import validId from 'src/backend/middleware/validId';
 import { adminRoles, editorRoles, nsibidiMergerRoles } from 'src/backend/shared/constants/RolePermissions';
+import Collection from 'src/shared/constants/Collection';
 
 const editorRouter = express.Router();
 editorRouter.use(authorization(editorRoles));

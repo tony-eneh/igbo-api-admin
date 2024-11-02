@@ -1,4 +1,5 @@
 import { Document, Types } from 'mongoose';
+import { SubscriptionData } from 'src/backend/controllers/utils/interfaces/subscriptionInterfaces';
 import Stripe from 'stripe';
 
 export interface BillingAccountData {
@@ -7,12 +8,12 @@ export interface BillingAccountData {
   stripeId: string;
 }
 
-export interface OutgoingBillingAccount extends BillingAccountData {
-  productId: string;
-  isActive: boolean;
-  cancelAtPeriodEnd: boolean;
-  currentPeriodEnd: number;
-}
+export interface OutgoingBillingAccount
+  extends BillingAccountData,
+    Pick<
+      SubscriptionData,
+      'productId' | 'status' | 'cancelAtPeriodEnd' | 'currentPeriodEnd' | 'isDiscounted' | 'price'
+    > {}
 
 export interface BillingHistory {
   total: number;
