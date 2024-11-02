@@ -1,13 +1,13 @@
-import { Connection } from 'mongoose';
 import { Request } from 'express';
 import { UserRecord } from 'firebase-functions/v1/auth';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
+import { Connection } from 'mongoose';
+import { ProjectData } from 'src/backend/controllers/utils/interfaces/projectInterfaces';
+import { Suggestion } from 'src/backend/controllers/utils/interfaces/suggestionInterfaces';
+import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces/userProjectPermissionInterfaces';
+import { Word } from 'src/backend/controllers/utils/interfaces/wordInterfaces';
 import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
 import LeaderboardType from 'src/backend/shared/constants/LeaderboardType';
-import { Suggestion } from 'src/backend/controllers/utils/interfaces/suggestionInterfaces';
-import { Word } from 'src/backend/controllers/utils/interfaces/wordInterfaces';
-import { ProjectData } from 'src/backend/controllers/utils/interfaces/projectInterfaces';
-import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces/userProjectPermissionInterfaces';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 
 export interface HandleQueries {
   searchWord: string;

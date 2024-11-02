@@ -14,6 +14,7 @@ export * from './pronunciationInterfaces';
 export * from './reportInterfaces';
 export * from './requestInterfaces';
 export * from './statInterfaces';
+export * from './subscriptionInterfaces';
 export * from './suggestionInterfaces';
 export * from './textImageInterfaces';
 export * from './userInterfaces';
