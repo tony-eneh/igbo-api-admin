@@ -1,11 +1,11 @@
 import { has, omit } from 'lodash';
 import moment from 'moment';
 import { Types } from 'mongoose';
-import createRegExp from 'src/backend/shared/utils/createRegExp';
-import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
-import Tense from 'src/backend/shared/constants/Tense';
 import { SearchRegExp } from 'src/backend/controllers/utils/interfaces';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
+import Tense from 'src/backend/shared/constants/Tense';
+import createRegExp from 'src/backend/shared/utils/createRegExp';
 
 const EXAMPLE_PRONUNCIATION_LIMIT = 3;
 type ExampleSearchQuery = [{ 'source.text': RegExp }, { 'translations.text': RegExp }];
@@ -586,12 +586,11 @@ export const searchTotalRecordedExampleSuggestionsForUser = ({
   'denials.1': { $exists: boolean };
   $or: [
     {
-      'source.pronunciations.audio': { $regex: RegExp; $type: string };
+      // 'source.pronunciations.audio': { $regex: RegExp; $type: string };
       'source.pronunciations.speaker': string;
-      'source.pronunciations.review': boolean;
     },
     {
-      'translations.pronunciations.audio': { $regex: RegExp; $type: string };
+      // 'translations.pronunciations.audio': { $regex: RegExp; $type: string };
       'translations.pronunciations.speaker': string;
     },
   ];
@@ -600,12 +599,11 @@ export const searchTotalRecordedExampleSuggestionsForUser = ({
   'denials.1': { $exists: false },
   $or: [
     {
-      'source.pronunciations.audio': { $regex: /^http/, $type: 'string' },
+      // 'source.pronunciations.audio': { $regex: /^http/, $type: 'string' },
       'source.pronunciations.speaker': uid,
-      'source.pronunciations.review': true,
     },
     {
-      'translations.pronunciations.audio': { $regex: /^http/, $type: 'string' },
+      // 'translations.pronunciations.audio': { $regex: /^http/, $type: 'string' },
       'translations.pronunciations.speaker': uid,
     },
   ],

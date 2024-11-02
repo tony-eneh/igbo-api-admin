@@ -53,12 +53,15 @@ export const getPopulatedBillingAccountByUserHelper = async ({
   mongooseConnection: Connection;
   uid: string;
 }): Promise<Interfaces.OutgoingBillingAccount> => {
+  console.time(`getPopulatedBillingAccountByUserHelper - Fetching billing account for ${uid}`);
   const billingAccount = await getBillingAccountByUserHelper({ mongooseConnection, uid });
+  console.timeEnd(`getPopulatedBillingAccountByUserHelper - Fetching billing account for ${uid}`);
 
   if (!billingAccount) {
     return null;
   }
 
+  console.time(`getPopulatedBillingAccountByUserHelper - Fetching subscription by billing account for ${uid}`);
   const subscription = (await getSubscriptionByBillingAccountHelper({
     mongooseConnection,
     billingAccountId: billingAccount.id,
@@ -72,6 +75,7 @@ export const getPopulatedBillingAccountByUserHelper = async ({
       price: 0,
     }),
   };
+  console.time(`getPopulatedBillingAccountByUserHelper - Fetching subscription by billing account for ${uid}`);
 
   const outgoingBillingAccount: Interfaces.OutgoingBillingAccount = {
     ...assign(billingAccount.toJSON()),
@@ -131,7 +135,9 @@ export const getBillingAccount = async (
   try {
     const { mongooseConnection, user } = req;
 
+    console.time(`getBillingAccount - Fetching populated billing account for ${user.uid}`);
     let billingAccount = await getPopulatedBillingAccountByUserHelper({ mongooseConnection, uid: user.uid });
+    console.timeEnd(`getBillingAccount - Fetching populated billing account for ${user.uid}`);
 
     if (!billingAccount) {
       const newBillingAccount = await postBillingAccountHelper({
@@ -143,8 +149,13 @@ export const getBillingAccount = async (
 
       billingAccount = {
         ...assign(newBillingAccount.toJSON()),
-        productId: '',
-        isActive: false,
+        subscriptionId: '',
+        productId: StripeProductEnum.UNSPECIFIED,
+        status: 'incomplete',
+        cancelAtPeriodEnd: false,
+        currentPeriodEnd: 0,
+        isDiscounted: false,
+        price: 0,
       };
     }
     return res.send({ billingAccount });

@@ -1,11 +1,20 @@
-import { Response, NextFunction } from 'express';
-import { Document } from 'mongoose';
-import { omit, map, merge, assign } from 'lodash';
+import { NextFunction, Response } from 'express';
+import { assign, map, merge, omit } from 'lodash';
 import moment from 'moment';
-import { wordSchema } from 'src/backend/models/Word';
-import { wordSuggestionSchema } from 'src/backend/models/WordSuggestion';
-import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
-import { packageResponse, handleQueries, populateFirebaseUsers } from 'src/backend/controllers/utils';
+import { Document } from 'mongoose';
+import createExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/createExampleSuggestion';
+import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
+import findExampleSuggestions from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestions';
+import handleReviewingResources from 'src/backend/controllers/exampleSuggestions/helpers/handleReviewingResources';
+import handleSentenceRecordingCount from 'src/backend/controllers/exampleSuggestions/helpers/handleSentenceRecordingCount';
+import leanTranslation from 'src/backend/controllers/exampleSuggestions/helpers/leanTranslation';
+import removeExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/removeExampleSuggestion';
+import updateExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/updateExampleSuggestion';
+import isEligibleTranslation from 'src/backend/controllers/exampleSuggestions/helpers/validation/isEligibleTranslation';
+import { handleQueries, packageResponse, populateFirebaseUsers } from 'src/backend/controllers/utils';
+import automaticallyMergeExampleSuggestion from 'src/backend/controllers/utils/automaticallyMergeExampleSuggestion';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { Translation } from 'src/backend/controllers/utils/interfaces';
 import {
   searchExampleSuggestionsRegexQuery,
   searchRandomExampleSuggestionsToRecordRegexQuery,
@@ -17,22 +26,13 @@ import {
   searchRandomExampleSuggestionsToTranslateRegexQuery,
   searchTotalTranslationsOnExampleSuggestionsForUser,
 } from 'src/backend/controllers/utils/queries/queries';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
+import { wordSchema } from 'src/backend/models/Word';
+import { wordSuggestionSchema } from 'src/backend/models/WordSuggestion';
+import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
-import findExampleSuggestions from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestions';
-import automaticallyMergeExampleSuggestion from 'src/backend/controllers/utils/automaticallyMergeExampleSuggestion';
-import createExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/createExampleSuggestion';
-import updateExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/updateExampleSuggestion';
-import removeExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/removeExampleSuggestion';
-import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
-import { Translation } from 'src/backend/controllers/utils/interfaces';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import isEligibleTranslation from 'src/backend/controllers/exampleSuggestions/helpers/validation/isEligibleTranslation';
-import leanTranslation from 'src/backend/controllers/exampleSuggestions/helpers/leanTranslation';
-import handleReviewingResources from 'src/backend/controllers/exampleSuggestions/helpers/handleReviewingResources';
-import handleSentenceRecordingCount from 'src/backend/controllers/exampleSuggestions/helpers/handleSentenceRecordingCount';
 
 const NO_LIMIT = 20000;
 const TIMESTAMP_FORMAT = 'MMM, YYYY';
@@ -549,16 +549,30 @@ export const getUserExampleSuggestionRecordings = async (
   };
 
   try {
-    return await findExampleSuggestions({
+    console.time(`getUserExampleSuggestionRecordings - Fetching all examples recorded by user ${user.uid}`);
+    const exampleSuggestions = await findExampleSuggestions({
       query,
       limit: NO_LIMIT,
       mongooseConnection,
-    })
-      .then(async (exampleSuggestions: Interfaces.ExampleSuggestion[]) => {
+    });
+    console.timeEnd(`getUserExampleSuggestionRecordings - Fetching all examples recorded by user ${user.uid}`);
+
+    await Promise.all(
+      exampleSuggestions.map(async (exampleSuggestion) => {
         await Promise.all(
-          exampleSuggestions.map(async (exampleSuggestion) => {
+          exampleSuggestion.source.pronunciations.map(async (pronunciation) => {
+            await handleSentenceRecordingCount({
+              pronunciation,
+              uid,
+              final: timestampedExampleSuggestions,
+              mongooseConnection,
+            });
+          }),
+        );
+        await Promise.all(
+          exampleSuggestion.translations.map(async (translation) => {
             await Promise.all(
-              exampleSuggestion.source.pronunciations.map(async (pronunciation) => {
+              translation.pronunciations.map(async (pronunciation) => {
                 await handleSentenceRecordingCount({
                   pronunciation,
                   uid,
@@ -567,29 +581,13 @@ export const getUserExampleSuggestionRecordings = async (
                 });
               }),
             );
-            await Promise.all(
-              exampleSuggestion.translations.map(async (translation) => {
-                await Promise.all(
-                  translation.pronunciations.map(async (pronunciation) => {
-                    await handleSentenceRecordingCount({
-                      pronunciation,
-                      uid,
-                      final: timestampedExampleSuggestions,
-                      mongooseConnection,
-                    });
-                  }),
-                );
-              }),
-            );
           }),
         );
-        res.send({ timestampedExampleSuggestions });
-      })
-      .catch(() => {
-        throw new Error('An error has occurred while returning all total recorded example suggestions');
-      });
+      }),
+    );
+    return res.send({ timestampedExampleSuggestions });
   } catch (err) {
-    return next(err);
+    return next(new Error('An error has occurred while returning all total recorded example suggestions'));
   }
 };
 

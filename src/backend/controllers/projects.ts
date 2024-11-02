@@ -1,18 +1,18 @@
-import { Response, NextFunction } from 'express';
-import { Connection } from 'mongoose';
+import { NextFunction, Response } from 'express';
 import { assign } from 'lodash';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { Connection } from 'mongoose';
 import {
   getUserProjectPermissionsHelper,
   postUserProjectPermissionHelper,
 } from 'src/backend/controllers/userProjectPermissions';
+import { handleQueries, packageResponse } from 'src/backend/controllers/utils';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { projectSchema } from 'src/backend/models/Project';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
 import Author from 'src/backend/shared/constants/Author';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
 import LicenseType from 'src/backend/shared/constants/LicenseType';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 import VisibilityType from 'src/backend/shared/constants/VisibilityType';
-import { handleQueries, packageResponse } from 'src/backend/controllers/utils';
 
 /**
  *
@@ -93,9 +93,13 @@ export const getUserProjects = async (
   try {
     const { mongooseConnection, user } = req;
     const Project = mongooseConnection.model<Interfaces.ProjectData>('Project', projectSchema);
+    console.time(`getUserProjects - Fetching user project permissions for user ${user.uid}`);
     const userProjectPermissions = await getUserProjectPermissionsHelper({ mongooseConnection, uid: user.uid });
+    console.timeEnd(`getUserProjects - Fetching user project permissions for user ${user.uid}`);
     const projectIds = userProjectPermissions.map(({ projectId }) => projectId);
+    console.time(`getUserProjects - Finding all projects associated with user ${user.uid}`);
     const projects = await Project.find({ _id: { $in: projectIds } });
+    console.timeEnd(`getUserProjects - Finding all projects associated with user ${user.uid}`);
 
     return res.send({
       projects: projects.map((project) => ({
