@@ -1,12 +1,12 @@
 import mongoose from 'mongoose';
-import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
-import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import { toJSONPlugin, toObjectPlugin } from './plugins/index';
-import { removeAudioPronunciations, uploadExamplePronunciation } from './plugins/examplePronunciationHook';
-import { normalizeIgbo } from './plugins/normalizationHooks';
+import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import CrowdsourcingType from '../shared/constants/CrowdsourcingType';
+import { removeAudioPronunciations, uploadExamplePronunciation } from './plugins/examplePronunciationHook';
+import { toJSONPlugin, toObjectPlugin } from './plugins/index';
+import { normalizeIgbo } from './plugins/normalizationHooks';
 
 const { Schema, Types } = mongoose;
 
@@ -88,7 +88,7 @@ export const exampleSuggestionSchema = new Schema(
         {},
       ),
     },
-    projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
 );

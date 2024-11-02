@@ -1,12 +1,12 @@
+import { every } from 'lodash';
 import mongoose from 'mongoose';
 import WordClassEnum from 'src/backend/shared/constants/WordClassEnum';
-import { every } from 'lodash';
 import Dialects from '../shared/constants/Dialect';
-import { toJSONPlugin, toObjectPlugin } from './plugins';
 import Tense from '../shared/constants/Tense';
-import WordClass from '../shared/constants/WordClass';
 import WordAttributes from '../shared/constants/WordAttributes';
+import WordClass from '../shared/constants/WordClass';
 import WordTagEnum from '../shared/constants/WordTagEnum';
+import { toJSONPlugin, toObjectPlugin } from './plugins';
 
 const { Schema, Types } = mongoose;
 
@@ -92,7 +92,7 @@ export const wordSchema = new Schema(
     relatedTerms: { type: [{ type: Types.ObjectId, ref: 'Word' }], default: [] },
     hypernyms: { type: [{ type: Types.ObjectId, ref: 'Word' }], default: [] },
     hyponyms: { type: [{ type: Types.ObjectId, ref: 'Word' }], default: [] },
-    projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
 );

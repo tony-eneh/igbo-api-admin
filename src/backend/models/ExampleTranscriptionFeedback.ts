@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
-import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import Feedback from 'src/backend/shared/constants/Feedback';
-import { toJSONPlugin, toObjectPlugin } from './plugins/index';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import { uploadExamplePronunciation } from './plugins/examplePronunciationHook';
+import { toJSONPlugin, toObjectPlugin } from './plugins/index';
 import { normalizeIgbo } from './plugins/normalizationHooks';
 
 const { Schema, Types } = mongoose;
@@ -24,7 +24,7 @@ export const exampleTranscriptionFeedbackSchema = new Schema(
     denials: { type: [{ type: String }], default: [] },
     source: { type: String, default: SuggestionSourceEnum.INTERNAL },
     userInteractions: { type: [{ type: String }], default: [] },
-    projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
 );

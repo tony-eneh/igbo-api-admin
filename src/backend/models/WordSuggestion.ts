@@ -1,16 +1,16 @@
 /* eslint-disable prefer-arrow-callback */
-import mongoose from 'mongoose';
 import { every } from 'lodash';
+import mongoose from 'mongoose';
 import WordClassEnum from 'src/backend/shared/constants/WordClassEnum';
-import Dialects from '../shared/constants/Dialect';
-import { toJSONPlugin, toObjectPlugin } from './plugins';
-import { uploadWordPronunciation } from './plugins/wordPronunciationHook';
-import { normalizeHeadword } from './plugins/normalizationHooks';
-import Tense from '../shared/constants/Tense';
-import WordClass from '../shared/constants/WordClass';
-import WordAttributes from '../shared/constants/WordAttributes';
-import WordTagEnum from '../shared/constants/WordTagEnum';
 import CrowdsourcingType from '../shared/constants/CrowdsourcingType';
+import Dialects from '../shared/constants/Dialect';
+import Tense from '../shared/constants/Tense';
+import WordAttributes from '../shared/constants/WordAttributes';
+import WordClass from '../shared/constants/WordClass';
+import WordTagEnum from '../shared/constants/WordTagEnum';
+import { toJSONPlugin, toObjectPlugin } from './plugins';
+import { normalizeHeadword } from './plugins/normalizationHooks';
+import { uploadWordPronunciation } from './plugins/wordPronunciationHook';
 
 const { Schema, Types } = mongoose;
 
@@ -129,7 +129,7 @@ export const wordSuggestionSchema = new Schema(
         {},
       ),
     },
-    projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
 );

@@ -14,7 +14,7 @@ export const nsibidiCharacterSchema = new Schema({
     }),
     {},
   ),
-  projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+  projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
 });
 
 toJSONPlugin(nsibidiCharacterSchema);

@@ -8,7 +8,7 @@ export const textImageSchema = new Schema(
     media: { type: String, default: '', index: true },
     igbo: { type: String, default: '', index: true },
     english: { type: String, default: '', index: true },
-    projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
 );

@@ -6,7 +6,7 @@ const { Schema, Types } = mongoose;
 export const datasetExportSchema = new Schema(
   {
     fileName: { type: String, required: true, index: true },
-    projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
 );

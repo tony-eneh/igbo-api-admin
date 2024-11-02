@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
-import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
-import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import { toJSONPlugin, toObjectPlugin } from './plugins';
 
 const { Schema, Types } = mongoose;
@@ -49,7 +49,7 @@ export const exampleSchema = new Schema(
     associatedDefinitionsSchemas: { type: [{ type: Types.ObjectId }], default: [] },
     archived: { type: Boolean, default: false },
     origin: { type: String, default: SuggestionSourceEnum.INTERNAL },
-    projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
 );

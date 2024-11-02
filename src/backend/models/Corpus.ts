@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import WordTags from 'src/backend/shared/constants/WordTags';
-import { toJSONPlugin, toObjectPlugin } from './plugins';
 import AnnotationSchema from './Annotation';
+import { toJSONPlugin, toObjectPlugin } from './plugins';
 
 const { Schema, Types } = mongoose;
 export const corpusSchema = new Schema(
@@ -23,7 +23,7 @@ export const corpusSchema = new Schema(
       default: [],
     },
     languages: { types: [{ type: String, enum: Object.values(LanguageEnum) }], default: [] },
-    projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
 );
