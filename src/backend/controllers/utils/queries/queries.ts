@@ -587,11 +587,11 @@ export const searchTotalRecordedExampleSuggestionsForUser = ({
   $or: [
     {
       // 'source.pronunciations.audio': { $regex: RegExp; $type: string };
-      'source.pronunciations.speaker': string;
+      'source.pronunciations.speaker': { $nin: [string] };
     },
     {
       // 'translations.pronunciations.audio': { $regex: RegExp; $type: string };
-      'translations.pronunciations.speaker': string;
+      'translations.pronunciations.speaker': { $nin: [string] };
     },
   ];
   projectId: { $eq: Types.ObjectId };
@@ -600,11 +600,11 @@ export const searchTotalRecordedExampleSuggestionsForUser = ({
   $or: [
     {
       // 'source.pronunciations.audio': { $regex: /^http/, $type: 'string' },
-      'source.pronunciations.speaker': uid,
+      'source.pronunciations.speaker': { $nin: [uid] },
     },
     {
       // 'translations.pronunciations.audio': { $regex: /^http/, $type: 'string' },
-      'translations.pronunciations.speaker': uid,
+      'translations.pronunciations.speaker': { $nin: [uid] },
     },
   ],
   projectId: { $eq: new Types.ObjectId(projectId) },
