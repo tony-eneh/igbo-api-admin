@@ -33,7 +33,7 @@ const RolesDrawer = ({
 
   const isIgboAPIProject = useIsIgboAPIProject();
   const options = Object.values(UserRoleLabels).filter(({ value }) =>
-    !isIgboAPIProject ? ProjectUserRoles[value] : true,
+    !isIgboAPIProject ? ProjectUserRoles[value] : value !== UserRoles.PLATFORM_ADMIN,
   );
 
   return (
