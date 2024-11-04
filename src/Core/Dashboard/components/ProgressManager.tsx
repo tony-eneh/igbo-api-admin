@@ -1,15 +1,17 @@
+import { Box, Button, Heading, HStack, Text, useDisclosure, VStack } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
-import { Box, Heading, VStack, Text, HStack, Button, useDisclosure } from '@chakra-ui/react';
-import DataEntryFlow from 'src/Core/Dashboard/components/DataEntryFlow';
-import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
-import generateGreetings from 'src/Core/Dashboard/components/utils/generateGreetings';
-import { DataEntryFlowGroup } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
-import { getDashboardOptions } from 'src/Core/Dashboard/utils/getDashboardOptions';
 import { FiDownloadCloud } from 'react-icons/fi';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
+import DataEntryFlow from 'src/Core/Dashboard/components/DataEntryFlow';
 import ExportModal from 'src/Core/Dashboard/components/ExportModal';
-import { hasPlatformAdminPermissions } from 'src/shared/utils/permissions';
+import UserGuideBanner from 'src/Core/Dashboard/components/UserGuideBanner';
+import UserRoleBanner from 'src/Core/Dashboard/components/UserRoleBanner';
+import { DataEntryFlowGroup } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
+import generateGreetings from 'src/Core/Dashboard/components/utils/generateGreetings';
+import { getDashboardOptions } from 'src/Core/Dashboard/utils/getDashboardOptions';
+import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 import useShowSelfIdentify from 'src/hooks/useShowSelfIdentify';
+import { hasAdminOrMergerPermissions, hasPlatformAdminPermissions } from 'src/shared/utils/permissions';
 
 export const DataEntryFlowGroupLabels = {
   [DataEntryFlowGroup.GET_STARTED]: {
@@ -40,7 +42,7 @@ const ProgressManager = ({ permissions }: { permissions: { permissions?: { role:
           <VStack alignItems="left">
             <Heading as="h1">{generateGreetings()}</Heading>
             <Text fontWeight="medium" color="gray.500" fontFamily="Silka">
-              Here&apos;s an overview of your available tasks
+              Read through your User Guide and start completing tasks.
             </Text>
           </VStack>
           {hasPlatformAdminPermissions(
@@ -50,6 +52,10 @@ const ProgressManager = ({ permissions }: { permissions: { permissions?: { role:
             </Button>,
           )}
         </HStack>
+        <UserRoleBanner permissions={permissions?.permissions} />
+        {!hasAdminOrMergerPermissions(permissions?.permissions, true) ? (
+          <UserGuideBanner isIgboAPIProject={isIgboAPIProject} />
+        ) : null}
         {options.length ? (
           <Box className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4" width="full">
             {options.map((option) => (

@@ -7,6 +7,7 @@ export const TWITTER_APP_URL = 'https://twitter.com/nkowaokwu/status';
 export const REQUEST_DEMO_URL = 'https://forms.gle/mkt1NQDRfpWdVU2B8';
 export const SABBI_HOME = 'https://sabbidata.com';
 export const JOIN_SLACK_URL = 'https://join.slack.com/t/igboapi/shared_invite/zt-p33cwdpw-LgoFkgIqV_~CwF64oQG5Hw';
+export const DEMO_VIDEO = 'https://youtu.be/dTTspqpMRNQ?si=O-JMRince9dh-7j4';
 
 export const IGBO_API_PROJECT_ID = '66de0ffee848d30f37403402';
 

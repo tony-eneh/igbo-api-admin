@@ -1,19 +1,22 @@
-import React, { ReactElement, useState } from 'react';
 import {
   Button,
   Drawer,
   DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
   DrawerFooter,
   DrawerHeader,
   DrawerOverlay,
-  DrawerContent,
-  DrawerCloseButton,
+  Heading,
+  Text,
+  VStack,
 } from '@chakra-ui/react';
+import React, { ReactElement, useState } from 'react';
 import Select from 'react-select';
+import ProjectUserRoles from 'src/backend/shared/constants/ProjectUserRoles';
 import UserRoleLabels from 'src/backend/shared/constants/UserRoleLabels';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
-import ProjectUserRoles from 'src/backend/shared/constants/ProjectUserRoles';
 
 const RolesDrawer = ({
   isOpen,
@@ -42,6 +45,19 @@ const RolesDrawer = ({
 
         <DrawerBody>
           <Select options={options} defaultValue={UserRoleLabels[defaultRole]} onChange={setUserRole} />
+          <VStack alignItems="start" width="full" gap={4} my={6}>
+            <Heading as="h2" fontSize="2xl">
+              User Role Descriptions
+            </Heading>
+            {options.map(({ label, description }) => (
+              <VStack alignItems="start" width="full" key={label} gap={2}>
+                <Heading as="h3" fontSize="xl">
+                  {label}
+                </Heading>
+                <Text>{description}</Text>
+              </VStack>
+            ))}
+          </VStack>
         </DrawerBody>
 
         <DrawerFooter>

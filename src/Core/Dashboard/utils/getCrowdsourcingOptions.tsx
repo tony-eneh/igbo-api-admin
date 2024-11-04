@@ -1,13 +1,13 @@
 import React from 'react';
-import { LuMic, LuBookOpenCheck, LuCheckCircle2 } from 'react-icons/lu';
+import { LuBookOpenCheck, LuCheckCircle2, LuMic } from 'react-icons/lu';
 import { RiTranslate } from 'react-icons/ri';
-import {
-  DataEntryFlowOption,
-  DataEntryFlowGroup,
-} from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
-import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
-import Collection from 'src/shared/constants/Collection';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
+import {
+  DataEntryFlowGroup,
+  DataEntryFlowOption,
+} from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
+import Collection from 'src/shared/constants/Collection';
+import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
 
 const ProjectTypeCardMap = {
   [ProjectType.TEXT_AUDIO_ANNOTATION]: [
@@ -58,10 +58,12 @@ const ProjectTypeCardMap = {
 
 export const getCrowdsourcingOptions = ({
   types,
+  showSelfIdentify,
 }: {
   types: ProjectType[];
+  showSelfIdentify: boolean;
 }): (DataEntryFlowOption & { state?: IgboSoundboxViews })[] => {
-  if (!types.length) return [];
+  if (!types.length || showSelfIdentify) return [];
 
   return types.reduce((totalOptions, type) => totalOptions.concat(ProjectTypeCardMap[type]), []);
 };

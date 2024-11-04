@@ -91,14 +91,14 @@ const IgboSoundboxStats = ({ stats }: { stats: FetchedStats }): ReactElement => 
         <Box className="space-y-2" mb={2}>
           <Box className="flex flex-row justify-between items-center w-full">
             <Button onClick={handlePreviousMonth} isDisabled={!contributedStats.length} leftIcon={<LuArrowLeft />}>
-              Previous month
+              {moment().subtract(1, 'M').format('MMMM, YYYY')}
             </Button>
             <Button
               onClick={handleNextMonth}
               isDisabled={moment().startOf('month').format('MMM, YYYY') === currentMonth}
               rightIcon={<LuArrowRight />}
             >
-              Next month
+              {moment().add(1, 'M').format('MMMM, YYYY')}
             </Button>
           </Box>
           <Text fontStyle="italic" fontSize="sm" color="gray">

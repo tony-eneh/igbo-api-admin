@@ -1,8 +1,8 @@
 import { compact } from 'lodash';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { DataEntryFlowOption } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
-import { getEditingOptions } from 'src/Core/Dashboard/utils/getEditingOptions';
 import { getCrowdsourcingOptions } from 'src/Core/Dashboard/utils/getCrowdsourcingOptions';
+import { getEditingOptions } from 'src/Core/Dashboard/utils/getEditingOptions';
 import { getUserOptions } from 'src/Core/Dashboard/utils/getUserOptions';
 import useProject from 'src/hooks/useProject';
 
@@ -26,6 +26,6 @@ export const getDashboardOptions = ({
     case UserRoles.EDITOR:
       return compact(getEditingOptions({ isIgboAPIProject }));
     default:
-      return compact(options.concat(getCrowdsourcingOptions({ types: project.types || [] })));
+      return compact(options.concat(getCrowdsourcingOptions({ types: project.types || [], showSelfIdentify })));
   }
 };
