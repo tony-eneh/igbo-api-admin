@@ -1,47 +1,24 @@
-import * as functions from 'firebase-functions/v1';
 import * as admin from 'firebase-admin';
+import * as functions from 'firebase-functions/v1';
 import { compact } from 'lodash';
-import { UpdatePermissions } from 'src/shared/constants/firestore-types';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
-import { successResponse, errorResponse } from 'src/shared/server-validation';
-import Collections from 'src/shared/constants/Collection';
-import { isProduction, IGBO_API_PROJECT_ID } from 'src/backend/config';
+import { IGBO_API_PROJECT_ID, isProduction } from 'src/backend/config';
+import { postBillingAccountHelper } from 'src/backend/controllers/billingAccounts';
 import { postUserProjectPermissionHelper } from 'src/backend/controllers/userProjectPermissions';
 import Author from 'src/backend/shared/constants/Author';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
-import { postBillingAccountHelper } from 'src/backend/controllers/billingAccounts';
+import Collections from 'src/shared/constants/Collection';
+import { UpdatePermissions } from 'src/shared/constants/firestore-types';
+import { errorResponse, successResponse } from 'src/shared/server-validation';
 import { sendNewUserNotification } from '../controllers/email';
-import { incrementTotalUserStat, decrementTotalUserStat } from '../controllers/stats';
+import { decrementTotalUserStat, incrementTotalUserStat } from '../controllers/stats';
 import { findUsers } from '../controllers/users';
-import { assignUserRole, generateId } from './utils';
-import { connectDatabase } from '../utils/database';
 import * as Interfaces from '../controllers/utils/interfaces';
 import { crowdsourcerSchema } from '../models/Crowdsourcer';
+import { connectDatabase } from '../utils/database';
+import { assignUserRole, generateId } from './utils';
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const db = admin.firestore();
-
-/**
- * Determines the desired user role while developing based on the email
- * @param email
- * @returns UserRole
- */
-const determineUserRoleFromEmail = (email: string) =>
-  email.startsWith(UserRoles.ADMIN)
-    ? UserRoles.ADMIN
-    : email.startsWith(UserRoles.MERGER)
-    ? UserRoles.MERGER
-    : email.startsWith(UserRoles.NSIBIDI_MERGER)
-    ? UserRoles.NSIBIDI_MERGER
-    : email.startsWith(UserRoles.EDITOR)
-    ? UserRoles.EDITOR
-    : email.startsWith(UserRoles.TRANSCRIBER)
-    ? UserRoles.TRANSCRIBER
-    : email.startsWith(UserRoles.CROWDSOURCER)
-    ? UserRoles.CROWDSOURCER
-    : email.startsWith(UserRoles.USER)
-    ? UserRoles.USER
-    : UserRoles.CROWDSOURCER;
 
 /**
  *
@@ -68,7 +45,7 @@ const handleCreateDefaultUserProjectPermission = async ({
       body: {
         firebaseId,
         email,
-        role: determineUserRoleFromEmail(email),
+        role: assignUserRole({ email }).role,
         grantingAdmin: Author.SYSTEM,
         status: EntityStatus.ACTIVE,
       },

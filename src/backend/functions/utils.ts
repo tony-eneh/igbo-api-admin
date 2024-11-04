@@ -2,7 +2,13 @@ import { customAlphabet } from 'nanoid';
 import { adminEmailList } from 'src/shared/constants/emailList';
 import UserRoles from '../shared/constants/UserRoles';
 
+/**
+ * Determines the desired user role while developing based on the email
+ * @param email
+ * @returns { role: UserRole }
+ */
 export const assignUserRole = (user: { email?: string }): { role: UserRoles } => {
+  const { email } = user;
   if (process.env.NODE_ENV === 'production') {
     return {
       role: UserRoles.CROWDSOURCER,
@@ -12,17 +18,19 @@ export const assignUserRole = (user: { email?: string }): { role: UserRoles } =>
   // Creates admin, merger, nsibidi merger, editor, and crowdsourcer accounts while using auth emulator
   return {
     role:
-      adminEmailList.includes(user.email) || user.email.startsWith('admin')
+      adminEmailList.includes(email) || email.startsWith(UserRoles.ADMIN)
         ? UserRoles.ADMIN
-        : user.email.startsWith('merge')
+        : email.startsWith(UserRoles.MERGER)
         ? UserRoles.MERGER
-        : user.email.startsWith('nsibidi_merger')
+        : email.startsWith(UserRoles.NSIBIDI_MERGER)
         ? UserRoles.NSIBIDI_MERGER
-        : user.email.startsWith('editor')
+        : email.startsWith(UserRoles.EDITOR)
         ? UserRoles.EDITOR
-        : user.email.startsWith('transcriber')
+        : email.startsWith(UserRoles.TRANSCRIBER)
         ? UserRoles.TRANSCRIBER
-        : user.email.startsWith('user')
+        : email.startsWith(UserRoles.CROWDSOURCER)
+        ? UserRoles.CROWDSOURCER
+        : email.startsWith(UserRoles.USER)
         ? UserRoles.USER
         : UserRoles.CROWDSOURCER,
   };
