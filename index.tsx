@@ -86,8 +86,8 @@ export const calculateTotalAudioHours = functions
   .onRun(onUpdateTotalAudioDashboardStats);
 export const migrateAudioPronunciations = functions
   .region('us-central1')
-  .runWith({ timeoutSeconds: 540 })
-  .pubsub.schedule('30 10 * * *')
+  .runWith({ timeoutSeconds: 540, memory: '2GB' })
+  .pubsub.schedule('20 11 * * *')
   .timeZone('America/Los_Angeles')
   .onRun(onMigrateAudioPronunciations);
 
