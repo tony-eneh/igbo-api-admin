@@ -2,6 +2,7 @@ import { NextFunction, Response } from 'express';
 import { assign, map, merge, omit } from 'lodash';
 import moment from 'moment';
 import { Document } from 'mongoose';
+import { getAudioPronunciationsByObjectIdsHelper } from 'src/backend/controllers/audioPronunciations';
 import createExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/createExampleSuggestion';
 import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
 import findExampleSuggestions from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestions';
@@ -33,6 +34,7 @@ import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import { parseAWSFilePathFromUri } from 'src/utils/parseAWS';
 
 const NO_LIMIT = 20000;
 const TIMESTAMP_FORMAT = 'MMM, YYYY';
@@ -550,12 +552,38 @@ export const getUserExampleSuggestionRecordings = async (
 
   try {
     console.time(`getUserExampleSuggestionRecordings - Fetching all examples recorded by user ${user.uid}`);
-    const exampleSuggestions = await findExampleSuggestions({
+    const exampleSuggestions: Interfaces.ExampleSuggestionData[] = await findExampleSuggestions({
       query,
       limit: NO_LIMIT,
       mongooseConnection,
     });
     console.timeEnd(`getUserExampleSuggestionRecordings - Fetching all examples recorded by user ${user.uid}`);
+
+    // Gets all Audio Pronunciation Object Ids
+    const audioPronunciationObjectIds = [];
+    exampleSuggestions.forEach((exampleSuggestion) => {
+      exampleSuggestion.source.pronunciations.forEach((pronunciation) => {
+        audioPronunciationObjectIds.push(parseAWSFilePathFromUri(pronunciation.audio));
+      });
+      exampleSuggestion.translations.forEach((translation) => {
+        translation.pronunciations.forEach((pronunciation) => {
+          audioPronunciationObjectIds.push(parseAWSFilePathFromUri(pronunciation.audio));
+        });
+      });
+    });
+    console.time(`getUserExampleSuggestionRecordings - Fetching all audio pronunciations recorded by user ${user.uid}`);
+    const audioPronunciations = await getAudioPronunciationsByObjectIdsHelper({
+      mongooseConnection,
+      objectIds: audioPronunciationObjectIds,
+    });
+    console.timeEnd(
+      `getUserExampleSuggestionRecordings - Fetching all audio pronunciations recorded by user ${user.uid}`,
+    );
+
+    const findAudioPronunciationSize = (pronunciation: Interfaces.PronunciationSchema) =>
+      audioPronunciations.find(
+        (audioPronunciation) => audioPronunciation.objectId === parseAWSFilePathFromUri(pronunciation.audio),
+      )?.size || 0;
 
     await Promise.all(
       exampleSuggestions.map(async (exampleSuggestion) => {
@@ -565,6 +593,7 @@ export const getUserExampleSuggestionRecordings = async (
               pronunciation,
               uid,
               final: timestampedExampleSuggestions,
+              size: findAudioPronunciationSize(pronunciation),
               mongooseConnection,
             });
           }),
@@ -577,6 +606,7 @@ export const getUserExampleSuggestionRecordings = async (
                   pronunciation,
                   uid,
                   final: timestampedExampleSuggestions,
+                  size: findAudioPronunciationSize(pronunciation),
                   mongooseConnection,
                 });
               }),
