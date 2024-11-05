@@ -12,11 +12,13 @@ const handleSentenceRecordingCount = async ({
   pronunciation: dbPronunciation,
   uid,
   final,
+  size,
   mongooseConnection,
 }: {
   pronunciation: Interfaces.PronunciationSchema;
   uid: string;
   final: { [key: string]: { count: number; bytes: number } };
+  size: number;
   mongooseConnection: Connection;
 }): Promise<void> => {
   const pronunciationMonth = moment(dbPronunciation.updatedAt).startOf('month').format(TIMESTAMP_FORMAT);
@@ -30,7 +32,7 @@ const handleSentenceRecordingCount = async ({
   final[pronunciationMonth].count += Number(isEligible);
 
   if (audioPronunciation) {
-    final[pronunciationMonth].bytes += audioPronunciation.toJSON().size || 0;
+    final[pronunciationMonth].bytes += size;
   }
 };
 

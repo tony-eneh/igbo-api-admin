@@ -1,5 +1,5 @@
 import { Document, Types } from 'mongoose';
-import { ExampleData, ExampleClientData } from 'src/backend/controllers/utils/interfaces/exampleInterfaces';
+import { ExampleClientData, ExampleData } from 'src/backend/controllers/utils/interfaces/exampleInterfaces';
 import DialectEnum from 'src/backend/shared/constants/DialectEnum';
 import TenseEnum from 'src/backend/shared/constants/TenseEnum';
 import WordAttributeEnum from 'src/backend/shared/constants/WordAttributeEnum';
@@ -53,4 +53,5 @@ export interface WordData {
   hyponyms: string[];
   updatedAt: Date;
   examples?: ExampleData[];
+  projectId: string;
 }

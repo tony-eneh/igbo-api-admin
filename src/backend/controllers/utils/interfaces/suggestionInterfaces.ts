@@ -15,6 +15,7 @@ export interface SuggestionData {
   crowdsourcing: {
     [key in CrowdsourcingType]: boolean;
   };
+  projectId: string;
 }
 
 export interface Suggestion extends Document<SuggestionData, any, any> {}

@@ -3,7 +3,7 @@ import UserRoles from 'src/backend/shared/constants/UserRoles';
 
 const UserRoleLabels: { [key in UserRoles]: { label: string; value: UserRoles; description: string } } = {
   [UserRoles.PLATFORM_ADMIN]: {
-    label: 'Platform',
+    label: 'Platform Admin',
     value: UserRoles.PLATFORM_ADMIN,
     description: 'Platform admins are able to oversee all projects on Sabbi.',
   },

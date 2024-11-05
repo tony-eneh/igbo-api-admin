@@ -1,29 +1,34 @@
-import { Response, NextFunction } from 'express';
-import { Model } from 'mongoose';
+import { NextFunction, Response } from 'express';
 import { compact } from 'lodash';
+import { Connection, Model } from 'mongoose';
+import { BYTES_TO_SECONDS, IGBO_API_PROJECT_ID } from 'src/backend/config';
+import {
+  getAudioPronunciationByIdHelper,
+  putAudioPronunciationHelper,
+} from 'src/backend/controllers/audioPronunciations';
 import { audioPronunciationSchema } from 'src/backend/models/AudioPronunciation';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
-import { IGBO_API_PROJECT_ID, BYTES_TO_SECONDS } from 'src/backend/config';
+import { parseAWSFilePathFromUri } from 'src/utils/parseAWS';
 import { exampleSchema } from '../models/Example';
-import { wordSchema } from '../models/Word';
-import { wordSuggestionSchema } from '../models/WordSuggestion';
 import { exampleSuggestionSchema } from '../models/ExampleSuggestion';
 import { statSchema } from '../models/Stat';
+import { wordSchema } from '../models/Word';
+import { wordSuggestionSchema } from '../models/WordSuggestion';
+import Author from '../shared/constants/Author';
+import ExampleStyle from '../shared/constants/ExampleStyle';
+import SentenceTypeEnum from '../shared/constants/SentenceTypeEnum';
+import StatTypes from '../shared/constants/StatTypes';
+import { connectDatabase, disconnectDatabase } from '../utils/database';
+import { findWordsWithMatch } from './utils/buildDocs';
+import determineDocumentCompleteness from './utils/determineDocumentCompleteness';
+import determineExampleCompleteness from './utils/determineExampleCompleteness';
+import determineIsAsCompleteAsPossible from './utils/determineIsAsCompleteAsPossible';
+import * as Interfaces from './utils/interfaces';
 import {
   searchForAllWordsWithAudioPronunciations,
   searchForAllWordsWithIsStandardIgbo,
   searchForAllWordsWithNsibidi,
 } from './utils/queries';
-import { findWordsWithMatch } from './utils/buildDocs';
-import determineDocumentCompleteness from './utils/determineDocumentCompleteness';
-import determineExampleCompleteness from './utils/determineExampleCompleteness';
-import determineIsAsCompleteAsPossible from './utils/determineIsAsCompleteAsPossible';
-import StatTypes from '../shared/constants/StatTypes';
-import * as Interfaces from './utils/interfaces';
-import { connectDatabase, disconnectDatabase } from '../utils/database';
-import ExampleStyle from '../shared/constants/ExampleStyle';
-import SentenceTypeEnum from '../shared/constants/SentenceTypeEnum';
-import Author from '../shared/constants/Author';
 
 const findStat = async ({ type, authorId = Author.SYSTEM, Stat }) => {
   let stat = await Stat.findOne({ type, authorId });
@@ -502,5 +507,90 @@ export const decrementTotalUserStat = async (): Promise<any> => {
   } catch (err) {
     await disconnectDatabase();
     return null;
+  }
+};
+
+const updateAudioPronunciation = async ({
+  mongooseConnection,
+  pronunciation,
+  example,
+}: {
+  mongooseConnection: Connection;
+  pronunciation: Interfaces.PronunciationSchema;
+  example: Interfaces.Example | Interfaces.ExampleSuggestion;
+}) => {
+  const AWSFilePath = parseAWSFilePathFromUri(pronunciation.audio);
+  const audioPronunciation = await getAudioPronunciationByIdHelper({
+    mongooseConnection,
+    objectId: AWSFilePath,
+  });
+
+  if (!audioPronunciation) {
+    return null;
+  }
+
+  await putAudioPronunciationHelper({
+    mongooseConnection,
+    objectId: AWSFilePath,
+    body: {
+      speakerId: audioPronunciation.speakerId || pronunciation.speaker,
+      projectId: audioPronunciation.projectId.toString() || example.projectId?.toString?.(),
+    },
+  });
+  return null;
+};
+
+export const onMigrateAudioPronunciations = async (): Promise<void> => {
+  try {
+    const mongooseConnection = await connectDatabase();
+    const Example = mongooseConnection.model('Example', exampleSchema);
+    const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
+
+    const allExamples = await Example.find({});
+    const allExampleSuggestions = await ExampleSuggestion.find({});
+
+    console.time('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
+    await Promise.all(
+      allExamples.map(async (example) => {
+        await Promise.all(
+          example.source.pronunciations.map((pronunciation) =>
+            updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
+          ),
+        );
+        await Promise.all(
+          example.translations.map(async (translation) => {
+            await Promise.all(
+              translation.pronunciations.map((pronunciation) =>
+                updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
+              ),
+            );
+          }),
+        );
+      }),
+    );
+    console.timeEnd('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
+
+    console.time('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
+    await Promise.all(
+      allExampleSuggestions.map(async (exampleSuggestion) => {
+        await Promise.all(
+          exampleSuggestion.source.pronunciations.map((pronunciation) =>
+            updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
+          ),
+        );
+        await Promise.all(
+          exampleSuggestion.translations.map(async (translation) => {
+            await Promise.all(
+              translation.pronunciations.map((pronunciation) =>
+                updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
+              ),
+            );
+          }),
+        );
+      }),
+    );
+    console.timeEnd('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
+  } catch (err) {
+    await disconnectDatabase();
   }
 };

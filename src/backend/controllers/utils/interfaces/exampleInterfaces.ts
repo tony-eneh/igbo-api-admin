@@ -1,10 +1,10 @@
 import { Document, Types } from 'mongoose';
+import { PronunciationSchema } from 'src/backend/controllers/utils/interfaces/pronunciationInterfaces';
 import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
+import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
-import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
-import { PronunciationSchema } from 'src/backend/controllers/utils/interfaces/pronunciationInterfaces';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 
 export interface ExampleClientData {
   source: Translation;
@@ -60,4 +60,5 @@ export interface ExampleData {
   style: ExampleStyleEnum;
   origin: SuggestionSourceEnum;
   updatedAt: Date;
+  projectId: string;
 }

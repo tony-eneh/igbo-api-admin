@@ -16,6 +16,7 @@ import { onMediaSignedRequest } from './src/backend/controllers/media';
 import { onDeleteConstructedTermPoll, onTwitterAuth, onTwitterCallback } from './src/backend/controllers/polls';
 import {
   getLoginStats,
+  onMigrateAudioPronunciations,
   onUpdateDashboardStats,
   onUpdateTotalAudioDashboardStats,
 } from './src/backend/controllers/stats';
@@ -83,6 +84,12 @@ export const calculateTotalAudioHours = functions
   .pubsub.schedule('0 6 * * *')
   .timeZone('America/Los_Angeles')
   .onRun(onUpdateTotalAudioDashboardStats);
+export const migrateAudioPronunciations = functions
+  .region('us-central1')
+  .runWith({ timeoutSeconds: 540 })
+  .pubsub.schedule('45 9 * * *')
+  .timeZone('America/Los_Angeles')
+  .onRun(onMigrateAudioPronunciations);
 
 /* Exports project data */
 export const exportData = functions.pubsub.topic(PubSubTopic.EXPORT_DATA).onPublish(async (message) => {
