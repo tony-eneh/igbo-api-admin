@@ -1,4 +1,4 @@
-import { Badge, Box, ListItem, Text, Tooltip, UnorderedList } from '@chakra-ui/react';
+import { Badge, Box, ListItem, Text, Tooltip, UnorderedList, useDisclosure } from '@chakra-ui/react';
 import { compact, uniq } from 'lodash';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { Record } from 'react-admin';
@@ -20,6 +20,7 @@ const CompleteExamplePreview = ({
 }): ReactElement => {
   const [exampleCompleteness, setExampleCompleteness] = useState(null);
   const [hasDisconnectedAssociatedWords, setHasDisconnectedAssociatedWords] = useState(false);
+  const { isOpen, onOpen, onClose, onToggle } = useDisclosure();
   const { isComplete } = record;
 
   useEffect(() => {
@@ -101,8 +102,9 @@ const CompleteExamplePreview = ({
         backgroundColor={recommendRevisiting ? 'yellow.200' : documentStatus.tooltipColor}
         color="gray.600"
         cursor="default"
+        isOpen={isOpen}
       >
-        <Box pointerEvents="all" cursor="default">
+        <Box pointerEvents="all" cursor="default" onMouseEnter={onOpen} onMouseLeave={onClose} onClick={onToggle}>
           <Box display="flex" flexDirection="row" alignItems="center">
             <Badge
               variant={documentStatus.variant}

@@ -1,13 +1,12 @@
 import axios from 'axios';
 import { compact } from 'lodash';
-import { Record } from 'react-admin';
 import { Example } from 'src/backend/controllers/utils/interfaces';
 import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 
 export default async (
-  record: Example | Record,
+  record: Example,
   skipAudioCheck = false,
 ): Promise<{
   sufficientExampleRequirements: string[];
@@ -52,6 +51,11 @@ export default async (
       !source.pronunciations.length) &&
       'An audio pronunciation is needed',
     style === ExampleStyle[ExampleStyleEnum.PROVERB].value && !meaning && 'Meaning is required for proverb',
+    translations.every((translation) =>
+      translation.pronunciations.every(
+        (pronunciation) => !Boolean(pronunciation.speaker) && !Boolean(pronunciation.audio),
+      ),
+    ) && 'At least one destination text audio pronunciation is needed',
   ]);
 
   return {
