@@ -529,6 +529,7 @@ const updateAudioPronunciation = async ({
     return null;
   }
 
+  console.log('Example AWSFilePath', AWSFilePath);
   await putAudioPronunciationHelper({
     mongooseConnection,
     objectId: AWSFilePath,
