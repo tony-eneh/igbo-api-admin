@@ -1,10 +1,10 @@
-import React, { ReactElement, useEffect, useState } from 'react';
 import { Box, Spinner } from '@chakra-ui/react';
-import { Control } from 'react-hook-form';
 import { compact } from 'lodash';
-import { WordPills } from 'src/shared/primitives';
-import { resolveNsibidiCharacter } from 'src/shared/API';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { Control } from 'react-hook-form';
 import { NsibidiCharacter } from 'src/backend/controllers/utils/interfaces';
+import { resolveNsibidiCharacter } from 'src/shared/API';
+import { WordPills } from 'src/shared/primitives';
 
 const NsibidiCharacters = ({
   nsibidiCharacterIds,
@@ -57,7 +57,7 @@ const NsibidiCharacters = ({
   return isLoadingNsibidiCharacters ? (
     <Spinner />
   ) : resolvedNsibidiCharacters?.length ? (
-    <Box display="flex" flexDirection="column" className="space-y-3 py-4">
+    <Box display="flex" flexDirection="column" className="space-y-3">
       <WordPills pills={resolvedNsibidiCharacters} onDelete={remove} control={control} formName={nsibidiFormName} />
     </Box>
   ) : (

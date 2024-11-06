@@ -164,41 +164,45 @@ export const getUsers = async (
           );
         }),
       );
-      users = users.slice(skip, skip + 1 + limit);
 
-      const userProjectPermissions = allUserProjectPermissions.filter((userProjectPermission) =>
-        users.find(({ uid }) => uid === userProjectPermission.toJSON().firebaseId),
+      const activeUserProjectPermissions = allUserProjectPermissions.filter(
+        (userProjectPermission) =>
+          users.find(({ uid }) => uid === userProjectPermission.toJSON().firebaseId) &&
+          userProjectPermission.toJSON().status === EntityStatus.ACTIVE,
       );
 
-      userProjectPermissions.forEach((userProjectPermission) => {
-        const userIndex = users.findIndex(({ uid }) => uid === userProjectPermission.toJSON().firebaseId);
-        if (userIndex !== -1) {
-          users[userIndex] = assign(users[userIndex], userProjectPermission.toJSON());
+      users = users.slice(skip, skip + 1 + limit);
+
+      users = users.map((user) => {
+        const userProjectPermission = activeUserProjectPermissions.find(
+          (userProjectPermission) => userProjectPermission.toJSON().firebaseId === user.uid,
+        );
+        if (!userProjectPermission) {
+          return user;
         }
+        return assign(user, userProjectPermission.toJSON());
       });
     } else {
-      // Else we'll look at user permission documents first
-      const userProjectPermissions = allUserProjectPermissions
+      // Else we'll look at active UserProjectPermission documents first
+      const activeUserProjectPermissions = allUserProjectPermissions
+        .filter((userProjectPermission) => userProjectPermission.toJSON().status === EntityStatus.ACTIVE)
         .slice(skip, limit)
         .map((userProjectPermission) => userProjectPermission.toJSON());
 
       const userProjectPermissionsWithoutFirebase = allUserProjectPermissions.filter(({ firebaseId }) => !firebaseId);
 
-      const uids = userProjectPermissions.map(({ firebaseId }) => firebaseId);
+      const uids = activeUserProjectPermissions.map(({ firebaseId }) => firebaseId);
 
       users = await findUsersByUid({ uids, mongooseConnection, projectId });
 
       // Joins Firebase users and UserProjectPermissions
       users = users
         .map((user) => {
-          const userProjectPermissionIndex = userProjectPermissions.findIndex(
-            ({ firebaseId }) => firebaseId === user.uid,
-          );
-          if (userProjectPermissionIndex !== -1) {
-            const currentUserProjectPermission = userProjectPermissions[userProjectPermissionIndex];
-            return assign(user, currentUserProjectPermission, { id: user.uid, _id: currentUserProjectPermission.id });
+          const userProjectPermission = activeUserProjectPermissions.find(({ firebaseId }) => firebaseId === user.uid);
+          if (!userProjectPermission) {
+            return user;
           }
-          return user;
+          return assign(user, userProjectPermission, { id: user.uid, _id: userProjectPermission.id });
         })
         .concat(
           userProjectPermissionsWithoutFirebase.map(({ email, role, status }) => ({

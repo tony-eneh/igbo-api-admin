@@ -1,5 +1,5 @@
-import React, { ReactElement } from 'react';
 import { Box } from '@chakra-ui/react';
+import React, { ReactElement } from 'react';
 import { Control } from 'react-hook-form';
 import { NsibidiCharacter, Word } from 'src/backend/controllers/utils/interfaces';
 import WordPill from './WordPill';
@@ -20,8 +20,8 @@ const WordPills = ({
       <Box key={pill.id}>
         <input
           style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
-          name={`${formName}.${index}.id`}
-          ref={control.register}
+          name={`${formName}.${index}.text`}
+          {...control.register(`${formName}.${index}.text`)}
           defaultValue={pill.id}
         />
         <WordPill {...pill} key={pill.id.toString()} index={index} onDelete={onDelete} />

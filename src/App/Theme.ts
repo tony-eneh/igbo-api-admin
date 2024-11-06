@@ -144,6 +144,7 @@ const theme = createTheme({
     },
     RaLayout: {
       root: {
+        overflowY: 'hidden',
         backgroundColor: 'var(--chakra-colors-white)',
       },
       appFrame: {

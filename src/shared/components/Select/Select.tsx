@@ -1,21 +1,22 @@
-import React, { ReactElement, useState } from 'react';
-import { compact, flatten, get, omit } from 'lodash';
-import pluralize from 'pluralize';
 import {
   Box,
+  Button,
+  chakra,
+  IconButton,
   Menu,
   MenuButton,
-  MenuList,
   MenuItem,
+  MenuList,
   Spinner,
   Tooltip,
-  useToast,
-  IconButton,
-  Button,
   useDisclosure,
-  chakra,
+  useToast,
 } from '@chakra-ui/react';
-import { FiEye, FiEdit3, FiExternalLink } from 'react-icons/fi';
+import { compact, flatten, get, omit } from 'lodash';
+import pluralize from 'pluralize';
+import { useRefresh } from 'ra-core';
+import React, { ReactElement, useState } from 'react';
+import { FiEdit3, FiExternalLink, FiEye } from 'react-icons/fi';
 import {
   LuAtSign,
   LuBan,
@@ -28,24 +29,23 @@ import {
   LuPlus,
   LuTrash2,
 } from 'react-icons/lu';
-import { useRefresh } from 'ra-core';
-import { withRouter } from 'react-router';
 import { connect } from 'react-redux';
+import { withRouter } from 'react-router';
 import { push } from 'react-router-redux';
-import useFirebaseUid from 'src/hooks/useFirebaseUid';
-import ActionTypes from 'src/shared/constants/ActionTypes';
-import { hasAdminOrMergerPermissions, hasAdminPermissions } from 'src/shared/utils/permissions';
-import { determineCreateSuggestionRedirection } from 'src/shared/utils';
-import actionsMap from 'src/shared/constants/actionsMap';
-import Collection from 'src/shared/constants/Collection';
-import Requirements from 'src/backend/shared/constants/Requirements';
-import { TWITTER_APP_URL } from 'src/Core/constants';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
-import copyToClipboard from 'src/shared/utils/copyToClipboard';
-import RolesDrawer from 'src/shared/components/Select/components/RolesDrawer';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
-import { deleteMemberInvite } from 'src/shared/InviteAPI';
+import Requirements from 'src/backend/shared/constants/Requirements';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
+import { TWITTER_APP_URL } from 'src/Core/constants';
+import useFirebaseUid from 'src/hooks/useFirebaseUid';
+import RolesDrawer from 'src/shared/components/Select/components/RolesDrawer';
+import actionsMap from 'src/shared/constants/actionsMap';
+import ActionTypes from 'src/shared/constants/ActionTypes';
+import Collection from 'src/shared/constants/Collection';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
+import { deleteMemberInvite } from 'src/shared/InviteAPI';
+import { determineCreateSuggestionRedirection } from 'src/shared/utils';
+import copyToClipboard from 'src/shared/utils/copyToClipboard';
+import { hasAdminOrMergerPermissions, hasAdminPermissions } from 'src/shared/utils/permissions';
 import Confirmation from '../Confirmation';
 import SelectInterface from './SelectInterface';
 
@@ -113,7 +113,7 @@ const Select = ({
     } catch (err) {
       toast({
         title: 'An error occurred',
-        description: 'Unable to submit bulk upload example sentences request.',
+        description: 'Unable to delete member invite.',
         status: 'error',
         duration: 4000,
         isClosable: true,

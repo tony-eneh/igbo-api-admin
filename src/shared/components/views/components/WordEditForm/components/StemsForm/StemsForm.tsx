@@ -1,9 +1,9 @@
-import React, { useEffect, useState, ReactElement } from 'react';
 import { Box, Spinner, useToast } from '@chakra-ui/react';
 import { compact } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Control, useFieldArray } from 'react-hook-form';
-import { Input, WordPills } from 'src/shared/primitives';
 import { getWord, resolveWord } from 'src/shared/API';
+import { Input, WordPills } from 'src/shared/primitives';
 import FormHeader from '../../../FormHeader';
 import StemsFormInterface from './StemsFormInterface';
 
@@ -58,7 +58,7 @@ const Stems = ({
   return isLoadingStems ? (
     <Spinner />
   ) : resolvedStems && resolvedStems.length ? (
-    <Box display="flex" flexDirection="column" className="space-y-3 py-4">
+    <Box display="flex" flexDirection="column" className="space-y-3">
       <WordPills pills={resolvedStems} onDelete={handleDeleteStems} control={control} formName="stems" />
     </Box>
   ) : (

@@ -21,8 +21,10 @@ import {
 import { last } from 'lodash';
 import React, { ReactElement, useState } from 'react';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
+import ProjectUserRoles from 'src/backend/shared/constants/ProjectUserRoles';
 import UserRoleLabels from 'src/backend/shared/constants/UserRoleLabels';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
+import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 
 const validateEmail = (email) =>
   email.match(
@@ -44,12 +46,11 @@ const InviteMembersModal = ({
   const [emails, setEmails] = useState<string[]>([]);
   const [email, setEmail] = useState<string>('');
   const [role, setRole] = useState<UserRoles>(UserRoles.CROWDSOURCER);
+  const isIgboAPIProject = useIsIgboAPIProject();
 
-  const roleOptions = [
-    UserRoleLabels[UserRoles.ADMIN],
-    UserRoleLabels[UserRoles.MERGER],
-    UserRoleLabels[UserRoles.CROWDSOURCER],
-  ];
+  const roleOptions = Object.values(UserRoleLabels).filter(({ value }) =>
+    !isIgboAPIProject ? ProjectUserRoles[value] : value !== UserRoles.PLATFORM_ADMIN,
+  );
 
   const handleRemoveEmail = (currentEmail: string) => {
     const emailIndex = emails.findIndex((email) => email === currentEmail);

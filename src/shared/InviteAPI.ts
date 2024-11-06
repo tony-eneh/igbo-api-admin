@@ -23,7 +23,7 @@ export const deleteMemberInvite = async ({ email }: { email: string }): Promise<
   const { data: result } = await request<{ success: boolean }>({
     method: 'DELETE',
     url: `${Collection.INVITES}/cancel`,
-    data: { email },
+    data: { emails: [email], role: UserRoles.USER },
   });
   return result;
 };

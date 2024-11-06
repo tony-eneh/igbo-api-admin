@@ -1,4 +1,4 @@
-import { Box, IconButton, Text, Tooltip, chakra } from '@chakra-ui/react';
+import { Box, HStack, IconButton, Text, Tooltip, VStack, chakra } from '@chakra-ui/react';
 import { get, truncate } from 'lodash';
 import React, { ReactElement } from 'react';
 import { LuX } from 'react-icons/lu';
@@ -32,8 +32,8 @@ const WordPill = ({
     borderRadius="md"
     p={2}
   >
-    <Box display="flex" flexDirection="column">
-      <Box display="flex" flexDirection="row" alignItems="start" className="space-x-2">
+    <VStack alignItems="start" width="full" gap={0}>
+      <HStack alignItems="start" width="full">
         <Text fontSize="sm" color="green.700" fontWeight="bold" className={!word ? 'akagu' : ''}>
           <chakra.span fontWeight="normal">{`${index + 1}. `}</chakra.span>
           {word || nsibidi}
@@ -41,9 +41,9 @@ const WordPill = ({
         <Text fontSize="xs" fontStyle="italic" color="green.700">
           {get(definitions, '[0].wordClass') || pronunciation}
         </Text>
-      </Box>
+      </HStack>
       <Text fontSize="xs">{truncate(get(definitions, '[0].text') || get(definitions, '[0].definitions[0]'))}</Text>
-    </Box>
+    </VStack>
     <Tooltip label="Remove item">
       <IconButton
         variant="ghost"

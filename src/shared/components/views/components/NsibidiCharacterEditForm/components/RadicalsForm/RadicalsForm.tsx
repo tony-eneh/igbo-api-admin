@@ -1,10 +1,10 @@
-import React, { useEffect, useState, ReactElement } from 'react';
 import { Box, Spinner, useToast } from '@chakra-ui/react';
 import { compact } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Control, useFieldArray } from 'react-hook-form';
-import { Input, WordPills } from 'src/shared/primitives';
 import { getNsibidiCharacter, resolveNsibidiCharacter } from 'src/shared/API';
 import Collections from 'src/shared/constants/Collection';
+import { Input, WordPills } from 'src/shared/primitives';
 import FormHeader from '../../../FormHeader';
 import RadicalsFormInterface from './RadicalsFormInterface';
 
@@ -59,7 +59,7 @@ const Radicals = ({
   return isLoadingRadicals ? (
     <Spinner />
   ) : resolvedRadicals && resolvedRadicals.length ? (
-    <Box display="flex" flexDirection="column" className="space-y-3 py-4">
+    <Box display="flex" flexDirection="column" className="space-y-3">
       <WordPills pills={resolvedRadicals} onDelete={handleDeleteRadicals} control={control} formName="radicals" />
     </Box>
   ) : (

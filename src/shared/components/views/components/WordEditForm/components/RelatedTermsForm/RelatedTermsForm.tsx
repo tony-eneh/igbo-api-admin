@@ -1,11 +1,11 @@
-import React, { useState, ReactElement, useEffect } from 'react';
-import { compact } from 'lodash';
 import { Box, Spinner, useToast } from '@chakra-ui/react';
+import { compact } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Control, useFieldArray } from 'react-hook-form';
-import { Input, WordPills } from 'src/shared/primitives';
 import { getWord, resolveWord } from 'src/shared/API';
-import RelatedTermsFormInterface from './RelatedTermsFormInterface';
+import { Input, WordPills } from 'src/shared/primitives';
 import FormHeader from '../../../FormHeader';
+import RelatedTermsFormInterface from './RelatedTermsFormInterface';
 
 const RelatedTerms = ({
   relatedTermIds,
@@ -53,7 +53,7 @@ const RelatedTerms = ({
   return isLoadingRelatedTerms ? (
     <Spinner />
   ) : resolvedRelatedTerms && resolvedRelatedTerms.length ? (
-    <Box display="flex" flexDirection="column" className="space-y-3 py-4">
+    <Box display="flex" flexDirection="column" className="space-y-3">
       <WordPills
         pills={resolvedRelatedTerms}
         onDelete={handleDeleteRelatedTerms}

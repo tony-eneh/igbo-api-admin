@@ -58,7 +58,7 @@ const AssociatedWords = ({
   return isLoadingAssociatedWords ? (
     <Spinner />
   ) : resolvedAssociatedWords && resolvedAssociatedWords.length ? (
-    <Box display="flex" flexDirection="column" className="space-y-3 py-4">
+    <Box display="flex" flexDirection="column" className="space-y-3">
       <WordPills
         pills={resolvedAssociatedWords}
         onDelete={handleDeleteAssociatedWords}

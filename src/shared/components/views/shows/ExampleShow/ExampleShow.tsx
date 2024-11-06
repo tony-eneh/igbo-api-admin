@@ -1,36 +1,36 @@
+import { Box, chakra, HStack, Skeleton, Text, Tooltip, VStack } from '@chakra-ui/react';
+import diff from 'deep-diff';
+import { get } from 'lodash';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { ShowProps, useShowController } from 'react-admin';
-import { Box, Skeleton, Text, chakra, VStack, HStack, Tooltip } from '@chakra-ui/react';
+import ReactAudioPlayer from 'react-audio-player';
 import {
+  LuArchive,
+  LuBrain,
+  LuCheckCircle2,
+  LuFileAudio,
+  LuLink,
   LuPaintbrush,
   LuScrollText,
-  LuFileAudio,
-  LuBrain,
-  LuLink,
-  LuArchive,
   LuXCircle,
-  LuCheckCircle2,
 } from 'react-icons/lu';
-import { get } from 'lodash';
-import diff from 'deep-diff';
-import ReactAudioPlayer from 'react-audio-player';
-import { DEFAULT_EXAMPLE_RECORD } from 'src/shared/constants';
-import View from 'src/shared/constants/Views';
-import Collection from 'src/shared/constants/Collection';
-import { getExample } from 'src/shared/API';
-import ResolvedWord from 'src/shared/components/ResolvedWord';
-import ResolvedNsibidiCharacter from 'src/shared/components/ResolvedNsibidiCharacter';
+import { PronunciationData, Translation } from 'src/backend/controllers/utils/interfaces';
+import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import SpeakerNameManager from 'src/Core/Collections/components/SpeakerNameManager/SpeakerNameManager';
 import useFetchSpeakers from 'src/hooks/useFetchSpeakers';
-import { PronunciationData, Translation } from 'src/backend/controllers/utils/interfaces';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
+import { getExample } from 'src/shared/API';
+import ResolvedNsibidiCharacter from 'src/shared/components/ResolvedNsibidiCharacter';
+import ResolvedWord from 'src/shared/components/ResolvedWord';
 import ShowTextRenderer from 'src/shared/components/views/components/ShowDocumentStats/component/ShowTextRenderer';
-import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
-import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
-import DiffField from '../diffFields/DiffField';
-import ArrayDiffField from '../diffFields/ArrayDiffField';
+import { DEFAULT_EXAMPLE_RECORD } from 'src/shared/constants';
+import Collection from 'src/shared/constants/Collection';
+import View from 'src/shared/constants/Views';
+import { Comments, EditDocumentTopBar, ShowDocumentStats } from '../../components';
 import ArrayDiff from '../diffFields/ArrayDiff';
-import { ShowDocumentStats, EditDocumentTopBar, Comments } from '../../components';
+import ArrayDiffField from '../diffFields/ArrayDiffField';
+import DiffField from '../diffFields/DiffField';
 
 const ExampleShow = (props: ShowProps): ReactElement => {
   const [isLoadingSpeakers, setIsLoadingSpeakers] = useState(false);
@@ -165,6 +165,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
           <ShowTextRenderer title="Sentence translations" icon={<LuScrollText />}>
             {record.translations.map((_, index) => (
               <DiffField
+                key={_?.id}
                 path={`translations.${index}.text`}
                 diffRecord={diffRecord}
                 fallbackValue={get(translations, `${index}`)}
@@ -194,7 +195,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
           {archivedSourcePronunciations.length ? (
             <ShowTextRenderer title="Archived source text pronunciations" icon={<LuArchive />}>
               {archivedSourcePronunciations.map((archivedPronunciation, archivedPronunciationIndex) => (
-                <HStack gap={0} justifyContent="start">
+                <HStack key={archivedPronunciation?.audio} gap={0} justifyContent="start">
                   <Text color="gray.600" mr={3}>{`${archivedPronunciationIndex + 1}.`}</Text>
                   <Box>
                     <ReactAudioPlayer
@@ -215,7 +216,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
           {archivedTranslationPronunciations.length ? (
             <ShowTextRenderer title="Archived translated text pronunciations" icon={<LuArchive />}>
               {archivedTranslationPronunciations.map((archivedPronunciation, index) => (
-                <HStack gap={0} justifyContent="start">
+                <HStack key={archivedPronunciation?.audio} gap={0} justifyContent="start">
                   <Text color="gray.600" mr={3}>{`${index + 1}.`}</Text>
                   <Box>
                     <ReactAudioPlayer
@@ -266,7 +267,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
               <ShowTextRenderer title="Associated words" icon={<LuLink />}>
                 {associatedWords?.length ? (
                   associatedWords?.map((associatedWord, index) => (
-                    <Box className="flex flex-row items-center space-x-2">
+                    <Box key={associatedWord} className="flex flex-row items-center space-x-2">
                       <Text>{`${index + 1}. `}</Text>
                       <ResolvedWord key={associatedWord} wordId={associatedWord} />
                     </Box>
