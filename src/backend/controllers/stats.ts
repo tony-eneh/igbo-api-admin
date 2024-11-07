@@ -543,62 +543,59 @@ export const onMigrateAudioPronunciations = async (): Promise<void> => {
   try {
     const mongooseConnection = await connectDatabase();
     const Example = mongooseConnection.model('Example', exampleSchema);
-    // const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
+    const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
 
     console.time('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
     await Example.find({})
       .cursor()
-      .eachAsync(
-        async (example) => {
-          try {
-            await Promise.all(
-              example.source.pronunciations.map((pronunciation) =>
-                updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
-              ),
-            );
-            await Promise.all(
-              example.translations.map(async (translation) =>
-                Promise.all(
-                  translation.pronunciations.map((pronunciation) =>
-                    updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
-                  ),
+      .eachAsync(async (example) => {
+        try {
+          await Promise.all(
+            example.source.pronunciations.map((pronunciation) =>
+              updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
+            ),
+          );
+          await Promise.all(
+            example.translations.map(async (translation) =>
+              Promise.all(
+                translation.pronunciations.map((pronunciation) =>
+                  updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
                 ),
               ),
-            );
-          } catch (err) {
-            console.log('An error was thrown while migrating examples for audio pronunciations', err);
-          }
-        },
-        { parallel: 100 },
-      );
+            ),
+          );
+        } catch (err) {
+          console.log('An error was thrown while migrating examples for audio pronunciations', err);
+        }
+      });
 
     console.timeEnd('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
 
-    // console.time('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
-    // await ExampleSuggestion.find({})
-    //   .cursor()
-    //   .forEach(async (exampleSuggestion) => {
-    //     try {
-    //       await Promise.all(
-    //         exampleSuggestion.source.pronunciations.map((pronunciation) =>
-    //           updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
-    //         ),
-    //       );
-    //       await Promise.all(
-    //         exampleSuggestion.translations.map(async (translation) =>
-    //           Promise.all(
-    //             translation.pronunciations.map((pronunciation) =>
-    //               updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
-    //             ),
-    //           ),
-    //         ),
-    //       );
-    //     } catch (err) {
-    //       console.log('An error was thrown while migrating examples suggestions for audio pronunciations', err);
-    //     }
-    //   });
+    console.time('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
+    await ExampleSuggestion.find({})
+      .cursor()
+      .forEach(async (exampleSuggestion) => {
+        try {
+          await Promise.all(
+            exampleSuggestion.source.pronunciations.map((pronunciation) =>
+              updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
+            ),
+          );
+          await Promise.all(
+            exampleSuggestion.translations.map(async (translation) =>
+              Promise.all(
+                translation.pronunciations.map((pronunciation) =>
+                  updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
+                ),
+              ),
+            ),
+          );
+        } catch (err) {
+          console.log('An error was thrown while migrating examples suggestions for audio pronunciations', err);
+        }
+      });
 
-    // console.timeEnd('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
+    console.timeEnd('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
   } catch (err) {
     await disconnectDatabase();
   }
