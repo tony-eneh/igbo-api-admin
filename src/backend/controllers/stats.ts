@@ -530,7 +530,7 @@ const updateAudioPronunciation = async ({
   }
 
   console.log('Example AWSFilePath', AWSFilePath);
-  await putAudioPronunciationHelper({
+  return putAudioPronunciationHelper({
     mongooseConnection,
     objectId: AWSFilePath,
     body: {
@@ -538,7 +538,6 @@ const updateAudioPronunciation = async ({
       projectId: audioPronunciation.projectId.toString() || example.projectId?.toString?.(),
     },
   });
-  return null;
 };
 
 export const onMigrateAudioPronunciations = async (): Promise<void> => {
@@ -551,8 +550,7 @@ export const onMigrateAudioPronunciations = async (): Promise<void> => {
     const allExampleSuggestions = ExampleSuggestion.find({}).cursor();
 
     console.time('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
-    let example = await allExamples.next();
-    while (example) {
+    for (let example = await allExamples.next(); example !== null; example = await allExamples.next()) {
       await Promise.all(
         example.source.pronunciations.map((pronunciation) =>
           updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
@@ -567,13 +565,15 @@ export const onMigrateAudioPronunciations = async (): Promise<void> => {
           );
         }),
       );
-      example = await allExamples.next();
     }
     console.timeEnd('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
 
     console.time('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
-    let exampleSuggestion = await allExampleSuggestions.next();
-    while (exampleSuggestion) {
+    for (
+      let exampleSuggestion = await allExampleSuggestions.next();
+      exampleSuggestion !== null;
+      exampleSuggestion = await allExampleSuggestions.next()
+    ) {
       await Promise.all(
         exampleSuggestion.source.pronunciations.map((pronunciation) =>
           updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
