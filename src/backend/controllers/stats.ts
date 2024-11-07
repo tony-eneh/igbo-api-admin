@@ -547,11 +547,12 @@ export const onMigrateAudioPronunciations = async (): Promise<void> => {
     const Example = mongooseConnection.model('Example', exampleSchema);
     const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
 
-    const allExamples = Example.find({});
-    const allExampleSuggestions = ExampleSuggestion.find({});
+    const allExamples = Example.find({}).cursor();
+    const allExampleSuggestions = ExampleSuggestion.find({}).cursor();
 
     console.time('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
-    for await (const example of allExamples) {
+    let example = await allExamples.next();
+    while (example) {
       await Promise.all(
         example.source.pronunciations.map((pronunciation) =>
           updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
@@ -566,11 +567,13 @@ export const onMigrateAudioPronunciations = async (): Promise<void> => {
           );
         }),
       );
+      example = await allExamples.next();
     }
     console.timeEnd('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
 
     console.time('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
-    for await (const exampleSuggestion of allExampleSuggestions) {
+    let exampleSuggestion = await allExampleSuggestions.next();
+    while (exampleSuggestion) {
       await Promise.all(
         exampleSuggestion.source.pronunciations.map((pronunciation) =>
           updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
@@ -585,6 +588,7 @@ export const onMigrateAudioPronunciations = async (): Promise<void> => {
           );
         }),
       );
+      exampleSuggestion = await allExampleSuggestions.next();
     }
     console.timeEnd('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
   } catch (err) {
