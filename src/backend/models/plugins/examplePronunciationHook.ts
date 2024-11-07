@@ -1,14 +1,14 @@
-import mongoose from 'mongoose';
-import { v4 as uuidv4 } from 'uuid';
 import { compact, last } from 'lodash';
+import mongoose from 'mongoose';
 import {
   copyAudioPronunciation,
-  renameAudioPronunciation,
   createAudioPronunciation,
   deleteAudioPronunciation,
+  renameAudioPronunciation,
 } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { PronunciationSchema } from 'src/backend/controllers/utils/interfaces';
+import { v4 as uuidv4 } from 'uuid';
 
 /**
  * Parses out the Key in the URI an determines if it's an mp3 or not
@@ -41,6 +41,7 @@ const handleUploadingAudio = async (
   incomingPronunciations: PronunciationSchema[],
   currentPronunciations: PronunciationSchema[],
   isNew: boolean,
+  projectId: string,
 ) => {
   const deletedAudioPronunciations = currentPronunciations.length > incomingPronunciations.length;
   // Handle deleting audio pronunciations
@@ -69,7 +70,12 @@ const handleUploadingAudio = async (
       !currentPronunciations[index]?.audio?.startsWith('https://')
     ) {
       // Create a new audio pronunciation if a previous pronunciation doesn't exist in the same spot
-      incomingPronunciations[index].audio = await createAudioPronunciation(newId, incomingPronunciations[index].audio);
+      incomingPronunciations[index].audio = await createAudioPronunciation(
+        newId,
+        incomingPronunciations[index].audio,
+        incomingPronunciations[index].speaker,
+        projectId,
+      );
     } else if (
       incomingPronunciations[index].audio?.startsWith('data:audio/mp3') &&
       currentPronunciations[index]?.audio?.startsWith('https://')
@@ -77,7 +83,12 @@ const handleUploadingAudio = async (
       // Update contents of existing audio pronunciation if the UI provides a new base64
       const { isMp3, oldId } = getOldPronunciationId(currentPronunciations[index].audio);
       await deleteAudioPronunciation(oldId, isMp3);
-      incomingPronunciations[index].audio = await createAudioPronunciation(newId, incomingPronunciations[index].audio);
+      incomingPronunciations[index].audio = await createAudioPronunciation(
+        newId,
+        incomingPronunciations[index].audio,
+        incomingPronunciations[index].speaker,
+        projectId,
+      );
     } else if (
       incomingPronunciations[index].audio.startsWith('https://') &&
       !incomingPronunciations[index].audio.includes(`${id}`)
@@ -88,8 +99,8 @@ const handleUploadingAudio = async (
 
       /* If we are saving a new word suggestion, then we want to copy all the original audio files */
       incomingPronunciations[index].audio = await (isNew
-        ? copyAudioPronunciation(oldId, newId, isMp3)
-        : renameAudioPronunciation(oldId, newId, isMp3));
+        ? copyAudioPronunciation(oldId, newId, isMp3, incomingPronunciations[index].speaker, projectId)
+        : renameAudioPronunciation(oldId, newId, isMp3, incomingPronunciations[index].speaker, projectId));
     }
   });
 };
@@ -100,11 +111,17 @@ export const uploadExamplePronunciation = (schema: mongoose.Schema<Interfaces.Ex
     try {
       const id = (this._id || this.id).toString();
       const currentDocument = this.isNew
-        ? { source: { pronunciations: [] }, translations: [] }
+        ? { source: { pronunciations: [] }, translations: [], projectId: '' }
         : await this.model().findById(this.id);
 
       await Promise.all(
-        await handleUploadingAudio(id, this.source.pronunciations, currentDocument.source.pronunciations, this.isNew),
+        await handleUploadingAudio(
+          id,
+          this.source.pronunciations,
+          currentDocument.source.pronunciations,
+          this.isNew,
+          currentDocument.projectId,
+        ),
       );
       await Promise.all(
         this.translations.map(async ({ pronunciations }, index) =>
@@ -114,6 +131,7 @@ export const uploadExamplePronunciation = (schema: mongoose.Schema<Interfaces.Ex
               pronunciations,
               currentDocument.translations[index]?.pronunciations || [],
               this.isNew,
+              currentDocument.projectId,
             ),
           ),
         ),

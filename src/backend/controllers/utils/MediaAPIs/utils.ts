@@ -1,7 +1,11 @@
-import { connectDatabase, disconnectDatabase } from 'src/backend/utils/database';
+import {
+  deleteAudioPronunciationByObjectIdHelper,
+  getAudioPronunciationByIdHelper,
+  postAudioPronunciationHelper,
+  putAudioPronunciationHelper,
+} from 'src/backend/controllers/audioPronunciations';
 import AudioEventType from 'src/backend/shared/constants/AudioEventType';
-import { audioPronunciationSchema } from 'src/backend/models/AudioPronunciation';
-import { AudioPronunciation } from 'src/backend/controllers/utils/interfaces';
+import { connectDatabase, disconnectDatabase } from 'src/backend/utils/database';
 
 /**
  * Handles creating AudioPronunciation documents depending on the action
@@ -11,40 +15,41 @@ export const handleAudioPronunciation = async ({
   key,
   size,
   event,
+  speakerId,
+  projectId,
 }: {
   key: string;
   size?: number;
   event: AudioEventType;
+  speakerId?: string;
+  projectId?: string;
 }): Promise<any> => {
   try {
-    const connection = await connectDatabase();
-    const AudioPronunciation = connection.model<AudioPronunciation>('AudioPronunciation', audioPronunciationSchema);
-    let savedAudioPronunciation = null;
+    const mongooseConnection = await connectDatabase();
     // Handles DELETE events
     if (event === AudioEventType.DELETE) {
-      await AudioPronunciation.deleteOne({ objectId: key });
-    } else {
-      const existingAudioPronunciation = await AudioPronunciation.findOne({ objectId: key });
-
-      // Handles PUT and COPY events
-      if (existingAudioPronunciation) {
-        existingAudioPronunciation.prevSize = existingAudioPronunciation.size;
-        existingAudioPronunciation.size = size;
-        savedAudioPronunciation = await existingAudioPronunciation.save();
-        savedAudioPronunciation = savedAudioPronunciation.toJSON();
-      } else {
-        // Handles POST events
-        const audioPronunciation = new AudioPronunciation({
-          objectId: key,
-          size,
-        });
-        savedAudioPronunciation = await audioPronunciation.save();
-        savedAudioPronunciation = savedAudioPronunciation.toJSON();
-      }
+      return await deleteAudioPronunciationByObjectIdHelper({ mongooseConnection, objectId: key });
     }
+    const existingAudioPronunciation = await getAudioPronunciationByIdHelper({ mongooseConnection, objectId: key });
 
+    // Handles PUT and COPY events
+    if (existingAudioPronunciation) {
+      await disconnectDatabase();
+      return await putAudioPronunciationHelper({
+        mongooseConnection,
+        objectId: key,
+        body: { prevSize: existingAudioPronunciation.size, size },
+      });
+    }
+    // Handles POST events
     await disconnectDatabase();
-    return savedAudioPronunciation;
+    return await postAudioPronunciationHelper({
+      mongooseConnection,
+      objectId: key,
+      size,
+      speakerId,
+      projectId,
+    });
   } catch (err) {
     await disconnectDatabase();
     return null;
