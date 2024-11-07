@@ -1,34 +1,34 @@
-import React, { ReactElement, useState, useEffect } from 'react';
-import { get, omit, pick, flow, assign } from 'lodash';
-import { Box, Button, Text, chakra, useToast, Tooltip, HStack } from '@chakra-ui/react';
-import { PiMagicWandBold } from 'react-icons/pi';
+import { Box, Button, HStack, Text, Tooltip, chakra, useToast } from '@chakra-ui/react';
+import { assign, flow, get, omit, pick } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Record, useNotify, useRedirect } from 'react-admin';
-import { useForm, Controller } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
+import { PiMagicWandBold } from 'react-icons/pi';
 import Select from 'react-select';
 import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
-import { EditFormProps } from 'src/shared/interfaces';
-import { getExample, getExampleTranscriptionFeedback } from 'src/shared/API';
-import removePayloadFields from 'src/shared/utils/removePayloadFields';
-import View from 'src/shared/constants/Views';
 import useBeforeWindowUnload from 'src/hooks/useBeforeWindowUnload';
-import { Textarea, Input } from 'src/shared/primitives';
+import useFirebaseUid from 'src/hooks/useFirebaseUid';
+import { getExample, getExampleTranscriptionFeedback } from 'src/shared/API';
 import { handleUpdateDocument } from 'src/shared/constants/actionsMap';
 import ActionTypes from 'src/shared/constants/ActionTypes';
-import useFirebaseUid from 'src/hooks/useFirebaseUid';
+import View from 'src/shared/constants/Views';
+import { EditFormProps } from 'src/shared/interfaces';
+import { Input, Textarea } from 'src/shared/primitives';
+import removePayloadFields from 'src/shared/utils/removePayloadFields';
 // eslint-disable-next-line max-len
-import createDefaultExampleFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultExampleFormValues';
 import { ExampleTranscriptionFeedbackData } from 'src/backend/controllers/utils/interfaces';
-import getRecordLanguages from 'src/shared/utils/getRecordLanguages';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 import ExampleTranslationsForm from 'src/shared/components/views/components/ExampleEditForm/components/ExampleTranslationsForm';
-import ExampleEditFormResolver from './ExampleEditFormResolver';
-import { onCancel, sanitizeArray, sanitizeWith } from '../utils';
+import createDefaultExampleFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultExampleFormValues';
+import getRecordLanguages from 'src/shared/utils/getRecordLanguages';
 import FormHeader from '../FormHeader';
+import { onCancel, sanitizeArray, sanitizeWith } from '../utils';
+import NsibidiForm from '../WordEditForm/components/NsibidiForm';
 import AssociatedWordsForm from './components/AssociatedWordsForm';
 import ExampleAudioPronunciationsForm from './components/ExampleAudioPronunciationsForm';
-import NsibidiForm from '../WordEditForm/components/NsibidiForm';
+import ExampleEditFormResolver from './ExampleEditFormResolver';
 
 const ExampleEditForm = ({
   view,
@@ -325,7 +325,7 @@ const ExampleEditForm = ({
                 title="Editor's Comments"
                 tooltip={`Leave a comment for other editors to read to 
           understand your reasoning behind your change. 
-          Leave your name on your comment!`}
+Please include your name in your comment.`}
               />
               <Controller
                 render={({ field: props }) => (

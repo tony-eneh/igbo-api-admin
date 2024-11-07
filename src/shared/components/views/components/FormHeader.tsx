@@ -1,4 +1,4 @@
-import { Box, Text, Tooltip } from '@chakra-ui/react';
+import { Box, Text, Tooltip, useDisclosure } from '@chakra-ui/react';
 import { noop } from 'lodash';
 import React, { ReactElement } from 'react';
 import { LuInfo } from 'react-icons/lu';
@@ -18,6 +18,8 @@ const FormHeader = ({
   onClick?: () => any;
   href?: string;
 }): ReactElement => {
+  const { isOpen, onOpen, onClose, onToggle } = useDisclosure();
+
   const handleClickLink = () => {
     if (href) {
       window.open(href, '_blank');
@@ -46,8 +48,10 @@ const FormHeader = ({
         ) : null}
       </Box>
       {tooltip ? (
-        <Tooltip label={tooltip}>
-          <LuInfo color={color} className="ml-2" onClick={handleClickLink} />
+        <Tooltip label={tooltip} isOpen={isOpen}>
+          <Box onMouseEnter={onOpen} onMouseLeave={onClose} onClick={onToggle}>
+            <LuInfo color={color} className="ml-2" onClick={handleClickLink} />
+          </Box>
         </Tooltip>
       ) : null}
     </Box>

@@ -1,23 +1,23 @@
-import React, { ReactElement, useState, useEffect, FormEvent } from 'react';
-import { assign, map, omit } from 'lodash';
 import { Box, Button, useToast } from '@chakra-ui/react';
+import { assign, map, omit } from 'lodash';
+import React, { FormEvent, ReactElement, useEffect, useState } from 'react';
 import { Record, useNotify, useRedirect } from 'react-admin';
-import { useForm, Controller } from 'react-hook-form';
-import { EditFormProps } from 'src/shared/interfaces';
-import { getCorpus } from 'src/shared/API';
-import removePayloadFields from 'src/shared/utils/removePayloadFields';
-import View from 'src/shared/constants/Views';
+import { Controller, useForm } from 'react-hook-form';
 import useBeforeWindowUnload from 'src/hooks/useBeforeWindowUnload';
-import { Textarea, Input } from 'src/shared/primitives';
-import actionsMap, { handleUpdateDocument } from 'src/shared/constants/actionsMap';
-import Collection from 'src/shared/constants/Collection';
-import FilePicker from 'src/shared/primitives/FilePicker';
-import uploadToS3 from 'src/shared/utils/uploadToS3';
-import ActionTypes from 'src/shared/constants/ActionTypes';
+import { getCorpus } from 'src/shared/API';
 import LabelStudioReact from 'src/shared/components/LabelStudioReact';
-import CorpusEditFormResolver from './CorpusEditFormResolver';
-import { onCancel } from '../utils';
+import actionsMap, { handleUpdateDocument } from 'src/shared/constants/actionsMap';
+import ActionTypes from 'src/shared/constants/ActionTypes';
+import Collection from 'src/shared/constants/Collection';
+import View from 'src/shared/constants/Views';
+import { EditFormProps } from 'src/shared/interfaces';
+import { Input, Textarea } from 'src/shared/primitives';
+import FilePicker from 'src/shared/primitives/FilePicker';
+import removePayloadFields from 'src/shared/utils/removePayloadFields';
+import uploadToS3 from 'src/shared/utils/uploadToS3';
 import FormHeader from '../FormHeader';
+import { onCancel } from '../utils';
+import CorpusEditFormResolver from './CorpusEditFormResolver';
 
 const CorpusEditForm = ({
   view,
@@ -214,7 +214,7 @@ const CorpusEditForm = ({
           title="Editor's Comments"
           tooltip={`Leave a comment for other editors to read to 
           understand your reasoning behind your change. 
-          Leave your name on your comment!`}
+          Please include your name in your comment.`}
         />
         <Controller
           render={({ field: props }) => (

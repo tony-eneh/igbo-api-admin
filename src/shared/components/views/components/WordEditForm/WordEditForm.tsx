@@ -284,7 +284,7 @@ const WordEditForm = ({
           title="Editor's Comments"
           tooltip={`Leave a comment for other editors to read to 
           understand your reasoning behind your change. 
-          Leave your name on your comment!`}
+          Please include your name in your comment.`}
         />
         <Controller
           render={({ field: props }) => (
