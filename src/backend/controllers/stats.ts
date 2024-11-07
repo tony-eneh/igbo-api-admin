@@ -546,7 +546,7 @@ export const onMigrateAudioPronunciations = async (): Promise<void> => {
     const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
 
     console.time('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
-    Example.find({})
+    await Example.find({})
       .cursor()
       .eachAsync(async (example) => {
         try {
@@ -572,7 +572,7 @@ export const onMigrateAudioPronunciations = async (): Promise<void> => {
     console.timeEnd('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
 
     console.time('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
-    ExampleSuggestion.find({})
+    await ExampleSuggestion.find({})
       .cursor()
       .forEach(async (exampleSuggestion) => {
         try {
