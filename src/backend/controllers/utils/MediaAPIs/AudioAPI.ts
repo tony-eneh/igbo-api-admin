@@ -112,7 +112,7 @@ export const deleteAudioPronunciation = (id: string, isMp3 = false): Promise<any
 export const copyAudioPronunciation = (
   oldDocId: string,
   newDocId: string,
-  isMp3 = false,
+  isMp3: boolean,
   speakerId: string,
   projectId: string,
 ): Promise<string> =>

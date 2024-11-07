@@ -29,6 +29,7 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
           this.pronunciation = await createAudioPronunciation(
             id,
             this.pronunciation,
+            // TODO: #586
             this.pronunciation?.speaker || '',
             this.projectId,
           );
@@ -48,8 +49,10 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
 
           /* If we are saving a new word suggestion, then we want to copy all the original audio files */
           this.pronunciation = await (this.isNew
-            ? copyAudioPronunciation(oldId, newId, isMp3, this.pronunciation?.speaker || '', this.projectId)
-            : renameAudioPronunciation(oldId, newId, isMp3, this.pronunciation?.speaker || '', this.projectId));
+            ? // TODO: #586
+              copyAudioPronunciation(oldId, newId, isMp3, this.pronunciation?.speaker || '', this.projectId)
+            : // TODO: #586
+              renameAudioPronunciation(oldId, newId, isMp3, this.pronunciation?.speaker || '', this.projectId));
         }
         /**
          * Steps through each dialect and checks to see if it has audio data to be saved in AWS
@@ -106,6 +109,7 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
                       oldId,
                       newId,
                       isMp3,
+                      // TODO: #586
                       this.pronunciation?.speaker || '',
                       this.projectId,
                     );
@@ -115,6 +119,7 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
                       oldId,
                       newWordId,
                       isMp3,
+                      // TODO: #586
                       this.pronunciation?.speaker || '',
                       this.projectId,
                     ).catch((err) => {
@@ -124,6 +129,7 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
                       oldId,
                       newId,
                       isMp3,
+                      // TODO: #586
                       this.pronunciation?.speaker || '',
                       this.projectId,
                     ).catch((err) => {

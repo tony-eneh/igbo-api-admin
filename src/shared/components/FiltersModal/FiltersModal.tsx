@@ -138,7 +138,7 @@ const FiltersModal = ({
             Filters for: {ResourceFilterLabel[resource]}
           </Heading>
           <Text fontSize="md" color="gray.500">
-            See results in your view based on the filters you select here.
+            See results in the list view based on the filters you select here.
           </Text>
         </VStack>
         <ModalBody p={0}>

@@ -23,7 +23,7 @@ describe('AudioAPI Production', () => {
     it('creates a new audio pronunciation with createAudioPronunciation in development', async () => {
       const id = 'testing-id';
       const pronunciationData = 'pronunciation-data';
-      const res = await createAudioPronunciation(id, pronunciationData, '');
+      const res = await createAudioPronunciation(id, pronunciationData, 'speakerId', 'projectId');
       expect(res).toEqual(`https://igbo-api-prod-local/audio-pronunciations/${id}.mp3`);
       expect(handleAudioPronunciation).toHaveBeenCalledWith({
         key: `audio-pronunciations/${id}.mp3`,
@@ -35,7 +35,7 @@ describe('AudioAPI Production', () => {
       const oldId = 'old-id';
       const newId = 'new-id';
       const isMp3 = true;
-      const res = await copyAudioPronunciation(oldId, newId, isMp3, '');
+      const res = await copyAudioPronunciation(oldId, newId, isMp3, 'speakerId', 'projectId');
       expect(res).toEqual(`https://AWS_BUCKET.s3.AWS_REGION.amazonaws.com/audio-pronunciations/${newId}.mp3`);
       expect(handleAudioPronunciation).toHaveBeenCalledWith({
         key: `audio-pronunciations/${newId}.mp3`,
@@ -47,7 +47,7 @@ describe('AudioAPI Production', () => {
       const oldId = 'old-id';
       const newId = 'new-id';
       const isMp3 = true;
-      const res = await renameAudioPronunciation(oldId, newId, isMp3, '');
+      const res = await renameAudioPronunciation(oldId, newId, isMp3, 'speakerId', 'projectId');
       expect(res).toEqual(`https://AWS_BUCKET.s3.AWS_REGION.amazonaws.com/audio-pronunciations/${newId}.mp3`);
       expect(handleAudioPronunciation).toHaveBeenCalledWith({
         key: `audio-pronunciations/${newId}.mp3`,

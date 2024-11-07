@@ -19,7 +19,7 @@ const ExampleSuggestionFilterConfig = (isIgboAPIProject: boolean): FilterConfig[
   compact([
     {
       title: 'Source',
-      subtitle: 'Originate source for sentence text',
+      subtitle: 'Original source for sentence text',
       icon: <LuScrollText />,
       sections: [
         {

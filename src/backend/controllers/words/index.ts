@@ -237,6 +237,7 @@ const overwriteWordPronunciation = async (
       suggestionDocId,
       word.id.toString(),
       isMp3,
+      // TODO: #586
       '',
       word.projectId,
     );
@@ -263,6 +264,7 @@ const overwriteWordPronunciation = async (
           suggestionDialectDocId,
           wordDialectPronunciationKey,
           isMp3,
+          // TODO: #586
           '',
           word.projectId,
         ).catch((err) => {
