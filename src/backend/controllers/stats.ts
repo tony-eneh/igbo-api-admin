@@ -529,13 +529,12 @@ const updateAudioPronunciation = async ({
     return null;
   }
 
-  console.log('Example AWSFilePath', AWSFilePath);
   return putAudioPronunciationHelper({
     mongooseConnection,
     objectId: AWSFilePath,
     body: {
       speakerId: audioPronunciation.speakerId || pronunciation.speaker,
-      projectId: audioPronunciation.projectId.toString() || example.projectId?.toString?.(),
+      projectId: audioPronunciation.projectId?.toString() || example.projectId?.toString?.(),
     },
   });
 };
