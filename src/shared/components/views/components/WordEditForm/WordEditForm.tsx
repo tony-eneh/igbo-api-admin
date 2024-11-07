@@ -1,37 +1,37 @@
-import React, { ReactElement, useState, useEffect } from 'react';
-import { assign, compact, flow, get, map, omit, uniqBy } from 'lodash';
 import { Box, Button, Heading, Text, useToast } from '@chakra-ui/react';
+import { assign, compact, flow, get, map, omit, uniqBy } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Record, useNotify } from 'react-admin';
-import { useForm, Controller } from 'react-hook-form';
-import { Textarea } from 'src/shared/primitives';
-import { EditFormProps } from 'src/shared/interfaces';
-import View from 'src/shared/constants/Views';
-import { getWord } from 'src/shared/API';
-import removePayloadFields from 'src/shared/utils/removePayloadFields';
-import useBeforeWindowUnload from 'src/hooks/useBeforeWindowUnload';
-import { ExampleClientData, Word } from 'src/backend/controllers/utils/interfaces';
-import isVerb from 'src/backend/shared/utils/isVerb';
-import { handleUpdateDocument } from 'src/shared/constants/actionsMap';
+import { Controller, useForm } from 'react-hook-form';
 import { invalidRelatedTermsWordClasses } from 'src/backend/controllers/utils/determineIsAsCompleteAsPossible';
+import { ExampleClientData, Word } from 'src/backend/controllers/utils/interfaces';
+import WordTagEnum from 'src/backend/shared/constants/WordTagEnum';
+import isVerb from 'src/backend/shared/utils/isVerb';
+import useBeforeWindowUnload from 'src/hooks/useBeforeWindowUnload';
+import { getWord } from 'src/shared/API';
+import TagsForm from 'src/shared/components/views/components/TagsForm';
+import { handleUpdateDocument } from 'src/shared/constants/actionsMap';
 import ActionTypes from 'src/shared/constants/ActionTypes';
 import Collections from 'src/shared/constants/Collection';
-import TagsForm from 'src/shared/components/views/components/TagsForm';
-import WordTagEnum from 'src/backend/shared/constants/WordTagEnum';
+import View from 'src/shared/constants/Views';
+import { EditFormProps } from 'src/shared/interfaces';
+import { Textarea } from 'src/shared/primitives';
 import cleanTenses from 'src/shared/utils/cleanTenses';
-import WordEditFormResolver from './WordEditFormResolver';
-import { sanitizeWith, sanitizeExamples, onCancel } from '../utils';
+import removePayloadFields from 'src/shared/utils/removePayloadFields';
+import AudioRecorder from '../AudioRecorder';
+import FormHeader from '../FormHeader';
+import { onCancel, sanitizeExamples, sanitizeWith } from '../utils';
+import CurrentDialectsForms from './components/CurrentDialectForms/CurrentDialectsForms';
 import DefinitionsForm from './components/DefinitionsForm';
 import ExamplesForm from './components/ExamplesForm';
-import VariationsForm from './components/VariationsForm';
-import StemsForm from './components/StemsForm';
-import RelatedTermsForm from './components/RelatedTermsForm';
-import HeadwordForm from './components/HeadwordForm';
 import FrequencyForm from './components/FrequencyForm';
+import HeadwordForm from './components/HeadwordForm';
+import RelatedTermsForm from './components/RelatedTermsForm';
+import StemsForm from './components/StemsForm';
 import TensesForm from './components/TensesForm';
-import AudioRecorder from '../AudioRecorder';
-import CurrentDialectsForms from './components/CurrentDialectForms/CurrentDialectsForms';
-import FormHeader from '../FormHeader';
+import VariationsForm from './components/VariationsForm';
 import createDefaultWordFormValues from './utils/createDefaultWordFormValues';
+import WordEditFormResolver from './WordEditFormResolver';
 
 type FormData = {
   definitions: any[];
@@ -225,7 +225,7 @@ const WordEditForm = ({
               watch={watch}
               onChange={handleWarningMessage}
             />
-            <TagsForm errors={errors} control={control} />
+            <TagsForm errors={errors} control={control} getValues={getValues} />
             <FrequencyForm errors={errors} control={control} record={record} getValues={getValues} />
           </Box>
           <Box className="w-full lg:w-1/2 flex flex-col">

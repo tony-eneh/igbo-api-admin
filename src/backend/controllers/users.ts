@@ -165,17 +165,21 @@ export const getUsers = async (
         }),
       );
 
-      const activeUserProjectPermissions = allUserProjectPermissions.filter(
-        (userProjectPermission) =>
-          users.find(({ uid }) => uid === userProjectPermission.toJSON().firebaseId) &&
-          userProjectPermission.toJSON().status === EntityStatus.ACTIVE,
-      );
+      const activeUserProjectPermissions = allUserProjectPermissions
+        .filter(
+          (userProjectPermission) =>
+            users.find(({ uid }) => uid === userProjectPermission.toJSON().firebaseId) &&
+            userProjectPermission.toJSON().status === EntityStatus.ACTIVE,
+        )
+        .slice(skip, skip + 1 + limit)
+        .map((userProjectPermission) => userProjectPermission.toJSON());
 
-      users = users.slice(skip, skip + 1 + limit);
+      const uids = activeUserProjectPermissions.map(({ firebaseId }) => firebaseId);
 
-      users = users.map((user) => {
+      users = uids.map((uid) => {
+        const user = users.find((user) => user.uid === uid);
         const userProjectPermission = activeUserProjectPermissions.find(
-          (userProjectPermission) => userProjectPermission.toJSON().firebaseId === user.uid,
+          (userProjectPermission) => userProjectPermission.firebaseId === user.uid,
         );
         if (!userProjectPermission) {
           return user;
@@ -186,7 +190,7 @@ export const getUsers = async (
       // Else we'll look at active UserProjectPermission documents first
       const activeUserProjectPermissions = allUserProjectPermissions
         .filter((userProjectPermission) => userProjectPermission.toJSON().status === EntityStatus.ACTIVE)
-        .slice(skip, limit)
+        .slice(skip, skip + 1 + limit)
         .map((userProjectPermission) => userProjectPermission.toJSON());
 
       const userProjectPermissionsWithoutFirebase = allUserProjectPermissions.filter(({ firebaseId }) => !firebaseId);

@@ -1,8 +1,8 @@
-import React, { ReactElement } from 'react';
-import { get } from 'lodash';
 import { Box } from '@chakra-ui/react';
-import Select from 'react-select';
+import { get } from 'lodash';
+import React, { ReactElement } from 'react';
 import { Controller } from 'react-hook-form';
+import Select from 'react-select';
 import WordTags from 'src/backend/shared/constants/WordTags';
 import FormHeader from '../FormHeader';
 import TagsInterface from './TagsFormInterface';
