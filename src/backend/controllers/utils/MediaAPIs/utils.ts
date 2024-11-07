@@ -38,7 +38,12 @@ export const handleAudioPronunciation = async ({
       return await putAudioPronunciationHelper({
         mongooseConnection,
         objectId: key,
-        body: { prevSize: existingAudioPronunciation.size, size },
+        body: {
+          prevSize: existingAudioPronunciation.size,
+          size,
+          speakerId,
+          projectId,
+        },
       });
     }
     // Handles POST events
