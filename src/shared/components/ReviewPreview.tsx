@@ -22,7 +22,9 @@ const ReviewPreview = ({
         </Tooltip>
       ) : (
         <Tooltip label="You have not reviewed this document." aria-label="A tooltip">
-          <LuX color="yellow.500" data-test="not-reviewed-icon" />
+          <Box>
+            <LuX color="yellow.500" data-test="not-reviewed-icon" />
+          </Box>
         </Tooltip>
       )}
     </Box>

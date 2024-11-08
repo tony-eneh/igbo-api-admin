@@ -1,39 +1,39 @@
-import mongoose, { Connection, Document } from 'mongoose';
-import { Response, NextFunction } from 'express';
+import { NextFunction, Response } from 'express';
 import { assign, map, omit } from 'lodash';
-import removePrefix from 'src/backend/shared/utils/removePrefix';
+import mongoose, { Connection, Document } from 'mongoose';
+import { DICTIONARY_APP_URL } from 'src/backend/config';
+import createExample from 'src/backend/controllers/examples/helpers/createExample';
+import findExampleByAssociatedWordId from 'src/backend/controllers/examples/helpers/findExampleByAssociatedWordId';
+import { assignExampleSuggestionToExampleData } from 'src/backend/controllers/utils/nestedExampleSuggestionUtils';
 import { wordSchema } from 'src/backend/models/Word';
 import { wordSuggestionSchema } from 'src/backend/models/WordSuggestion';
 import { findSearchWord } from 'src/backend/services/words';
-import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
-import { NO_PROVIDED_TERM } from 'src/backend/shared/constants/errorMessages';
-import WordClass from 'src/backend/shared/constants/WordClass';
-import { getDocumentsIds } from 'src/backend/shared/utils/documentUtils';
-import createRegExp from 'src/backend/shared/utils/createRegExp';
-import { DICTIONARY_APP_URL } from 'src/backend/config';
-import { assignExampleSuggestionToExampleData } from 'src/backend/controllers/utils/nestedExampleSuggestionUtils';
-import createExample from 'src/backend/controllers/examples/helpers/createExample';
-import findExampleByAssociatedWordId from 'src/backend/controllers/examples/helpers/findExampleByAssociatedWordId';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
-import { sortDocsBy, packageResponse, handleQueries, updateDocumentMerge } from '../utils';
-import {
-  searchIgboTextSearch,
-  strictSearchIgboQuery,
-  searchForAssociatedWordSuggestions,
-  searchForAssociatedSuggestionsByTwitterId,
-} from '../utils/queries';
-import { findWordsWithMatch } from '../utils/buildDocs';
-import { deleteWordSuggestionsByOriginalWordId } from '../wordSuggestions';
+import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
+import WordClass from 'src/backend/shared/constants/WordClass';
+import { NO_PROVIDED_TERM } from 'src/backend/shared/constants/errorMessages';
+import createRegExp from 'src/backend/shared/utils/createRegExp';
+import { getDocumentsIds } from 'src/backend/shared/utils/documentUtils';
+import removePrefix from 'src/backend/shared/utils/removePrefix';
 import { sendMergedEmail } from '../email';
+import { onMergeConstructedTermPoll } from '../polls';
+import { handleQueries, packageResponse, sortDocsBy, updateDocumentMerge } from '../utils';
 import { renameAudioPronunciation } from '../utils/MediaAPIs/AudioAPI';
+import { findWordsWithMatch } from '../utils/buildDocs';
 import * as Interfaces from '../utils/interfaces';
 import {
-  handleSyncingSynonyms,
-  handleSyncingAntonyms,
+  searchForAssociatedSuggestionsByTwitterId,
+  searchForAssociatedWordSuggestions,
+  searchIgboTextSearch,
+  strictSearchIgboQuery,
+} from '../utils/queries';
+import { deleteWordSuggestionsByOriginalWordId } from '../wordSuggestions';
+import {
   combineWords,
+  handleSyncingAntonyms,
+  handleSyncingSynonyms,
   replaceWordIdsFromExampleAssociatedWords,
 } from './helpers';
-import { onMergeConstructedTermPoll } from '../polls';
 
 /* Gets words from JSON dictionary */
 export const getWordData = (req: Interfaces.EditorRequest, res: Response, next: NextFunction): Response | void => {
@@ -233,7 +233,14 @@ const overwriteWordPronunciation = async (
      */
     const suggestionDocId = suggestion.pronunciation ? suggestion.id.toString() : '';
     const isMp3 = suggestion.pronunciation.includes('mp3');
-    const finalPronunciationUri = await renameAudioPronunciation(suggestionDocId, word.id.toString(), isMp3);
+    const finalPronunciationUri = await renameAudioPronunciation(
+      suggestionDocId,
+      word.id.toString(),
+      isMp3,
+      // TODO: #586
+      '',
+      word.projectId,
+    );
 
     suggestion.pronunciation = finalPronunciationUri;
     word.pronunciation = finalPronunciationUri;
@@ -257,6 +264,9 @@ const overwriteWordPronunciation = async (
           suggestionDialectDocId,
           wordDialectPronunciationKey,
           isMp3,
+          // TODO: #586
+          '',
+          word.projectId,
         ).catch((err) => {
           // console.log('Inside overwriteWordPronunciation dialects', err.message);
           throw err;

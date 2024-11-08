@@ -1,8 +1,8 @@
 import { pick } from 'lodash';
-import removeAccents from 'src/backend/utils/removeAccents';
 import { isAWSProduction } from 'src/backend/config';
-import AudioEventType from 'src/backend/shared/constants/AudioEventType';
 import { handleAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/utils';
+import AudioEventType from 'src/backend/shared/constants/AudioEventType';
+import removeAccents from 'src/backend/utils/removeAccents';
 import initializeAPI from './initializeAPI';
 
 const { bucket, uriPath, dummyUriPath, mediaPath, s3, baseParams } = initializeAPI('audio-pronunciations');
@@ -11,7 +11,12 @@ const DEFAULT_CONTENT_LENGTH = 1024;
 const generateExtension = (isMp3: boolean) => (isMp3 ? 'mp3' : 'webm');
 
 /* Puts a new .mp3 object in the AWS S3 Bucket */
-export const createAudioPronunciation = (id: string, pronunciationData: string): Promise<string> =>
+export const createAudioPronunciation = (
+  id: string,
+  pronunciationData: string,
+  speakerId: string,
+  projectId: string,
+): Promise<string> =>
   new Promise((resolve) => {
     console.log(`Attempting to create audio pronunciation for ${id}`);
     if (!id || !pronunciationData) {
@@ -20,9 +25,13 @@ export const createAudioPronunciation = (id: string, pronunciationData: string):
     const audioId = removeAccents.remove(id);
     if (!isAWSProduction) {
       const Key = `${dummyUriPath}${audioId}`;
-      return handleAudioPronunciation({ key: Key, size: DEFAULT_CONTENT_LENGTH, event: AudioEventType.POST }).then(() =>
-        resolve(Key),
-      );
+      return handleAudioPronunciation({
+        key: Key,
+        size: DEFAULT_CONTENT_LENGTH,
+        event: AudioEventType.POST,
+        speakerId,
+        projectId,
+      }).then(() => resolve(Key));
     }
     const base64Data = Buffer.from(pronunciationData.replace(/^data:.+;base64,/, ''), 'base64');
     const params = {
@@ -43,7 +52,13 @@ export const createAudioPronunciation = (id: string, pronunciationData: string):
           .promise()
           .catch(() => resolve(Location));
         if (data && typeof data.ContentLength === 'number') {
-          await handleAudioPronunciation({ key: params.Key, size: data.ContentLength, event: AudioEventType.POST });
+          await handleAudioPronunciation({
+            key: params.Key,
+            size: data.ContentLength,
+            event: AudioEventType.POST,
+            speakerId,
+            projectId,
+          });
         } else {
           console.log('Did not save Audio Pronunciation', data);
         }
@@ -94,7 +109,13 @@ export const deleteAudioPronunciation = (id: string, isMp3 = false): Promise<any
   });
 
 /* Takes an old and new pronunciation id and copies it (copies) */
-export const copyAudioPronunciation = (oldDocId: string, newDocId: string, isMp3 = false): Promise<string> =>
+export const copyAudioPronunciation = (
+  oldDocId: string,
+  newDocId: string,
+  isMp3: boolean,
+  speakerId: string,
+  projectId: string,
+): Promise<string> =>
   new Promise((resolve) => {
     const oldAudioId = removeAccents.remove(oldDocId);
     const newAudioId = removeAccents.remove(newDocId);
@@ -105,6 +126,8 @@ export const copyAudioPronunciation = (oldDocId: string, newDocId: string, isMp3
           key: Key,
           size: DEFAULT_CONTENT_LENGTH,
           event: AudioEventType.POST,
+          speakerId,
+          projectId,
         }).then(() => resolve(Key));
       }
       console.log(`Attempting to copy old audio pronunciation of ${oldAudioId} to ${newAudioId}`, { isMp3 });
@@ -136,6 +159,8 @@ export const copyAudioPronunciation = (oldDocId: string, newDocId: string, isMp3
               key: copyParams.Key,
               size: data.ContentLength,
               event: AudioEventType.POST,
+              speakerId,
+              projectId,
             });
           }
 
@@ -155,7 +180,13 @@ export const copyAudioPronunciation = (oldDocId: string, newDocId: string, isMp3
   });
 
 /* Takes an old and new pronunciation id and renames it (copies and deletes) */
-export const renameAudioPronunciation = async (oldDocId: string, newDocId: string, isMp3 = false): Promise<string> => {
+export const renameAudioPronunciation = async (
+  oldDocId: string,
+  newDocId: string,
+  isMp3: boolean,
+  speakerId: string,
+  projectId: string,
+): Promise<string> => {
   if (!isAWSProduction) {
     if (!oldDocId) {
       return '';
@@ -175,7 +206,7 @@ export const renameAudioPronunciation = async (oldDocId: string, newDocId: strin
   }
 
   try {
-    const renamedAudioPronunciationUri = await copyAudioPronunciation(oldDocId, newDocId, isMp3);
+    const renamedAudioPronunciationUri = await copyAudioPronunciation(oldDocId, newDocId, isMp3, speakerId, projectId);
     await deleteAudioPronunciation(oldDocId);
 
     return renamedAudioPronunciationUri;

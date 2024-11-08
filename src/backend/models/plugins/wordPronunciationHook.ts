@@ -1,12 +1,12 @@
+import { compact, kebabCase, last } from 'lodash';
 import mongoose from 'mongoose';
-import { compact, last, kebabCase } from 'lodash';
-import {
-  copyAudioPronunciation,
-  renameAudioPronunciation,
-  createAudioPronunciation,
-} from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
 import { isAWSProduction } from 'src/backend/config';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import {
+  copyAudioPronunciation,
+  createAudioPronunciation,
+  renameAudioPronunciation,
+} from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
 import removeAccents from 'src/backend/utils/removeAccents';
 
 /* If the client sent over blob data for pronunciations, it will be uploaded to AWS S3 */
@@ -26,7 +26,13 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
           this.pronunciation.startsWith('data:audio/mp3') ||
           (!isAWSProduction && this.pronunciation)
         ) {
-          this.pronunciation = await createAudioPronunciation(id, this.pronunciation);
+          this.pronunciation = await createAudioPronunciation(
+            id,
+            this.pronunciation,
+            // TODO: #586
+            this.pronunciation?.speaker || '',
+            this.projectId,
+          );
         } else if (this.pronunciation.startsWith('https://') && !this.pronunciation.includes(`${id}.`)) {
           // If the pronunciation data for the headword is a uri, we will duplicate the uri
           // so that the new uri will only be associated with the suggestion
@@ -43,8 +49,10 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
 
           /* If we are saving a new word suggestion, then we want to copy all the original audio files */
           this.pronunciation = await (this.isNew
-            ? copyAudioPronunciation(oldId, newId, isMp3)
-            : renameAudioPronunciation(oldId, newId, isMp3));
+            ? // TODO: #586
+              copyAudioPronunciation(oldId, newId, isMp3, this.pronunciation?.speaker || '', this.projectId)
+            : // TODO: #586
+              renameAudioPronunciation(oldId, newId, isMp3, this.pronunciation?.speaker || '', this.projectId));
         }
         /**
          * Steps through each dialect and checks to see if it has audio data to be saved in AWS
@@ -72,6 +80,8 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
               this.dialects[index].pronunciation = await createAudioPronunciation(
                 `${id}-${dialectalWordId}`,
                 pronunciation,
+                '',
+                this.projectId,
               );
             } else if (pronunciation.startsWith('https://') && !pronunciation.includes(`${id}-${dialectalWordId}`)) {
               // If the pronunciation data in the current dialect is a uri, we will duplicate the uri
@@ -94,16 +104,35 @@ export const uploadWordPronunciation = (schema: mongoose.Schema<Interfaces.WordS
                * */
               this.dialects[index].pronunciation = await (this.isNew
                 ? (() => {
-                    copyAudioPronunciation(oldId, newWordId, isMp3);
-                    return copyAudioPronunciation(oldId, newId, isMp3);
+                    copyAudioPronunciation(oldId, newWordId, isMp3, this.pronunciation?.speaker || '', this.projectId);
+                    return copyAudioPronunciation(
+                      oldId,
+                      newId,
+                      isMp3,
+                      // TODO: #586
+                      this.pronunciation?.speaker || '',
+                      this.projectId,
+                    );
                   })()
                 : (() => {
-                    renameAudioPronunciation(oldId, newWordId, isMp3).catch((err) => {
-                      // console.log('First renameAudioPronunciation in pre save word suggestion hook', err.message);
+                    renameAudioPronunciation(
+                      oldId,
+                      newWordId,
+                      isMp3,
+                      // TODO: #586
+                      this.pronunciation?.speaker || '',
+                      this.projectId,
+                    ).catch((err) => {
                       throw err;
                     });
-                    return renameAudioPronunciation(oldId, newId, isMp3).catch((err) => {
-                      // console.log('Second renameAudioPronunciation in pre save word suggestion hook', err.message);
+                    return renameAudioPronunciation(
+                      oldId,
+                      newId,
+                      isMp3,
+                      // TODO: #586
+                      this.pronunciation?.speaker || '',
+                      this.projectId,
+                    ).catch((err) => {
                       throw err;
                     });
                   })());
