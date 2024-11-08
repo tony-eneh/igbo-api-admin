@@ -44,6 +44,7 @@ export const handleUpdateDocument = useCallable<
   },
   EmptyResponse
 >('updateDocument');
+export const handleMigrateAudioPronunciations = useCallable<any, EmptyResponse>('migrateAudioPronunciations');
 
 export default {
   [ActionTypes.EDIT]: (resource: string, id: string): string => `/${resource}/${id}/edit`,

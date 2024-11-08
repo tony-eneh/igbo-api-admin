@@ -63,6 +63,7 @@ export const deleteConstructedTermPoll = onDeleteConstructedTermPoll;
 export const deleteUser = onDeleteUser;
 export const updateDocument = onUpdateDocument;
 export const generateMediaSignedRequest = onMediaSignedRequest;
+export const migrateAudioPronunciations = onMigrateAudioPronunciations;
 
 /* Runs at 6AM PST on October 11 */
 export const copyFirebaseUsers = functions.pubsub
@@ -84,12 +85,6 @@ export const calculateTotalAudioHours = functions
   .pubsub.schedule('0 6 * * *')
   .timeZone('America/Los_Angeles')
   .onRun(onUpdateTotalAudioDashboardStats);
-export const migrateAudioPronunciations = functions
-  .region('us-central1')
-  .runWith({ timeoutSeconds: 540, memory: '4GB' })
-  .pubsub.schedule('19 23 * * *')
-  .timeZone('America/Los_Angeles')
-  .onRun(onMigrateAudioPronunciations);
 
 /* Exports project data */
 export const exportData = functions.pubsub.topic(PubSubTopic.EXPORT_DATA).onPublish(async (message) => {
