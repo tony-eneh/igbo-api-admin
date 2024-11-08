@@ -21,10 +21,10 @@ const handleSentenceRecordingCount = async ({
   size: number;
   mongooseConnection: Connection;
 }): Promise<void> => {
-  const pronunciationMonth = moment(dbPronunciation.updatedAt).startOf('month').format(TIMESTAMP_FORMAT);
+  const pronunciationMonth = moment(dbPronunciation?.updatedAt).startOf('month').format(TIMESTAMP_FORMAT);
   const pronunciation = leanPronunciation(dbPronunciation);
   const isEligible = isEligibleAudioPronunciation({ pronunciation, uid });
-  const FilePath = parseAWSFilePathFromUri(pronunciation.audio);
+  const FilePath = parseAWSFilePathFromUri(pronunciation?.audio || '');
   const audioPronunciation = await getAudioPronunciationByIdHelper({ mongooseConnection, objectId: FilePath });
   if (!final[pronunciationMonth]) {
     final[pronunciationMonth] = { count: 0, bytes: 0 };

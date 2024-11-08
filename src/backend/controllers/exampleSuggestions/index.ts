@@ -583,32 +583,36 @@ export const getUserExampleSuggestionRecordings = async (
 
     const findAudioPronunciationSize = (pronunciation: Interfaces.PronunciationSchema) =>
       audioPronunciations.find(
-        (audioPronunciation) => audioPronunciation.objectId === parseAWSFilePathFromUri(pronunciation.audio),
+        (audioPronunciation) => audioPronunciation?.objectId === parseAWSFilePathFromUri(pronunciation?.audio || ''),
       )?.size || 0;
 
     await Promise.all(
       exampleSuggestions.map(async (exampleSuggestion) => {
         await Promise.all(
-          exampleSuggestion.source.pronunciations.map(async (pronunciation) => {
+          (exampleSuggestion?.source?.pronunciations || []).map(async (pronunciation) => {
             await handleSentenceRecordingCount({
               pronunciation,
               uid,
               final: timestampedExampleSuggestions,
               size: findAudioPronunciationSize(pronunciation),
               mongooseConnection,
+            }).catch((err) => {
+              console.log("Unable to count example suggestion's source pronunciations", err);
             });
           }),
         );
         await Promise.all(
-          exampleSuggestion.translations.map(async (translation) => {
+          (exampleSuggestion?.translations || []).map(async (translation) => {
             await Promise.all(
-              translation.pronunciations.map(async (pronunciation) => {
+              (translation?.pronunciations || []).map(async (pronunciation) => {
                 await handleSentenceRecordingCount({
                   pronunciation,
                   uid,
                   final: timestampedExampleSuggestions,
                   size: findAudioPronunciationSize(pronunciation),
                   mongooseConnection,
+                }).catch((err) => {
+                  console.log("Unable to count example suggestion's translations pronunciations", err);
                 });
               }),
             );
