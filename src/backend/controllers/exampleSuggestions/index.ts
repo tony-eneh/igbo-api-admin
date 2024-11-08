@@ -2,7 +2,7 @@ import { NextFunction, Response } from 'express';
 import { assign, map, merge, omit } from 'lodash';
 import moment from 'moment';
 import { Document } from 'mongoose';
-import { getAudioPronunciationsByObjectIdsHelper } from 'src/backend/controllers/audioPronunciations';
+import { getAudioPronunciationsBySpeakerIdAndProjectIdHelper } from 'src/backend/controllers/audioPronunciations';
 import createExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/createExampleSuggestion';
 import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
 import findExampleSuggestions from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestions';
@@ -572,9 +572,10 @@ export const getUserExampleSuggestionRecordings = async (
       });
     });
     console.time(`getUserExampleSuggestionRecordings - Fetching all audio pronunciations recorded by user ${user.uid}`);
-    const audioPronunciations = await getAudioPronunciationsByObjectIdsHelper({
+    const audioPronunciations = await getAudioPronunciationsBySpeakerIdAndProjectIdHelper({
       mongooseConnection,
-      objectIds: audioPronunciationObjectIds,
+      speakerId: uid,
+      projectId,
     });
     console.timeEnd(
       `getUserExampleSuggestionRecordings - Fetching all audio pronunciations recorded by user ${user.uid}`,

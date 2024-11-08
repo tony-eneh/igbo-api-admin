@@ -1,4 +1,5 @@
 import { NextFunction, Response } from 'express';
+import * as functions from 'firebase-functions/v1';
 import { compact } from 'lodash';
 import { Connection, Model } from 'mongoose';
 import { BYTES_TO_SECONDS, IGBO_API_PROJECT_ID } from 'src/backend/config';
@@ -536,67 +537,68 @@ const updateAudioPronunciation = async ({
       speakerId: audioPronunciation.speakerId || pronunciation.speaker,
       projectId: audioPronunciation.projectId?.toString() || example.projectId?.toString?.(),
     },
+  }).catch(() => {
+    console.log('Unable to update audio pronunciation');
   });
 };
 
-export const onMigrateAudioPronunciations = async (): Promise<void> => {
+export const onMigrateAudioPronunciations = functions.https.onCall(async (): Promise<void> => {
   try {
     const mongooseConnection = await connectDatabase();
     const Example = mongooseConnection.model('Example', exampleSchema);
     const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
+    const skip = 150000;
+    const limit = 80000;
+    const config = [{}, {}, { skip, limit }];
+    console.log('what is the config', skip, limit);
 
-    console.time('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
-    await Example.find({})
-      .cursor()
-      .eachAsync(async (example) => {
-        try {
-          await Promise.all(
-            example.source.pronunciations.map((pronunciation) =>
-              updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
-            ),
-          );
-          await Promise.all(
-            example.translations.map(async (translation) =>
-              Promise.all(
-                translation.pronunciations.map((pronunciation) =>
-                  updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
+    await Promise.all([
+      Example.find(...config)
+        .cursor()
+        .eachAsync(async (example) => {
+          try {
+            await Promise.all(
+              (example?.source?.pronunciations || []).map((pronunciation) =>
+                updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
+              ),
+            );
+            await Promise.all(
+              (example?.translations || []).map(async (translation) =>
+                Promise.all(
+                  (translation?.pronunciations || []).map((pronunciation) =>
+                    updateAudioPronunciation({ mongooseConnection, pronunciation, example }),
+                  ),
                 ),
               ),
-            ),
-          );
-        } catch (err) {
-          console.log('An error was thrown while migrating examples for audio pronunciations', err);
-        }
-      });
-
-    console.timeEnd('onMigrateAudioPronunciations - migrating all examples for audio pronunciations');
-
-    console.time('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
-    await ExampleSuggestion.find({})
-      .cursor()
-      .forEach(async (exampleSuggestion) => {
-        try {
-          await Promise.all(
-            exampleSuggestion.source.pronunciations.map((pronunciation) =>
-              updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
-            ),
-          );
-          await Promise.all(
-            exampleSuggestion.translations.map(async (translation) =>
-              Promise.all(
-                translation.pronunciations.map((pronunciation) =>
-                  updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
+            );
+          } catch (err) {
+            console.log('An error was thrown while migrating examples for audio pronunciations', err);
+          }
+        }),
+      ExampleSuggestion.find(...config)
+        .cursor()
+        .forEach(async (exampleSuggestion) => {
+          try {
+            await Promise.all(
+              (exampleSuggestion?.source?.pronunciations || []).map((pronunciation) =>
+                updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
+              ),
+            );
+            await Promise.all(
+              (exampleSuggestion?.translations || []).map(async (translation) =>
+                Promise.all(
+                  (translation?.pronunciations || []).map((pronunciation) =>
+                    updateAudioPronunciation({ mongooseConnection, pronunciation, example: exampleSuggestion }),
+                  ),
                 ),
               ),
-            ),
-          );
-        } catch (err) {
-          console.log('An error was thrown while migrating examples suggestions for audio pronunciations', err);
-        }
-      });
-
-    console.timeEnd('onMigrateAudioPronunciations - migrating all example suggestions for audio pronunciations');
+            );
+          } catch (err) {
+            console.log('An error was thrown while migrating examples suggestions for audio pronunciations', err);
+          }
+        }),
+    ]);
   } catch (err) {
     await disconnectDatabase();
   }
-};
+});

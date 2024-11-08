@@ -60,22 +60,24 @@ export const getAudioPronunciationsByProjectIdHelper = async ({
 };
 
 /**
- * Gets an AudioPronunciation by its speaker Id
+ * Gets an AudioPronunciation by its speaker Id and projectId
  * @param param0
  * @returns Multiple AudioPronunciation
  */
-export const getAudioPronunciationsBySpeakerIdHelper = async ({
+export const getAudioPronunciationsBySpeakerIdAndProjectIdHelper = async ({
   mongooseConnection,
   speakerId,
+  projectId,
 }: {
   mongooseConnection: Connection;
   speakerId: string;
+  projectId: string;
 }): Promise<Interfaces.AudioPronunciation[]> => {
   const AudioPronunciation = mongooseConnection.model<Interfaces.AudioPronunciation>(
     'AudioPronunciation',
     audioPronunciationSchema,
   );
-  return AudioPronunciation.find({ speakerId });
+  return AudioPronunciation.find({ speakerId, projectId });
 };
 
 /**
