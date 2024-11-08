@@ -122,4 +122,7 @@ export const app =
         expressServer.clearDatabase = mongoose.connection.dropDatabase;
         return expressServer;
       })()
-    : functions.region('us-central1', 'europe-west3').runWith({ timeoutSeconds: 540 }).https.onRequest(server);
+    : functions
+        .region('us-central1', 'europe-west3')
+        .runWith({ timeoutSeconds: 540, memory: '1GB' })
+        .https.onRequest(server);
