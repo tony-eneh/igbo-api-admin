@@ -47,7 +47,7 @@ const UserGuideBanner = ({ isIgboAPIProject }: { isIgboAPIProject: boolean }): R
               </chakra.span>
               Slack community
             </Link>{' '}
-            and connect with other contributing to this massive dataset.
+            and connect with others contributing to this massive dataset.
           </ListItem>
         ) : null}
       </UnorderedList>

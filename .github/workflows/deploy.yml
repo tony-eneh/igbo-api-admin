@@ -42,7 +42,7 @@ jobs:
           args: deploy --project=igbo-api-admin-staging --only "functions:app,createUserAccount"
         env:
           FIREBASE_TOKEN: ${{ secrets.STAGING_TOKEN }}
-      - name: Build Production Project
+      - name: Deploy to prod
         run: |
           firebase use default --token $FIREBASE_TOKEN
           firebase functions:config:set runtime.production.project_id=$FIREBASE_PRODUCTION_PROJECT_ID runtime.production.private_key="$FIREBASE_PRODUCTION_PRIVATE_KEY" runtime.production.client_email=$FIREBASE_PRODUCTION_CLIENT_EMAIL --token $FIREBASE_TOKEN
@@ -60,9 +60,9 @@ jobs:
           firebase functions:config:set twitter.client_id=$TWITTER_CLIENT_ID twitter.client_secret=$TWITTER_CLIENT_SECRET --token $FIREBASE_TOKEN
           firebase functions:config:set twitter.consumer_key=$TWITTER_CONSUMER_KEY twitter.consumer_secret=$TWITTER_CONSUMER_SECRET twitter.access_token=$TWITTER_ACCESS_TOKEN twitter.access_token_secret=$TWITTER_ACCESS_TOKEN_SECRET --token $FIREBASE_TOKEN
           firebase functions:config:set stripe.secret_key=$STRIPE_SECRET_KEY --token $FIREBASE_TOKEN
-          yarn build
+          firebase deploy --project=igbo-api-admin --only functions,hosting
         env:
-          FIREBASE_TOKEN: ${{ secrets.STAGING_TOKEN }}
+          FIREBASE_TOKEN: ${{ secrets.PROD_TOKEN }}
           FIREBASE_PRODUCTION_PROJECT_ID: ${{ secrets.FIREBASE_PRODUCTION_PROJECT_ID }}
           FIREBASE_PRODUCTION_PRIVATE_KEY: ${{ secrets.FIREBASE_PRODUCTION_PRIVATE_KEY }}
           FIREBASE_PRODUCTION_CLIENT_EMAIL: ${{ secrets.FIREBASE_PRODUCTION_CLIENT_EMAIL }}
@@ -91,8 +91,3 @@ jobs:
           AWS_BUCKET: ${{ secrets.AWS_BUCKET }}
           AWS_REGION: ${{ secrets.AWS_REGION }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-      - name: Deploy to prod
-        run: |
-          firebase deploy --project=igbo-api-admin --only functions,hosting
-        env:
-          FIREBASE_TOKEN: ${{ secrets.PROD_TOKEN }}

@@ -1,6 +1,8 @@
 import moment from 'moment';
+import { allUsers, defaultAdminUser, defaultEditorUser, defaultMergerUser } from 'src/__tests__/__mocks__/user_data';
+import { dropMongoDBCollections } from 'src/__tests__/shared';
+import { AUTH_TOKEN } from 'src/__tests__/shared/constants';
 import {
-  findAdminUsers,
   findPermittedUserEmails,
   findPermittedUsers,
   findUser,
@@ -18,9 +20,6 @@ import GenderEnum from 'src/backend/shared/constants/GenderEnum';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import cleanDocument from 'src/backend/shared/utils/cleanDocument';
 import { connectDatabase } from 'src/backend/utils/database';
-import { dropMongoDBCollections } from 'src/__tests__/shared';
-import { AUTH_TOKEN } from 'src/__tests__/shared/constants';
-import { allUsers, defaultAdminUser, defaultEditorUser, defaultMergerUser } from 'src/__tests__/__mocks__/user_data';
 
 const adminUid = AUTH_TOKEN.ADMIN_AUTH_TOKEN;
 
@@ -65,19 +64,6 @@ describe('Users', () => {
       formatUser,
     );
     expect(users).toEqual(finalUsers);
-  });
-
-  it('finds all admin users', async () => {
-    const adminUsers = await findAdminUsers();
-    // @ts-expect-error
-    const finalUsers = [defaultAdminUser].map(formatUser);
-    expect(adminUsers).toEqual(finalUsers);
-  });
-
-  it('finds all admin users emails', async () => {
-    const adminUserEmails = (await findAdminUsers()).map(({ email }) => email);
-    const finalAdminEmails = [defaultAdminUser.email];
-    expect(adminUserEmails).toEqual(finalAdminEmails);
   });
 
   it('finds all permitted users', async () => {

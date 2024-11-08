@@ -2,7 +2,7 @@
 import { NextFunction, Request, Response } from 'express';
 import * as admin from 'firebase-admin';
 import { UserRecord } from 'firebase-functions/v1/auth';
-import { assign, compact, filter, merge, reduce } from 'lodash';
+import { assign, compact, filter, merge } from 'lodash';
 import { Connection } from 'mongoose';
 import {
   deleteUserProjectPermissionHelper,
@@ -74,33 +74,15 @@ const findUsersByUid = async ({
 };
 
 /**
- * Gets all admin users
- * @returns Admin Firebase users
- */
-export const findAdminUsers = async (): Promise<Interfaces.FormattedUser[]> => {
-  const adminUsers = filter(await findUsers(), (user) => user.role === UserRoles.ADMIN);
-  return adminUsers;
-};
-
-/**
  * Creates a map of all admin users
  * @returns Map of admin users
  */
-export const findAdminUserEmails = async (): Promise<string[]> => {
-  const adminUsers = await findAdminUsers();
-  let adminUserEmails = process.env.NODE_ENV === 'test' ? ['admin@example.com'] : [];
-  adminUserEmails = compact(
-    reduce(
-      adminUsers,
-      (emails: string[], user: Interfaces.FormattedUser) => {
-        emails.push(user.email);
-        return emails;
-      },
-      [],
-    ),
-  );
-  return adminUserEmails;
-};
+export const findAdminUserEmails = async (): Promise<string[]> => [
+  'ijemmaonwuzulike10@gmail.com',
+  'ebube@nkowaokwu.com',
+  'laura@nkowaokwu.com',
+  'emeka@nkowaokwu.com',
+];
 
 /**
  * Gets all editors, mergers, and admins

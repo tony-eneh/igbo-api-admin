@@ -22,7 +22,7 @@ const audioPronunciationSuggestionSchema = new Schema(
   { toObject: toObjectPlugin, timestamps: true },
 );
 
-const translationSchema = new Schema(
+const translationSuggestionSchema = new Schema(
   {
     language: { type: String, enum: Object.values(LanguageEnum), default: LanguageEnum.UNSPECIFIED },
     text: { type: String, default: '', trim: true },
@@ -50,8 +50,8 @@ export const exampleSuggestionSchema = new Schema(
       enum: Object.values(SentenceTypeEnum),
       default: SentenceTypeEnum.DEFAULT,
     },
-    source: { type: translationSchema, default: { language: LanguageEnum.UNSPECIFIED, text: '' } },
-    translations: { type: [{ type: translationSchema }], default: [] },
+    source: { type: translationSuggestionSchema, default: { language: LanguageEnum.UNSPECIFIED, text: '' } },
+    translations: { type: [{ type: translationSuggestionSchema }], default: [] },
     meaning: { type: String, default: '', trim: true },
     nsibidi: { type: String, default: '' },
     nsibidiCharacters: { type: [{ type: Types.ObjectId, ref: 'NsibidiCharacter' }], default: [] },
