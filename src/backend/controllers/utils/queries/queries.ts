@@ -586,11 +586,9 @@ export const searchTotalRecordedExampleSuggestionsForUser = ({
   'denials.1': { $exists: boolean };
   $or: [
     {
-      // 'source.pronunciations.audio': { $regex: RegExp; $type: string };
       'source.pronunciations.speaker': { $nin: [string] };
     },
     {
-      // 'translations.pronunciations.audio': { $regex: RegExp; $type: string };
       'translations.pronunciations.speaker': { $nin: [string] };
     },
   ];
@@ -599,11 +597,9 @@ export const searchTotalRecordedExampleSuggestionsForUser = ({
   'denials.1': { $exists: false },
   $or: [
     {
-      // 'source.pronunciations.audio': { $regex: /^http/, $type: 'string' },
       'source.pronunciations.speaker': { $nin: [uid] },
     },
     {
-      // 'translations.pronunciations.audio': { $regex: /^http/, $type: 'string' },
       'translations.pronunciations.speaker': { $nin: [uid] },
     },
   ],

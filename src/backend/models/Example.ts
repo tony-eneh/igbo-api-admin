@@ -10,7 +10,7 @@ const { Schema, Types } = mongoose;
 const audioPronunciationSchema = new Schema(
   {
     audio: { type: String, default: '' },
-    speaker: { type: String, default: '' },
+    speaker: { type: String, default: '', index: true },
     archived: { type: Boolean, default: false },
   },
   { toObject: toObjectPlugin, timestamps: true },
