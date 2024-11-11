@@ -49,11 +49,12 @@ const RenderConfigPanel = ({
                   <AsyncSelect
                     isMulti
                     loadOptions={fetch}
+                    defaultOptions
                     cacheOptions
                     styles={{ container: (styles) => ({ ...styles, width: '100%' }) }}
                     onChange={(value) => onChange({ key, value })}
                     value={values[key] || []}
-                    noOptionsMessage={() => <></>}
+                    noOptionsMessage={() => <Text color="gray.400">No users found</Text>}
                   />
                 );
               case FilterConfigType.MULTI_SELECT:
