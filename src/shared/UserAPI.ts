@@ -19,7 +19,7 @@ export const getUsersByName = async (displayName: string): Promise<UserProfile[]
     method: 'GET',
     url: `${Collection.USERS}`,
     params: {
-      displayName,
+      filter: { displayName },
     },
   });
 
