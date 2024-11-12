@@ -19,6 +19,7 @@ enum ActionTypes {
   CONVERT = 'Convert',
   DOWNGRADE = 'Downgrade',
   BULK_DOWNGRADE = 'BulkDowngrade',
+  ASSIGNED_GROUPS = 'AssignedGroups',
   REQUEST_DELETE = 'Send Delete Request',
   DELETE_POLL = 'Delete Poll',
   DELETE_USER = 'DeleteUser',

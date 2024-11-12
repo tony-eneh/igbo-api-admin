@@ -14,6 +14,18 @@ import UserRoles from 'src/backend/shared/constants/UserRoles';
 import Collection from './constants/Collection';
 import { request } from './utils/request';
 
+// Admin-only function
+export const getUserByFirebaseId = async (uid: string): Promise<UserProfile> => {
+  const { data: result } = await request<{ userProjectPermission: UserProfile }>({
+    method: 'GET',
+    url: `${Collection.USER_PROJECT_PERMISSIONS}/${uid}`,
+    params: {
+      uid,
+    },
+  });
+  return result.userProjectPermission;
+};
+
 export const getUsersByName = async (displayName: string): Promise<UserProfile[]> => {
   const { data: result } = await request<UserProfile[]>({
     method: 'GET',
@@ -151,4 +163,24 @@ export const getUserExampleSuggestionTranslations = async (uid: string): Promise
     params: { uid },
   });
   return result.timestampedExampleSuggestions;
+};
+
+// Viewable Sections
+
+export const putUserViewableSections = async ({
+  uid,
+  viewableSectionIds,
+}: {
+  uid: string;
+  viewableSectionIds: string[];
+}): Promise<boolean> => {
+  const { data: result } = await request<{ success: boolean }>({
+    method: 'PUT',
+    url: `${Collection.VIEWABLE_SECTION_ENTITIES}/${Collection.USER_PROJECT_PERMISSIONS}/${uid}`,
+    params: { uid },
+    data: {
+      viewableSectionIds,
+    },
+  });
+  return result.success;
 };

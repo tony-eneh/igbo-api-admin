@@ -135,10 +135,10 @@ const FiltersModal = ({
         </Box>
         <VStack width="full" alignItems="start" borderBottomColor="gray.300" borderBottomWidth="1px" p={4}>
           <Heading textAlign="left" fontSize="xl">
-            Filters for: {ResourceFilterLabel[resource]}
+            {`Filters for: ${ResourceFilterLabel[resource]}`}
           </Heading>
           <Text fontSize="md" color="gray.500">
-            See results in the list view based on the filters you select here.
+            See results in your list view based on the filters you select here.
           </Text>
         </VStack>
         <ModalBody p={0}>

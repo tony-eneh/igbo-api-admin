@@ -1,37 +1,39 @@
-import React, { ReactElement } from 'react';
 import {
   Avatar,
   Box,
+  chakra,
   Heading,
   Link,
   Text,
   Tooltip,
-  chakra,
-  useToast,
   useBreakpointValue,
+  useToast,
   VStack,
 } from '@chakra-ui/react';
+import pluralize from 'pluralize';
+import React, { ReactElement } from 'react';
 import { usePermissions } from 'react-admin';
-import copyToClipboard from 'src/shared/utils/copyToClipboard';
+import { LuCopy } from 'react-icons/lu';
 import { UserProfile } from 'src/backend/controllers/utils/interfaces';
-import { hasAdminPermissions } from 'src/shared/utils/permissions';
 import Gender from 'src/backend/shared/constants/Gender';
 import GenderEnum from 'src/backend/shared/constants/GenderEnum';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
-import { LuCopy } from 'react-icons/lu';
 import UserRoleLabels from 'src/backend/shared/constants/UserRoleLabels';
+import copyToClipboard from 'src/shared/utils/copyToClipboard';
+import { hasAdminPermissions } from 'src/shared/utils/permissions';
 
 const UserCard = ({ user }: { user: UserProfile }): ReactElement => {
   const permissions = usePermissions();
   const toast = useToast();
   const isAdmin = hasAdminPermissions(permissions.permissions, true);
   const avatarSize = useBreakpointValue({ base: 'lg', lg: 'xl' });
-  const { email, displayName, photoURL, gender, languages, role } = user || {
+  const { email, displayName, photoURL, gender, languages, role, viewableSectionIds } = user || {
     email: '',
     displayName: '',
     photoURL: '',
     gender: GenderEnum.UNSPECIFIED,
     languages: [],
+    viewableSectionIds: [],
   };
 
   const handleCopyId = () => {
@@ -96,6 +98,12 @@ const UserCard = ({ user }: { user: UserProfile }): ReactElement => {
                   No role
                 </chakra.span>
               )}
+            </Text>
+            <Text>
+              <chakra.span mr={1} fontWeight="medium">
+                Assigned groups:
+              </chakra.span>
+              {pluralize('assigned group', viewableSectionIds?.length || 0, true)}
             </Text>
             <Text>
               <chakra.span mr={1} fontWeight="medium">

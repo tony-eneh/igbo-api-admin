@@ -1,25 +1,40 @@
-import React, { ReactElement, useState } from 'react';
+import { ChakraProvider } from '@chakra-ui/react';
+import { configure } from '@testing-library/react';
 import { cloneDeep, noop } from 'lodash';
+import { TestContext as ReactAdminTestContext } from 'ra-test';
+import React, { ReactElement, useState } from 'react';
 import { DataProviderContext, Record } from 'react-admin';
 import { useForm } from 'react-hook-form';
-import { TestContext as ReactAdminTestContext } from 'ra-test';
-import { configure } from '@testing-library/react';
-// eslint-disable-next-line max-len
-import createDefaultWordFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultWordFormValues';
+import { wordRecord } from 'src/__tests__/__mocks__/documentData';
+import { wordFixture } from 'src/__tests__/shared/fixtures';
+import ChakraTheme from 'src/App/ChakraTheme';
+import { DefinitionSchema, ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
 import WordClass from 'src/backend/shared/constants/WordClass';
+import { SentenceVerification } from 'src/Core/Collections/IgboSoundbox/types/SoundboxInterfaces';
+import createDefaultExampleFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultExampleFormValues';
+import createDefaultNsibidiCharacterFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultNsibidiCharacterFormValues';
+import createDefaultWordFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultWordFormValues';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
-import { DefinitionSchema, ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
-import { SentenceVerification } from 'src/Core/Collections/IgboSoundbox/types/SoundboxInterfaces';
-// eslint-disable-next-line max-len
-import createDefaultExampleFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultExampleFormValues';
-import { wordFixture } from 'src/__tests__/shared/fixtures';
-import { wordRecord } from 'src/__tests__/__mocks__/documentData';
-import createDefaultNsibidiCharacterFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultNsibidiCharacterFormValues';
 
 configure({ testIdAttribute: 'data-test' });
 
 const mockGetUserMedia = jest.fn(async () => new Promise<void>((resolve) => resolve()));
+
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: jest.fn().mockImplementation((query) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: jest.fn(), // Deprecated
+    removeListener: jest.fn(), // Deprecated
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+    dispatchEvent: jest.fn(),
+  })),
+});
+URL.createObjectURL = (value) => value;
 
 export const mocks = {
   Audio: {
@@ -60,7 +75,6 @@ window.scrollTo = noop;
 
 jest.mock('firebase');
 jest.mock('firebase/auth');
-jest.mock('@chakra-ui/react');
 jest.mock('@heartexlabs/label-studio');
 jest.mock('react-admin');
 jest.mock('mic-recorder-to-mp3');
@@ -120,29 +134,31 @@ const TestContext = ({
   return (
     <ReactAdminTestContext {...rest}>
       <DataProviderContext.Provider value={dataProvider || nativeDataProvider}>
-        {React.Children.map(children, (child) =>
-          React.cloneElement(child, {
-            control,
-            errors: {},
-            record: staticRecord,
-            originalWordRecord: staticRecord,
-            getValues: jest.fn(),
-            setValue: jest.fn(),
-            setDialects: jest.fn(),
-            // TODO: useFieldArray for dialects
-            dialects: staticRecord.dialects,
-            options: Object.entries(WordClass),
-            history,
-            watch,
-            // TODO: useFieldArray for dialects
-            index,
-            setIsDirty,
-            basePath,
-            resource,
-            ...rest,
-            ...child.props,
-          }),
-        )}
+        <ChakraProvider theme={ChakraTheme}>
+          {React.Children.map(children, (child) =>
+            React.cloneElement(child, {
+              control,
+              errors: {},
+              record: staticRecord,
+              originalWordRecord: staticRecord,
+              getValues: jest.fn(),
+              setValue: jest.fn(),
+              setDialects: jest.fn(),
+              // TODO: useFieldArray for dialects
+              dialects: staticRecord.dialects,
+              options: Object.entries(WordClass),
+              history,
+              watch,
+              // TODO: useFieldArray for dialects
+              index,
+              setIsDirty,
+              basePath,
+              resource,
+              ...rest,
+              ...child.props,
+            }),
+          )}
+        </ChakraProvider>
       </DataProviderContext.Provider>
     </ReactAdminTestContext>
   );

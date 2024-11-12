@@ -1,6 +1,7 @@
+import compact from 'lodash/compact';
 import { Record } from 'react-admin';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
-import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { useCallable } from 'src/hooks/useCallable';
 import {
@@ -14,9 +15,9 @@ import {
 import { bulkUploadExampleSuggestions } from 'src/shared/DataCollectionAPI';
 import { bulkSentencesSchema } from 'src/shared/schemas/bulkSentencesSchema';
 import { EmptyResponse } from 'src/shared/server-validation';
-import { putUserRole } from 'src/shared/UserAPI';
+import { putUserRole, putUserViewableSections } from 'src/shared/UserAPI';
 import ActionTypes from './ActionTypes';
-import Collection from './Collection';
+import Collections from './Collection';
 
 const prepareRecord = (record) => {
   const approvals = record?.approvals || [];
@@ -38,7 +39,7 @@ const handleDeleteUser = useCallable<any, EmptyResponse>('deleteUser');
 export const handleUpdateDocument = useCallable<
   {
     type: string;
-    resource: Collection;
+    resource: Collections;
     record: Record;
   },
   EmptyResponse
@@ -53,7 +54,7 @@ export default {
     type: 'Approve',
     title: 'Approve Document',
     content: 'Are you sure you want to approve this document?',
-    executeAction: async ({ record, resource }: { record: Record; resource: Collection }): Promise<any> => {
+    executeAction: async ({ record, resource }: { record: Record; resource: Collections }): Promise<any> => {
       await approveDocument({ resource, record: prepareRecord(record) });
       return handleUpdateDocument({ type: ActionTypes.APPROVE, resource, record });
     },
@@ -63,7 +64,7 @@ export default {
     type: 'Deny',
     title: 'Deny Document',
     content: 'Are you sure you want to deny this document?',
-    executeAction: async ({ record, resource }: { record: Record; resource: Collection }): Promise<any> => {
+    executeAction: async ({ record, resource }: { record: Record; resource: Collections }): Promise<any> => {
       await denyDocument({ resource, record: prepareRecord(record) });
       return handleUpdateDocument({ type: ActionTypes.DENY, resource, record });
     },
@@ -100,8 +101,8 @@ export default {
       collection,
     }: {
       record: Record | { id: string };
-      resource: Collection;
-      collection: Collection;
+      resource: Collections;
+      collection: Collections;
     }): Promise<any> => {
       const [, res] = await Promise.all([
         handleUpdateDocument({ type: ActionTypes.MERGE, resource, record }),
@@ -117,18 +118,18 @@ export default {
     title: 'Delete Document',
     content: `Are you sure you want to delete this document? 
     The original document creator will get a notification email.`,
-    executeAction: ({ record, resource }: { record: Record | { id: string }; resource: Collection }): Promise<any> =>
+    executeAction: ({ record, resource }: { record: Record | { id: string }; resource: Collections }): Promise<any> =>
       deleteDocument({ resource, record }),
-    successMessage: 'Document has been deleted',
+    successMessage: 'Document has been deleted 🗑',
   },
   [ActionTypes.BULK_DELETE]: {
     type: 'Bulk Delete',
     title: 'Bulk Delete Documents',
     content: `Are you sure you want to delete these documents? 
     The original document creators will get a notification email.`,
-    executeAction: ({ ids, resource }: { ids: string[]; resource: Collection }): Promise<any> =>
+    executeAction: ({ ids, resource }: { ids: string[]; resource: Collections }): Promise<any> =>
       bulkDeleteDocuments({ resource, ids }),
-    successMessage: 'Documents have been deleted.',
+    successMessage: 'Documents have been deleted 🗑',
   },
   [ActionTypes.COMBINE]: {
     type: 'Combine',
@@ -141,7 +142,7 @@ export default {
       record,
     }: {
       primaryWordId: string;
-      resource: Collection;
+      resource: Collections;
       record: Record;
     }): Promise<any> => combineDocument({ primaryWordId, resource, record }),
     successMessage: 'Document has been combined into another ☄️',
@@ -149,37 +150,24 @@ export default {
   },
   [ActionTypes.CONVERT]: {
     type: 'Convert',
-    title: 'Change User UserRoles',
+    title: 'Change User Roles',
     content: "Are you sure you want to change this user's role?",
     executeAction: ({ record, value: role }: { record: Record; value: UserRoles }): Promise<any> => {
       // @ts-ignore
       if (!Object.values(UserRoles).includes(role)) {
         Promise.reject(new Error('Invalid user role'));
       }
-      putUserRole({ data: { role }, uid: record.uid });
-      return Promise.resolve();
+      return putUserRole({ data: { role }, uid: record.uid });
     },
-    successMessage: 'User role has been updated.',
+    successMessage: 'User role has been updated 👩🏾‍💻',
   },
-  [ActionTypes.DOWNGRADE]: {
-    type: 'Downgrade Document',
-    title: 'Downgrade Document',
-    content: `Are you sure you want to downgrade this document? 
-    Downgrading a document will move it from Finalized data to Draft data. 
-    This will not delete your document data.`,
-    executeAction: ({ resource, record }: { resource: Collection; record: Record }): Promise<any> =>
-      deleteDocument({ resource, record }),
-    successMessage: 'Document has been downgraded.',
-  },
-  [ActionTypes.BULK_DOWNGRADE]: {
-    type: 'Bulk Downgrade Documents',
-    title: 'Bulk Downgrade Documents',
-    content: `Are you sure you want to downgrade these documents? 
-    Downgrading documents will move them from Finalized data to Draft data.
-    This will not delete your document data.`,
-    executeAction: ({ ids, resource }: { ids: string[]; resource: Collection }): Promise<any> =>
-      bulkDeleteDocuments({ resource, ids }),
-    successMessage: 'Documents have been downgraded.',
+  [ActionTypes.ASSIGNED_GROUPS]: {
+    type: 'Assign groups',
+    title: 'Edit Assigned Groups',
+    content:
+      "Are you sure you want to change this user's assigned groups? They will see different subsets of your data.",
+    executeAction: ({ record, value: viewableSectionIds }: { record: Record; value: string[] }): Promise<any> =>
+      putUserViewableSections({ uid: record.uid, viewableSectionIds }),
   },
   [ActionTypes.REQUEST_DELETE]: {
     type: 'Send Delete Request',
@@ -187,7 +175,7 @@ export default {
     content: 'Please explain why this document should be deleted. This note will be sent project admins for review.',
     executeAction: ({ note, resource, record }: { note: string; resource: string; record: Record }): Promise<any> =>
       handleRequestDeleteDocument({ note, resource, record }),
-    successMessage: 'Your deletion request has been sent to admins.',
+    successMessage: 'Your deletion request has been sent to admins 📨',
   },
   [ActionTypes.DELETE_POLL]: {
     type: 'Delete Poll',
@@ -207,7 +195,7 @@ export default {
       handleDeleteUser(record);
       return Promise.resolve();
     },
-    successMessage: 'User role has been deleted.',
+    successMessage: 'User role has been deleted 🗑',
   },
   [ActionTypes.BULK_UPLOAD_EXAMPLES]: {
     type: 'BulkUploadExamples',
@@ -218,35 +206,38 @@ export default {
       onProgressSuccess,
       onProgressFailure,
     }: {
-      data: { sentences: Pick<ExampleClientData, 'source' | 'translations'>[]; isExample?: boolean };
+      data: {
+        file: ExampleClientData[];
+        text: string;
+        language: LanguageEnum;
+        viewableSectionIds: string[];
+        isExample: boolean;
+      };
       onProgressSuccess: (value: any) => any;
       onProgressFailure: (value: any) => any;
     }): Promise<any> => {
-      const { sentences, isExample = false } = data;
+      const { text, language, viewableSectionIds, isExample } = data;
+      const trimmedTextareaValue = text.trim();
+      const separatedSentences = compact(trimmedTextareaValue.split(/\n/));
 
-      if (
-        sentences.some(
-          ({ source, translations }) => !source.language || translations.some((translation) => !translation.language),
-        )
-      ) {
-        throw new Error('A language is required for all sentences.');
-      }
-
-      if (
-        sentences.some(
-          ({ source, translations }) =>
-            !LanguageLabels[source.language]?.value ||
-            translations.some((translation) => !LanguageLabels[translation.language]?.value),
-        )
-      ) {
-        throw new Error('An unsupported language was specified. Please request for the language to be supported.');
+      if (!language) {
+        throw new Error('A language is required.');
       }
 
       // Combines the data from both the uploaded file and text area input
-      const payload = sentences;
+      const payload = separatedSentences.map((sentenceText) => ({
+        source: {
+          language,
+          text: sentenceText.trim(),
+        },
+      }));
 
       bulkSentencesSchema.validate(payload);
-      await bulkUploadExampleSuggestions({ sentences: payload, isExample }, onProgressSuccess, onProgressFailure);
+      await bulkUploadExampleSuggestions(
+        { sentences: payload, viewableSectionIds, isExample },
+        onProgressSuccess,
+        onProgressFailure,
+      );
     },
   },
 };

@@ -1,19 +1,9 @@
 import { HStack, Text, TextProps, VStack } from '@chakra-ui/react';
 import { compact, map } from 'lodash';
 import React, { ReactElement } from 'react';
-import {
-  LuCalendarClock,
-  LuCheckCircle2,
-  LuFile,
-  LuFileClock,
-  LuFileCog,
-  LuSend,
-  LuShovel,
-  LuUser2,
-  LuXCircle,
-} from 'react-icons/lu';
+import { LuCalendarClock, LuCheck, LuFile, LuFileClock, LuFileCog, LuSend, LuShovel, LuX } from 'react-icons/lu';
 import OriginField from 'src/shared/components/OriginField';
-import UserAvatar from 'src/shared/components/views/components/ShowDocumentStats/component/UserAvatar';
+import { renderUserDisplayName } from 'src/shared/components/views/components/utils';
 import { determineDate } from 'src/shared/components/views/shows/utils';
 import DocumentStatsInterface from './ShowDocumentStatsInterface';
 
@@ -26,7 +16,7 @@ interface DocumentStatus {
 }
 
 const renderUserDisplayNameList = (users: { displayName: string; email: string; photoURL: string }[] = []) =>
-  map(compact(users), (user = { displayName: '', email: '', photoURL: '' }) => <UserAvatar user={user} />);
+  map(compact(users), renderUserDisplayName);
 
 const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactElement => {
   if (!record) return null;
@@ -50,8 +40,8 @@ const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactE
     },
     {
       label: 'Author',
-      icon: <LuUser2 />,
-      value: author?.displayName || 'No author',
+      icon: <LuUser />,
+      value: renderUserDisplayName(author),
       href: `mailto:${author?.email || ''}`,
       options: {
         color: !Boolean(author?.displayName) ? 'gray.400' : '',
@@ -71,7 +61,7 @@ const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactE
     },
     showFull && {
       label: 'Approvals',
-      icon: <LuCheckCircle2 />,
+      icon: <LuCheck />,
       value: approvals?.length ? renderUserDisplayNameList(approvals) : 'No approvals',
       options: {
         color: Boolean(approvals?.length) ? 'gray.400' : '',
@@ -79,7 +69,7 @@ const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactE
     },
     showFull && {
       label: 'Denials',
-      icon: <LuXCircle />,
+      icon: <LuX />,
       value: denials?.length ? renderUserDisplayNameList(denials) : 'No denials',
       options: {
         color: Boolean(denials?.length) ? 'gray.400' : '',

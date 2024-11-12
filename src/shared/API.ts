@@ -74,7 +74,7 @@ export const getExampleTranscriptionFeedback = async (
   (
     await request<ExampleTranscriptionFeedbackData>({
       method: 'GET',
-      url: `${Collection.EXAMPLE_TRANSCRIPTION_FEEDBACK}/${exampleSuggestionId}`,
+      url: `${Collection.EXAMPLE_TRANSCRIPTION_FEEDBACKS}/${exampleSuggestionId}`,
     })
   ).data;
 

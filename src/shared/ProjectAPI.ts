@@ -1,4 +1,4 @@
-import { ProjectData, UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
+import { ProjectData, UserProjectPermission, ViewableSectionData } from 'src/backend/controllers/utils/interfaces';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import Collection from 'src/shared/constants/Collection';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
@@ -88,4 +88,30 @@ export const putUserProjectPermission = async (
     data: userProjectPermission,
   });
   return result.userProjectPermission;
+};
+
+export const getViewableSections = async (): Promise<ViewableSectionData[]> => {
+  const { data: result } = await request<{ viewableSections: ViewableSectionData[] }>({
+    method: 'GET',
+    url: `${Collection.VIEWABLE_SECTIONS}`,
+  });
+  return result.viewableSections;
+};
+
+export const postViewableSection = async ({
+  title,
+  description = '',
+}: {
+  title: string;
+  description?: string;
+}): Promise<ViewableSectionData> => {
+  const { data: result } = await request<{ viewableSection: ViewableSectionData }>({
+    method: 'POST',
+    url: `${Collection.VIEWABLE_SECTIONS}`,
+    data: {
+      title,
+      description,
+    },
+  });
+  return result.viewableSection;
 };
