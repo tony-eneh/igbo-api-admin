@@ -1,6 +1,6 @@
-import React from 'react';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import React from 'react';
 import TestContext from 'src/__tests__/components/TestContext';
 import HeadwordForm from '../HeadwordForm';
 
@@ -8,7 +8,7 @@ describe('HeadwordForm', () => {
   it('renders the headword section', async () => {
     const { findByText, findByTestId } = render(
       <TestContext>
-        <HeadwordForm />
+        <HeadwordForm getValues={() => ({ attributes: {} })} />
       </TestContext>,
     );
 
