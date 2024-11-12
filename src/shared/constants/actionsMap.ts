@@ -12,7 +12,7 @@ import {
   mergeDocument,
 } from 'src/shared/API';
 import { bulkUploadExampleSuggestions } from 'src/shared/DataCollectionAPI';
-import { bulkSentencesSchema } from 'src/shared/schemas/buildSentencesSchema';
+import { bulkSentencesSchema } from 'src/shared/schemas/bulkSentencesSchema';
 import { EmptyResponse } from 'src/shared/server-validation';
 import { putUserRole } from 'src/shared/UserAPI';
 import ActionTypes from './ActionTypes';
