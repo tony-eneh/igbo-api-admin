@@ -1,25 +1,25 @@
-import React, { useEffect, useState, ReactElement } from 'react';
+import { Box, Button, HStack, Heading, Input, Text, VStack, chakra, useToast } from '@chakra-ui/react';
 import { cloneDeep, compact, noop, omit } from 'lodash';
-import { Box, Heading, Text, chakra, useToast, Input, HStack, Button, VStack } from '@chakra-ui/react';
-import Select from 'react-select';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { LuPlus } from 'react-icons/lu';
-import { v4 as uuid } from 'uuid';
+import Select from 'react-select';
+import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
+import ProjectType from 'src/backend/shared/constants/ProjectType';
 import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
+import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
+import RecorderBase from 'src/shared/components/views/components/AudioRecorder/RecorderBase';
+import { API_ROUTE } from 'src/shared/constants';
+import Collections from 'src/shared/constants/Collection';
+import Views from 'src/shared/constants/Views';
 import {
   getRandomExampleSuggestionsToTranslate,
   putRandomExampleSuggestionsToTranslate,
 } from 'src/shared/DataCollectionAPI';
-import Spinner from 'src/shared/primitives/Spinner';
-import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
-import ProjectType from 'src/backend/shared/constants/ProjectType';
 import { Card } from 'src/shared/primitives';
-import { API_ROUTE } from 'src/shared/constants';
-import Collections from 'src/shared/constants/Collection';
-import Views from 'src/shared/constants/Views';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
-import RecorderBase from 'src/shared/components/views/components/AudioRecorder/RecorderBase';
-import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
+import Spinner from 'src/shared/primitives/Spinner';
+import { v4 as uuid } from 'uuid';
 import Completed from '../components/Completed';
 import EmptyExamples from './EmptyExamples';
 import { SentenceTranslation, SentenceTranslationPayload } from './types/SoundboxInterfaces';
@@ -207,7 +207,7 @@ const TranslateSentences = ({
           Translate the following sentence
         </Heading>
         <Text fontFamily="Silka">
-          Translate this sentence is <chakra.span fontWeight="bold">all</chakra.span> languages you can speak. You can
+          Translate this sentence in <chakra.span fontWeight="bold">all</chakra.span> languages you can speak. You can
           skip sentences that you cannot translate fully.
         </Text>
         <Card text={currentExample.source.text} href={currentExampleHref}>
