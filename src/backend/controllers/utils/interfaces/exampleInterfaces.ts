@@ -25,6 +25,7 @@ export interface ExampleClientData {
   originalExampleId: string;
   userInteractions: string[];
   updatedAt: Date;
+  projectId: string;
 }
 
 export interface Example extends Document, ExampleData {}

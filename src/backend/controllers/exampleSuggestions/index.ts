@@ -8,6 +8,7 @@ import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestion
 import findExampleSuggestions from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestions';
 import handleReviewingResources from 'src/backend/controllers/exampleSuggestions/helpers/handleReviewingResources';
 import handleSentenceRecordingCount from 'src/backend/controllers/exampleSuggestions/helpers/handleSentenceRecordingCount';
+import { insertManyExampleSuggestionsHelper } from 'src/backend/controllers/exampleSuggestions/helpers/insertManyExampleSuggestionsHelper';
 import leanTranslation from 'src/backend/controllers/exampleSuggestions/helpers/leanTranslation';
 import removeExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/removeExampleSuggestion';
 import updateExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/updateExampleSuggestion';
@@ -21,6 +22,7 @@ import {
   searchRandomExampleSuggestionsToRecordRegexQuery,
   searchRandomExampleSuggestionsToReviewRegexQuery,
 } from 'src/backend/controllers/utils/queries';
+import { viewableSectionEntitiesPipeline } from 'src/backend/controllers/utils/queries/pipelines';
 import {
   searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery,
   searchRandomExampleSuggestionsToReviewTranslationsRegexQuery,
@@ -28,6 +30,11 @@ import {
   searchRandomExampleSuggestionsToTranslateRegexQuery,
   searchTotalTranslationsOnExampleSuggestionsForUser,
 } from 'src/backend/controllers/utils/queries/queries';
+import {
+  deleteManyViewableSectionEntityByEntityIdsHelper,
+  deleteViewableSectionEntityByEntityIdHelper,
+  postViewableSectionEntityHelper,
+} from 'src/backend/controllers/viewableSectionEntities';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { wordSchema } from 'src/backend/models/Word';
 import { wordSuggestionSchema } from 'src/backend/models/WordSuggestion';
@@ -35,6 +42,7 @@ import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
+import Collection from 'src/shared/constants/Collection';
 
 const NO_LIMIT = 20000;
 const TIMESTAMP_FORMAT = 'MMM, YYYY';
@@ -185,23 +193,32 @@ export const getRandomExampleSuggestionsToRecord = async (
 ): Promise<any | void> => {
   try {
     const { limit, user, mongooseConnection } = await handleQueries(req);
-    const { projectId, languages: rawLanguages = '' } = req.query;
-    const languages = rawLanguages.split(',');
+    const {
+      userProjectPermission: { languages, viewableSectionIds },
+    } = req;
+    const { projectId } = req.query;
     const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
       'ExampleSuggestion',
       exampleSuggestionSchema,
     );
 
     // First searches for ExampleSuggestions that should be returned
-    const query = searchRandomExampleSuggestionsToRecordRegexQuery(user.uid, projectId, languages);
+    const query = searchRandomExampleSuggestionsToRecordRegexQuery({
+      uid: user.uid,
+      languages,
+      viewableSectionIds,
+      projectId,
+    });
 
-    const dbExampleSuggestions = await ExampleSuggestion.aggregate()
-      .match(query)
-      .addFields({ pronunciationsSize: { $size: '$source.pronunciations' } })
-      .sample(limit);
+    const dbExampleSuggestions = await viewableSectionEntitiesPipeline<Interfaces.ExampleSuggestion>({
+      model: ExampleSuggestion,
+      query,
+      viewableSectionIds,
+      limit,
+    });
 
     const exampleSuggestions = dbExampleSuggestions.map((exampleSuggestion) =>
-      omit(merge(exampleSuggestion, { id: exampleSuggestion._id }), ['pronunciationsSize', '_id']),
+      omit(merge(exampleSuggestion.toJSON(), ['viewableSectionIds'])),
     );
 
     return await packageResponse({
@@ -235,9 +252,11 @@ export const postBulkUploadExampleSuggestions = async (
       'ExampleSuggestion',
       exampleSuggestionSchema,
     );
-    const data: Pick<Interfaces.ExampleClientData, 'source' | 'translations' | 'pronunciations'>[] = body;
+    const data: { sentences: { source: { text: string; language: LanguageEnum }, translations: [], pronunciations: [] }[]; viewableSectionIds: string[] } =
+      body;
+    const { sentences, viewableSectionIds } = data;
 
-    const rawClientSentences = data.map(({ source }) => source.text);
+    const rawClientSentences = sentences.map(({ source }) => source.text);
     const existingExampleSuggestions = await ExampleSuggestion.find({
       'source.text': { $in: rawClientSentences },
       projectId,
@@ -245,18 +264,43 @@ export const postBulkUploadExampleSuggestions = async (
     const rawExistingExampleSuggestions = existingExampleSuggestions.map(({ source }) => source.text);
 
     // Separate duplicated vs unique example sentences from UI
-    const duplicatedExampleSuggestions = data.filter(({ source }) =>
+    const duplicatedExampleSuggestions = sentences.filter(({ source }) =>
       rawExistingExampleSuggestions.includes(source.text),
     );
-    const uniqueExampleSuggestions = data.filter(({ source }) => !rawExistingExampleSuggestions.includes(source.text));
+    const uniqueExampleSuggestions = sentences.filter(
+      ({ source }) => !rawExistingExampleSuggestions.includes(source.text),
+    );
 
     const preparedExampleSuggestions = uniqueExampleSuggestions.map((sentenceData: Interfaces.ExampleClientData) => ({
-      ...sentenceData,
-      projectId,
+      sentenceData,
       type: SentenceTypeEnum.DATA_COLLECTION,
+      projectId,
     }));
-    // Bulk inserts all the example sentences
-    const bulkInsertedExampleSuggestions = await ExampleSuggestion.insertMany(preparedExampleSuggestions);
+
+    // Bulk inserts all the ExampleSuggestions
+    const bulkInsertedExampleSuggestions = await insertManyExampleSuggestionsHelper({
+      mongooseConnection,
+      data: preparedExampleSuggestions,
+    });
+
+    // Make connection between ExampleSuggestions to ViewableSections via ViewableSectionEntity
+    await Promise.all(
+      bulkInsertedExampleSuggestions.map(async (dbExampleSuggestion: Interfaces.ExampleSuggestion) => {
+        const exampleSuggestion = dbExampleSuggestion.toJSON();
+        await Promise.all(
+          viewableSectionIds.map(async (viewableSectionId) =>
+            postViewableSectionEntityHelper({
+              mongooseConnection,
+              data: {
+                viewableSectionId,
+                entityType: Collection.EXAMPLE_SUGGESTIONS,
+                entityId: exampleSuggestion.id,
+              },
+            }),
+          ),
+        );
+      }),
+    );
 
     // Creates the result object to show detailed status to UI about success/failure while
     // bulk uploading
@@ -296,7 +340,7 @@ export const getRandomExampleSuggestionsToReview = async (
     const { limit, user, mongooseConnection } = await handleQueries(req);
     const { projectId } = req.query;
     const {
-      userProjectPermission: { languages },
+      userProjectPermission: { languages, viewableSectionIds },
     } = req;
     const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
       'ExampleSuggestion',
@@ -310,7 +354,12 @@ export const getRandomExampleSuggestionsToReview = async (
     });
 
     try {
-      const dbExampleSuggestions = await ExampleSuggestion.find(query).limit(limit);
+      const dbExampleSuggestions = await viewableSectionEntitiesPipeline<Interfaces.ExampleSuggestion>({
+        model: ExampleSuggestion,
+        query,
+        viewableSectionIds,
+        limit,
+      });
       const exampleSuggestions = dbExampleSuggestions.map((dbExampleSuggestion) => dbExampleSuggestion.toJSON());
 
       return await packageResponse({
@@ -347,32 +396,40 @@ export const getRandomExampleSuggestionsToTranslate = async (
   try {
     const { limit, user, mongooseConnection } = await handleQueries(req);
     const { projectId } = req.query;
-    const { userProjectPermission } = req;
+    const {
+      userProjectPermission: { languages, viewableSectionIds },
+    } = req;
+
+    const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
+      'ExampleSuggestion',
+      exampleSuggestionSchema,
+    );
 
     const query = searchRandomExampleSuggestionsToTranslateRegexQuery({
       uid: user.uid,
       projectId,
-      languages: userProjectPermission.languages,
+      languages,
     });
 
-    return await findExampleSuggestions({
+    return await viewableSectionEntitiesPipeline<Interfaces.ExampleSuggestion>({
+      model: ExampleSuggestion,
       query,
+      viewableSectionIds,
       limit,
-      mongooseConnection,
     })
       .then((exampleSuggestions: Interfaces.ExampleSuggestion[]) => {
         const filteredExampleSuggestions = exampleSuggestions
           .map((exampleSuggestion) => {
             // Reduce translations to include translations that only the current user would understand
             exampleSuggestion.translations = exampleSuggestion.translations.filter(({ language }) =>
-              userProjectPermission.languages.includes(language),
+              languages.includes(language),
             );
             return exampleSuggestion;
           })
           .filter(
             // If all the translations for the ExampleSuggestion match all the languages for the current user
             // then don't return the ExampleSuggestion
-            (exampleSuggestion) => exampleSuggestion.translations.length !== userProjectPermission.languages.length,
+            (exampleSuggestion) => exampleSuggestion.translations.length !== languages.length,
           )
           .map((exampleSuggestion) => exampleSuggestion.toJSON());
 
@@ -406,23 +463,30 @@ export const getRandomExampleSuggestionForTranslationReview = async (
       mongooseConnection,
     } = req;
     const { projectId } = req.query;
-    const { userProjectPermission } = req;
+    const {
+      userProjectPermission: { languages, viewableSectionIds },
+    } = req;
+    const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
+      'ExampleSuggestion',
+      exampleSuggestionSchema,
+    );
 
     const query = searchRandomExampleSuggestionsToReviewTranslationsRegexQuery({
       uid,
       projectId,
-      languages: userProjectPermission.languages,
+      languages,
     });
 
-    return await findExampleSuggestions({
+    return await viewableSectionEntitiesPipeline<Interfaces.ExampleSuggestion>({
+      model: ExampleSuggestion,
       query,
+      viewableSectionIds,
       limit: 5,
-      mongooseConnection,
     }).then((exampleSuggestions: Interfaces.ExampleSuggestion[]) => {
       const filteredExampleSuggestions = exampleSuggestions
         .map((exampleSuggestion) => {
           exampleSuggestion.translations = exampleSuggestion.translations.filter(({ language }) =>
-            userProjectPermission.languages.includes(language),
+            languages.includes(language),
           );
           return exampleSuggestion.toJSON();
         })
@@ -989,7 +1053,11 @@ export const deleteExampleSuggestion = async (
     const { mongooseConnection } = req;
     const { id } = req.params;
     const { projectId } = req.query;
-    return res.send(await removeExampleSuggestion({ id, projectId, mongooseConnection }));
+
+    const response = await removeExampleSuggestion({ id, projectId, mongooseConnection });
+    await deleteViewableSectionEntityByEntityIdHelper({ mongooseConnection, entityId });
+
+    return res.send(response);
   } catch (err) {
     return next(err);
   }
@@ -1085,6 +1153,7 @@ export const bulkDeleteExampleSuggestions = async (
     );
 
     const result = await ExampleSuggestion.deleteMany({ _id: { $in: ids }, projectId, merged: null });
+    await deleteManyViewableSectionEntityByEntityIdsHelper({ mongooseConnection, entityIds: ids });
     console.log('Deleted Example Suggestions: ', result);
 
     return res.send({ success: true });

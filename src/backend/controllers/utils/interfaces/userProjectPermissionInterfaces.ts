@@ -17,6 +17,7 @@ export interface UserProjectPermission {
   languages: LanguageEnum[];
   gender: GenderEnum;
   age: Date;
+  viewableSectionIds: string[];
 }
 
 export interface ContextUserProjectPermission extends UserProjectPermission {

@@ -1,10 +1,10 @@
-import mongoose from 'mongoose';
 import moment from 'moment';
-import EntityStatus from 'src/backend/shared/constants/EntityStatus';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
+import mongoose from 'mongoose';
 import { toJSONPlugin, toObjectPlugin } from 'src/backend/models/plugins';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import EntityStatus from 'src/backend/shared/constants/EntityStatus';
 import GenderEnum from 'src/backend/shared/constants/GenderEnum';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 
 const { Schema, Types } = mongoose;
 

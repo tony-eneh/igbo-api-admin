@@ -179,11 +179,15 @@ export const searchExamplesWithoutEnoughAudioRegexQuery = (
  * @param uid
  * @returns
  */
-export const searchRandomExampleSuggestionsToRecordRegexQuery = (
-  uid: string,
-  projectId: string,
-  languages: string[],
-): {
+export const searchRandomExampleSuggestionsToRecordRegexQuery = ({
+  uid,
+  languages,
+  projectId,
+}: {
+  uid: string;
+  languages: string[];
+  projectId: string;
+}): {
   merged: null;
   exampleForSuggestion: { $ne: true };
   'source.text': { $exists: boolean; $type: string };
@@ -200,6 +204,7 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = (
   'source.text': { $exists: true, $type: 'string' },
   'source.language': { $in: languages },
   origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH },
+  // @ts-expect-error
   [`source.pronunciations.${EXAMPLE_PRONUNCIATION_LIMIT}.audio`]: { $exists: false },
   updatedAt: { $gte: moment('2023-01-01').toDate() },
   // Returns an example where the user hasn't approved or denied an audio pronunciation
@@ -256,12 +261,12 @@ export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
  */
 export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
   uid,
-  projectId,
   languages,
+  projectId,
 }: {
   uid: string;
-  projectId: string;
   languages: LanguageEnum[];
+  projectId: string;
 }): {
   merged: null;
   exampleForSuggestion: { $ne: true };

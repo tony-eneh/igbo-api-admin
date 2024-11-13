@@ -2,8 +2,13 @@ import { NextFunction, Response } from 'express';
 import { Connection, Document, Types } from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
+import {
+  deleteViewableSectionEntityByEntityIdHelper,
+  getViewableSectionEntitiesByEntityIdHelper,
+} from 'src/backend/controllers/viewableSectionEntities';
 import { userProjectPermissionSchema } from 'src/backend/models/UserProjectPermissions';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
+import { adminRoles } from 'src/backend/shared/constants/RolePermissions';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 
 /**
@@ -94,6 +99,47 @@ export const getUserProjectPermissionHelper = async ({
 /**
  *
  * @param param0
+ * @returns Gets all UserProjectPermissions associated with specified user that
+ * includes extra information i.e. ViewableSectionIds
+ *
+ * The returned object is a POJO and not a Mongoose document
+ */
+export const getResolvedUserProjectPermissionsHelper = async ({
+  mongooseConnection,
+  uid,
+  status = EntityStatus.ACTIVE,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  uid: string;
+  status?: EntityStatus;
+  projectId: string;
+}): Promise<UserProjectPermission> => {
+  const dbUserProjectPermission = await getUserProjectPermissionHelper({ mongooseConnection, uid, status, projectId });
+
+  if (!dbUserProjectPermission) {
+    throw new Error('User project permission not found.');
+  }
+
+  const viewableSectionIds = new Set<string>();
+  const viewableSectionEntities = await getViewableSectionEntitiesByEntityIdHelper({
+    mongooseConnection,
+    entityId: dbUserProjectPermission.toJSON().id.toString(),
+  });
+  viewableSectionEntities.forEach((viewableSectionEntity) => {
+    viewableSectionIds.add(viewableSectionEntity.toJSON().viewableSectionId.toString());
+  });
+
+  // Injects extra fields
+  const userProjectPermission = dbUserProjectPermission.toJSON();
+  userProjectPermission.viewableSectionIds = Array.from(viewableSectionIds);
+
+  return userProjectPermission;
+};
+
+/**
+ *
+ * @param param0
  * @returns Gets all project by roles
  */
 export const getUserProjectPermissionsByRoleHelper = async ({
@@ -135,17 +181,42 @@ export const getUserProjectPermission = async (
     const { mongooseConnection, query, user } = req;
     const { projectId } = query;
 
-    const userProjectPermission = await getUserProjectPermissionHelper({
+    const userProjectPermission = await getResolvedUserProjectPermissionsHelper({
       mongooseConnection,
       uid: user.uid,
       projectId,
     });
 
-    if (!userProjectPermission) {
-      throw new Error('User project permission not found.');
-    }
+    return res.send({ userProjectPermission });
+  } catch (err) {
+    return next(err);
+  }
+};
 
-    return res.send({ userProjectPermission: await userProjectPermission.save() });
+/**
+ *
+ * @param req
+ * @param res
+ * @param next
+ * @returns Gets a UserProjectPermission object for the user in the params
+ */
+export const getUserProjectPermissionByFirebaseId = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response<Interfaces.UserProjectPermission> | void> => {
+  try {
+    const { mongooseConnection, query, params } = req;
+    const { uid } = params;
+    const { projectId } = query;
+
+    const userProjectPermission = await getResolvedUserProjectPermissionsHelper({
+      mongooseConnection,
+      uid,
+      projectId,
+    });
+
+    return res.send({ userProjectPermission });
   } catch (err) {
     return next(err);
   }
@@ -344,6 +415,13 @@ export const putUserProjectPermissionAsAdmin = async (
 
     const savedUserProjectPermission = await userProjectPermission.save();
 
+    // Delete ViewableSectionEntities because admins should not be slotted in viewable sections
+    if (adminRoles.includes(role)) {
+      await deleteViewableSectionEntityByEntityIdHelper({
+        mongooseConnection,
+        entityId: userProjectPermission.toJSON().id.toString(),
+      });
+    }
     return res.send({ userProjectPermission: savedUserProjectPermission });
   } catch (err) {
     return next(err);

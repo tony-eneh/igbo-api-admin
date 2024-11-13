@@ -1,6 +1,7 @@
 import express from 'express';
 import { getProjectById, getUserProjects, postProject } from 'src/backend/controllers/projects';
 import { getUserProjectPermission, putUserProjectPermission } from 'src/backend/controllers/userProjectPermissions';
+import { getViewableSections, postViewableSection } from 'src/backend/controllers/viewableSections';
 import validateUserProjectPermissionBody from 'src/backend/middleware/validateUserProjectPermissionBody';
 import validId from 'src/backend/middleware/validId';
 import Collection from 'src/shared/constants/Collection';
@@ -11,11 +12,17 @@ const projectsRouter = express.Router();
 projectsRouter.get(`/${Collection.PROJECTS}/user`, getUserProjects);
 projectsRouter.post(`/${Collection.PROJECTS}`, postProject);
 projectsRouter.get(`/${Collection.PROJECTS}/:id`, validId, getProjectById);
+
+// User Project Permissions
 projectsRouter.get(`/${Collection.USER_PROJECT_PERMISSIONS}`, getUserProjectPermission);
 projectsRouter.put(
   `/${Collection.USER_PROJECT_PERMISSIONS}`,
   validateUserProjectPermissionBody,
   putUserProjectPermission,
 );
+
+// Viewable Sections
+projectsRouter.get(`/${Collection.VIEWABLE_SECTIONS}`, getViewableSections);
+projectsRouter.post(`/${Collection.VIEWABLE_SECTIONS}`, postViewableSection);
 
 export default projectsRouter;

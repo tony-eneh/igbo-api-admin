@@ -10,12 +10,14 @@ import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/c
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { deleteAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
 import { searchExamplesRegexQuery, searchForAssociatedExampleSuggestions } from 'src/backend/controllers/utils/queries';
+import { postViewableSectionEntityHelper } from 'src/backend/controllers/viewableSectionEntities';
 import { exampleSchema } from 'src/backend/models/Example';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { wordSchema } from 'src/backend/models/Word';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
 import { getPronunciationId, isPronunciationMp3 } from 'src/backend/shared/utils/splitAudioUrl';
+import Collection from 'src/shared/constants/Collection';
 import { sendMergedEmail } from '../email';
 import { handleQueries, packageResponse, updateDocumentMerge } from '../utils';
 
@@ -432,13 +434,15 @@ export const postBulkUploadExamples = async (
   next: NextFunction,
 ): Promise<any | void> => {
   try {
-    const { body: data, mongooseConnection } = req;
+    const { body, mongooseConnection } = req;
     const { projectId } = req.query;
+
+    const { sentences, viewableSectionIds } = body;
 
     const Example = mongooseConnection.model('Example', exampleSchema);
 
     const result = await Promise.all(
-      data.map(async (sentenceData: Interfaces.ExampleClientData) => {
+      sentences.map(async (sentenceData: Interfaces.ExampleClientData) => {
         const existingExample = await Example.findOne({ igbo: sentenceData.igbo, projectId });
         if (existingExample) {
           return {
@@ -453,6 +457,20 @@ export const postBulkUploadExamples = async (
           projectId,
         });
         const savedExample = await example.save();
+
+        // Make connection between Example and ViewableSection via ViewableSectionEntity
+        await Promise.all(
+          viewableSectionIds.map(async (viewableSectionId) => {
+            postViewableSectionEntityHelper({
+              mongooseConnection,
+              data: {
+                viewableSectionId,
+                entityType: Collection.EXAMPLES,
+                entityId: example.id,
+              },
+            });
+          }),
+        );
         return {
           success: true,
           message: 'Success',

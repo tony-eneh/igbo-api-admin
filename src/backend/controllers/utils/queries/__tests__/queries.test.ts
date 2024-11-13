@@ -106,7 +106,12 @@ describe('queries', () => {
   });
 
   it('searchRandomExampleSuggestionsToRecordRegexQuery', () => {
-    const query = searchRandomExampleSuggestionsToRecordRegexQuery(uid, projectId, [LanguageEnum.IGBO]);
+    const query = searchRandomExampleSuggestionsToRecordRegexQuery({
+      uid,
+      languages: [LanguageEnum.IGBO],
+      viewableSectionIds: [],
+      projectId,
+    });
     expect(query).toStrictEqual({
       merged: null,
       exampleForSuggestion: { $ne: true },

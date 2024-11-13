@@ -14,9 +14,15 @@ import {
 import { findUserByEmail, postUserHelper } from 'src/backend/controllers/users';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
+import {
+  deleteManyViewableSectionEntityByEntityIdsHelper,
+  postViewableSectionEntityHelper,
+} from 'src/backend/controllers/viewableSectionEntities';
 import Author from 'src/backend/shared/constants/Author';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
+import { adminRoles } from 'src/backend/shared/constants/RolePermissions';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
+import Collection from 'src/shared/constants/Collection';
 
 const sendAdminNotificationForMemberAcceptingInviteHelper = async ({
   mongooseConnection,
@@ -133,7 +139,7 @@ export const inviteMembers = async (
   try {
     const { mongooseConnection, body, user } = req;
     const { projectId } = req.query;
-    const { emails, role = UserRoles.CROWDSOURCER } = body;
+    const { emails, role = UserRoles.CROWDSOURCER, viewableSectionIds } = body;
     const project = await getProjectByIdHelper({ mongooseConnection, projectId });
     const existingUserProjectPermissions = (
       await Promise.all(
@@ -190,6 +196,21 @@ export const inviteMembers = async (
           projectTitle: project.toJSON().title,
           grantingAdmin: user.email,
         });
+
+        if (!adminRoles.includes(role)) {
+          await Promise.all(
+            viewableSectionIds.map((viewableSectionId) =>
+              postViewableSectionEntityHelper({
+                mongooseConnection,
+                data: {
+                  viewableSectionId,
+                  entityType: Collection.USER_PROJECT_PERMISSIONS,
+                  entityId: userProjectPermission.id,
+                },
+              }),
+            ),
+          );
+        }
       }),
     );
 
@@ -267,10 +288,11 @@ export const cancelMemberInvite = async (
   try {
     const { mongooseConnection, body } = req;
     const { projectId } = req.query;
+    const [email] = body.emails;
     const userProjectPermission = await getUserProjectPermissionByEmailHelper({
       mongooseConnection,
       projectId,
-      email: body.email,
+      email,
       status: EntityStatus.PENDING,
     });
 
@@ -278,7 +300,11 @@ export const cancelMemberInvite = async (
       throw new Error("A user permission doesn't exist for this project");
     }
 
-    await deleteUserProjectPermissionByEmailHelper({ mongooseConnection, projectId, email: body.email });
+    await deleteUserProjectPermissionByEmailHelper({ mongooseConnection, projectId, email });
+    await deleteManyViewableSectionEntityByEntityIdsHelper({
+      mongooseConnection,
+      entityIds: [userProjectPermission.toJSON().id],
+    });
 
     return res.send({ success: true });
   } catch (err) {
