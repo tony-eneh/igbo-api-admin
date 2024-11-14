@@ -20,7 +20,6 @@ import {
   searchExampleSuggestionsRegexQuery,
   searchRandomExampleSuggestionsToRecordRegexQuery,
   searchRandomExampleSuggestionsToReviewRegexQuery,
-  searchTotalRecordedExampleSuggestionsForUser,
 } from 'src/backend/controllers/utils/queries';
 import {
   searchRandomExampleSuggestionsToReviewTranslationsRegexQuery,
@@ -34,7 +33,6 @@ import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
-import { parseAWSFilePathFromUri } from 'src/utils/parseAWS';
 
 const NO_LIMIT = 20000;
 const TIMESTAMP_FORMAT = 'MMM, YYYY';
@@ -545,33 +543,12 @@ export const getUserExampleSuggestionRecordings = async (
   const { user, mongooseConnection, uidQuery } = await handleQueries(req);
   const { projectId } = req.query;
   const uid = uidQuery || user.uid;
-  const query = searchTotalRecordedExampleSuggestionsForUser({ uid, projectId });
   const timestampedExampleSuggestions = {
     [moment().startOf('month').format(TIMESTAMP_FORMAT)]: { count: 0, bytes: 0 },
   };
 
   try {
     console.time(`getUserExampleSuggestionRecordings - Fetching all examples recorded by user ${user.uid}`);
-    const exampleSuggestions: Interfaces.ExampleSuggestionData[] = await findExampleSuggestions({
-      query,
-      limit: NO_LIMIT,
-      mongooseConnection,
-    });
-    console.timeEnd(`getUserExampleSuggestionRecordings - Fetching all examples recorded by user ${user.uid}`);
-
-    // Gets all Audio Pronunciation Object Ids
-    const audioPronunciationObjectIds = [];
-    exampleSuggestions.forEach((exampleSuggestion) => {
-      exampleSuggestion.source.pronunciations.forEach((pronunciation) => {
-        audioPronunciationObjectIds.push(parseAWSFilePathFromUri(pronunciation.audio));
-      });
-      exampleSuggestion.translations.forEach((translation) => {
-        translation.pronunciations.forEach((pronunciation) => {
-          audioPronunciationObjectIds.push(parseAWSFilePathFromUri(pronunciation.audio));
-        });
-      });
-    });
-    console.time(`getUserExampleSuggestionRecordings - Fetching all audio pronunciations recorded by user ${user.uid}`);
     const audioPronunciations = await getAudioPronunciationsBySpeakerIdAndProjectIdHelper({
       mongooseConnection,
       speakerId: uid,
@@ -581,43 +558,9 @@ export const getUserExampleSuggestionRecordings = async (
       `getUserExampleSuggestionRecordings - Fetching all audio pronunciations recorded by user ${user.uid}`,
     );
 
-    const findAudioPronunciationSize = (pronunciation: Interfaces.PronunciationSchema) =>
-      audioPronunciations.find(
-        (audioPronunciation) => audioPronunciation?.objectId === parseAWSFilePathFromUri(pronunciation?.audio || ''),
-      )?.size || 0;
-
     await Promise.all(
-      exampleSuggestions.map(async (exampleSuggestion) => {
-        await Promise.all(
-          (exampleSuggestion?.source?.pronunciations || []).map(async (pronunciation) => {
-            await handleSentenceRecordingCount({
-              pronunciation,
-              uid,
-              final: timestampedExampleSuggestions,
-              size: findAudioPronunciationSize(pronunciation),
-              mongooseConnection,
-            }).catch((err) => {
-              console.log("Unable to count example suggestion's source pronunciations", err);
-            });
-          }),
-        );
-        await Promise.all(
-          (exampleSuggestion?.translations || []).map(async (translation) => {
-            await Promise.all(
-              (translation?.pronunciations || []).map(async (pronunciation) => {
-                await handleSentenceRecordingCount({
-                  pronunciation,
-                  uid,
-                  final: timestampedExampleSuggestions,
-                  size: findAudioPronunciationSize(pronunciation),
-                  mongooseConnection,
-                }).catch((err) => {
-                  console.log("Unable to count example suggestion's translations pronunciations", err);
-                });
-              }),
-            );
-          }),
-        );
+      audioPronunciations.map(async (audioPronunciation) => {
+        handleSentenceRecordingCount({ audioPronunciation, final: timestampedExampleSuggestions });
       }),
     );
     return res.send({ timestampedExampleSuggestions });

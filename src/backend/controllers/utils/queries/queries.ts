@@ -572,41 +572,6 @@ export const searchTotalMergedRecordedExampleSuggestionsForUser = ({
 });
 
 /**
- * Gets information for total recorded Example suggestions for user
- * @param param0
- * @returns Query
- */
-export const searchTotalRecordedExampleSuggestionsForUser = ({
-  uid,
-  projectId,
-}: {
-  uid: string;
-  projectId: string;
-}): {
-  'denials.1': { $exists: boolean };
-  $or: [
-    {
-      'source.pronunciations.speaker': { $nin: [string] };
-    },
-    {
-      'translations.pronunciations.speaker': { $nin: [string] };
-    },
-  ];
-  projectId: { $eq: Types.ObjectId };
-} => ({
-  'denials.1': { $exists: false },
-  $or: [
-    {
-      'source.pronunciations.speaker': { $nin: [uid] },
-    },
-    {
-      'translations.pronunciations.speaker': { $nin: [uid] },
-    },
-  ],
-  projectId: { $eq: new Types.ObjectId(projectId) },
-});
-
-/**
  * Gets documents that include current user as an author for a translation
  * @param param0
  * @returns
