@@ -4,20 +4,18 @@ import mongoose, { Connection, Document } from 'mongoose';
 import { DICTIONARY_APP_URL } from 'src/backend/config';
 import createExampleFromSuggestion from 'src/backend/controllers/examples/helpers/createExampleFromSuggestion';
 import findExampleById from 'src/backend/controllers/examples/helpers/findExampleById';
-import searchExamples from 'src/backend/controllers/examples/helpers/searchExamples';
-import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
+import getExampleSuggestionByIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/getExampleSuggestionByIdHelper';
 import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/unmergeLatestMergedExampleSuggestionByExampleIdHelper';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { deleteAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
 import { searchExamplesRegexQuery, searchForAssociatedExampleSuggestions } from 'src/backend/controllers/utils/queries';
-import { postViewableSectionEntityHelper } from 'src/backend/controllers/viewableSectionEntities';
+import { searchEntitiesPipeline } from 'src/backend/controllers/utils/queries/pipelines';
 import { exampleSchema } from 'src/backend/models/Example';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { wordSchema } from 'src/backend/models/Word';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
 import { getPronunciationId, isPronunciationMp3 } from 'src/backend/shared/utils/splitAudioUrl';
-import Collection from 'src/shared/constants/Collection';
 import { sendMergedEmail } from '../email';
 import { handleQueries, packageResponse, updateDocumentMerge } from '../utils';
 
@@ -111,11 +109,12 @@ export const getExamples = async (
     const { projectId } = query;
     const Example = mongooseConnection.model('Example', exampleSchema);
     const regexMatch = searchExamplesRegexQuery(regexKeyword, filters, projectId);
-    const examples = await searchExamples({
-      query: regexMatch,
+
+    const { docs: examples, count } = await searchEntitiesPipeline<Interfaces.Example>({
+      model: Example,
+      query: searchExamplesRegexQuery(regexKeyword, filters, projectId),
       skip,
       limit,
-      mongooseConnection,
     });
 
     return await packageResponse({
@@ -123,6 +122,7 @@ export const getExamples = async (
       docs: examples,
       model: Example,
       query: regexMatch,
+      count,
       ...rest,
     });
   } catch (err) {
@@ -247,7 +247,7 @@ export const mergeExample = async (
     const { body: data, user, mongooseConnection } = req;
     const { projectId } = req.query;
 
-    const exampleSuggestion = await findExampleSuggestionById({ id: data.id, projectId, mongooseConnection });
+    const exampleSuggestion = await getExampleSuggestionByIdHelper({ mongooseConnection, id: data.id, projectId });
     const result: Interfaces.Example = await executeMergeExample(exampleSuggestion, user.uid, mongooseConnection);
     await handleSendingMergedEmail(
       {
@@ -454,23 +454,11 @@ export const postBulkUploadExamples = async (
         const example = new Example({
           ...sentenceData,
           type: sentenceData?.type || SentenceTypeEnum.DATA_COLLECTION,
+          viewableSectionIds,
           projectId,
         });
         const savedExample = await example.save();
 
-        // Make connection between Example and ViewableSection via ViewableSectionEntity
-        await Promise.all(
-          viewableSectionIds.map(async (viewableSectionId) => {
-            postViewableSectionEntityHelper({
-              mongooseConnection,
-              data: {
-                viewableSectionId,
-                entityType: Collection.EXAMPLES,
-                entityId: example.id,
-              },
-            });
-          }),
-        );
         return {
           success: true,
           message: 'Success',

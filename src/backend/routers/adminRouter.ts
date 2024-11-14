@@ -5,7 +5,7 @@ import {
   getUserProjectPermissionByFirebaseId,
   putUserProjectPermissionAsAdmin,
 } from 'src/backend/controllers/userProjectPermissions';
-import { putViewableSectionEntityUserProjectPermissions } from 'src/backend/controllers/viewableSectionEntities';
+import { putViewableSectionsUserProjectPermissions } from 'src/backend/controllers/viewableSections';
 import authorization from 'src/backend/middleware/authorization';
 import validId from 'src/backend/middleware/validId';
 import validateMemberInviteBody from 'src/backend/middleware/validateMemberInviteBody';
@@ -24,9 +24,9 @@ const userController = process.env.NODE_ENV === 'test' ? testGetUsers : getUsers
 adminRouter.get(`/${Collection.USERS}`, userController);
 adminRouter.put(`/${Collection.USERS}/:uid/roles`, validatePutUserRoleBody, putUserProjectPermissionAsAdmin);
 adminRouter.put(
-  `/${Collection.VIEWABLE_SECTION_ENTITIES}/${Collection.USER_PROJECT_PERMISSIONS}/:uid`,
+  `/${Collection.VIEWABLE_SECTIONS}/${Collection.USER_PROJECT_PERMISSIONS}/:uid`,
   validatePutUserViewableSectionBody,
-  putViewableSectionEntityUserProjectPermissions,
+  putViewableSectionsUserProjectPermissions,
 );
 adminRouter.post('/twitter_poll', onSubmitConstructedTermPoll);
 

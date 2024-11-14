@@ -7,7 +7,7 @@ export const insertManyExampleSuggestionsHelper = async ({
   data,
 }: {
   mongooseConnection: Connection;
-  data: Pick<ExampleClientData, 'source' | 'projectId' | 'type'>[];
+  data: Pick<ExampleClientData, 'source' | 'projectId' | 'type' | 'viewableSectionIds'>[];
 }): Promise<ExampleSuggestion[]> => {
   const ExampleSuggestion = mongooseConnection.model<ExampleSuggestionData>(
     'ExampleSuggestion',

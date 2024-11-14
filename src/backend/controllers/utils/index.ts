@@ -126,16 +126,18 @@ export const packageResponse = async <T>({
   docs,
   model,
   query,
+  count,
 }: {
   res: Response;
   docs: any[];
   model: Model<T, any, any>;
   query: Query<T | any | Document<T, any, any>[], Document<T, any, any>>;
   sort: { key: string; direction: boolean | 'asc' | 'desc' };
+  count?: number;
 }): Promise<Response> => {
   // Not handling sorting to preserve alphabetical order
-  const count = await model.countDocuments(query);
-  res.setHeader('Content-Range', count);
+  const totalCount = count ?? (await model.countDocuments(query));
+  res.setHeader('Content-Range', totalCount);
   return res.send(docs);
 };
 

@@ -1,43 +1,55 @@
-import { Aggregate, Model, PipelineStage } from 'mongoose';
+import { Model, PipelineStage } from 'mongoose';
 
 /**
  * Fetches specified documents by considering associated ViewableSections
  * @param param0
- * @returns Requested documents filtered by applicable ViewableSections
+ * @returns Requested documents filtered
+ *
+ * `docs` is an array of POJOs
  */
-export const viewableSectionEntitiesPipeline = <T>({
+export const searchEntitiesPipeline = async <T>({
   model,
   query,
-  viewableSectionIds,
+  skip,
   limit,
 }: {
-  model: Model<T>;
+  model: Model<T, any, any>;
   query: PipelineStage.Match['$match'];
-  viewableSectionIds: string[];
-  limit: number;
-}): Aggregate<T[]> =>
-  model
-    .aggregate()
-    .match(query)
-    // Joins associated ViewableSectionEntity
-    .lookup({
-      from: 'viewablesectionentities',
-      localField: '_id',
-      foreignField: 'entityId',
-      as: 'viewableSectionEntities',
-    })
-    // Transforms ViewableSectionEntity object into Ids
-    .addFields({
-      viewableSectionIds: {
-        $map: {
-          input: '$viewableSectionEntities',
-          as: 'viewableSectionEntity',
-          in: '$$viewableSectionEntity.viewableSectionId',
-        },
+  skip?: number;
+  limit?: number;
+  strict?: boolean;
+}): Promise<{ docs: T[]; count: number }> => {
+  const queryAggregationPipeline = [
+    {
+      $match: query,
+    },
+    {
+      $unset: '__v',
+    },
+    {
+      $unset: 'associatedDefinitionsSchemas',
+    },
+    {
+      $addFields: {
+        id: '$_id',
       },
-    })
-    // Only match against ExampleSuggestions that contain the ViewableSectionId or have no specified ViewableSectionIds
-    .match({
-      viewableSectionIds: { $or: [{ $eq: [] }, { $in: viewableSectionIds }] },
-    })
-    .sample(limit);
+    },
+    {
+      $unset: '_id',
+    },
+  ];
+
+  if (skip !== undefined && limit !== undefined) {
+    queryAggregationPipeline.push({ $skip: skip });
+    queryAggregationPipeline.push({ $limit: limit });
+  } else if (skip === undefined && limit !== undefined) {
+    queryAggregationPipeline.push({ $sample: { size: limit } });
+  }
+
+  const countAggregationPipeline = [...queryAggregationPipeline, { $count: 'count' }];
+
+  const docs = await model.aggregate(queryAggregationPipeline).exec();
+  const res = await model.aggregate(countAggregationPipeline).exec();
+
+  return { docs, count: res[0]?.count || 0 };
+};

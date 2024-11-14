@@ -14,15 +14,10 @@ import {
 import { findUserByEmail, postUserHelper } from 'src/backend/controllers/users';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
-import {
-  deleteManyViewableSectionEntityByEntityIdsHelper,
-  postViewableSectionEntityHelper,
-} from 'src/backend/controllers/viewableSectionEntities';
 import Author from 'src/backend/shared/constants/Author';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
 import { adminRoles } from 'src/backend/shared/constants/RolePermissions';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
-import Collection from 'src/shared/constants/Collection';
 
 const sendAdminNotificationForMemberAcceptingInviteHelper = async ({
   mongooseConnection,
@@ -175,6 +170,7 @@ export const inviteMembers = async (
           role,
           firebaseId: '',
           grantingAdmin: user.uid,
+          viewableSectionIds: adminRoles.includes(role) ? [] : viewableSectionIds,
         };
 
         const userProjectPermission = await postUserProjectPermissionHelper({
@@ -196,21 +192,6 @@ export const inviteMembers = async (
           projectTitle: project.toJSON().title,
           grantingAdmin: user.email,
         });
-
-        if (!adminRoles.includes(role)) {
-          await Promise.all(
-            viewableSectionIds.map((viewableSectionId) =>
-              postViewableSectionEntityHelper({
-                mongooseConnection,
-                data: {
-                  viewableSectionId,
-                  entityType: Collection.USER_PROJECT_PERMISSIONS,
-                  entityId: userProjectPermission.id,
-                },
-              }),
-            ),
-          );
-        }
       }),
     );
 
@@ -301,10 +282,6 @@ export const cancelMemberInvite = async (
     }
 
     await deleteUserProjectPermissionByEmailHelper({ mongooseConnection, projectId, email });
-    await deleteManyViewableSectionEntityByEntityIdsHelper({
-      mongooseConnection,
-      entityIds: [userProjectPermission.toJSON().id],
-    });
 
     return res.send({ success: true });
   } catch (err) {

@@ -33,7 +33,7 @@ const AssignedGroupsModal = ({
         setIsLoading(true);
         (async () => {
           const user = await getUserByFirebaseId(uid);
-          setViewableSectionIds(user.viewableSectionIds);
+          setViewableSectionIds(user.viewableSections.map((viewableSection) => viewableSection.id));
         })();
       } finally {
         setIsLoading(false);

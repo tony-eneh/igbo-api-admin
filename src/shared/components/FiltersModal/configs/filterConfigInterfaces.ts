@@ -11,6 +11,7 @@ export interface FilterConfig {
     optionsFormatter?: (rawValues: any) => Promise<any[]>;
     placeholder?: string;
     fetch?: <T extends unknown>() => Promise<T>;
+    emptyMessage?: string;
   }[];
   icon: JSX.Element;
 }

@@ -1,7 +1,7 @@
-import { HStack, Text, TextProps, VStack } from '@chakra-ui/react';
+import { HStack, Tag, Text, TextProps, Tooltip, VStack } from '@chakra-ui/react';
 import { compact, map } from 'lodash';
 import React, { ReactElement } from 'react';
-import { LuCalendarClock, LuCheck, LuFile, LuFileClock, LuFileCog, LuSend, LuShovel, LuX } from 'react-icons/lu';
+import { LuCalendarClock, LuCheck, LuFile, LuFileClock, LuShovel, LuX } from 'react-icons/lu';
 import OriginField from 'src/shared/components/OriginField';
 import { renderUserDisplayName } from 'src/shared/components/views/components/utils';
 import { determineDate } from 'src/shared/components/views/shows/utils';
@@ -21,19 +21,19 @@ const renderUserDisplayNameList = (users: { displayName: string; email: string; 
 const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactElement => {
   if (!record) return null;
 
-  const { id, originalId, author, approvals, denials, merged, origin, createdAt, updatedAt } = record;
+  const { id, originalId, author, approvals, denials, merged, origin, viewableSections, createdAt, updatedAt } = record;
 
   const documentStatuses: DocumentStatus[] = compact([
     {
       label: 'Document Id',
       icon: <LuFile />,
-      value: id,
+      value: <code>{id}</code>,
       options: {},
     },
     showFull && {
       label: 'Parent document Id',
-      icon: <LuFileCog />,
-      value: originalId || 'No parent document Id',
+      icon: <LuFileArchive />,
+      value: originalId ? <code>{originalId}</code> : 'No parent document Id',
       options: {
         color: originalId ? 'gray.400' : '',
       },
@@ -77,8 +77,8 @@ const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactE
     },
     showFull && {
       label: 'Status',
-      icon: <LuSend />,
-      value: merged ? 'Merged' : 'Not merged',
+      icon: <LuMerge />,
+      value: merged ? 'Finalized' : 'Not finalized',
       options: {
         color: merged ? 'green.400' : 'red.400',
       },
@@ -89,6 +89,22 @@ const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactE
           icon: <LuShovel />,
           value: <OriginField record={record} source="origin" />,
           options: {},
+        }
+      : null,
+    showFull && viewableSections
+      ? {
+          label: 'Assigned groups',
+          icon: <LuTags />,
+          value: viewableSections?.length
+            ? viewableSections.map((viewableSection) => (
+                <Tooltip key={viewableSection.title} label={viewableSection.description}>
+                  <Tag>{viewableSection.title}</Tag>
+                </Tooltip>
+              ))
+            : 'No assigned groups',
+          options: {
+            color: Boolean(viewableSections?.length) ? 'gray.400' : '',
+          },
         }
       : null,
   ]);

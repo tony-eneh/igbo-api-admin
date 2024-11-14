@@ -50,6 +50,7 @@ export const exampleSchema = new Schema(
     associatedDefinitionsSchemas: { type: [{ type: Types.ObjectId }], default: [] },
     archived: { type: Boolean, default: false },
     origin: { type: String, default: SuggestionSourceEnum.INTERNAL },
+    viewableSectionIds: { type: [{ type: Types.ObjectId, ref: 'ViewableSection' }], default: [] },
     projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },

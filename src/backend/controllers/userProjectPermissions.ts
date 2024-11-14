@@ -2,13 +2,9 @@ import { NextFunction, Response } from 'express';
 import { Connection, Document, Types } from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
-import {
-  deleteViewableSectionEntityByEntityIdHelper,
-  getViewableSectionEntitiesByEntityIdHelper,
-} from 'src/backend/controllers/viewableSectionEntities';
+import { getViewableSectionByIdHelper } from 'src/backend/controllers/viewableSections';
 import { userProjectPermissionSchema } from 'src/backend/models/UserProjectPermissions';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
-import { adminRoles } from 'src/backend/shared/constants/RolePermissions';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 
 /**
@@ -83,7 +79,7 @@ export const getUserProjectPermissionHelper = async ({
   uid: string;
   projectId: string;
   status?: EntityStatus;
-}): Promise<Document<UserProjectPermission, any, UserProjectPermission>> => {
+}): Promise<Document<UserProjectPermission, any, any>> => {
   const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
     'UserProjectPermission',
     userProjectPermissionSchema,
@@ -121,18 +117,17 @@ export const getResolvedUserProjectPermissionsHelper = async ({
     throw new Error('User project permission not found.');
   }
 
-  const viewableSectionIds = new Set<string>();
-  const viewableSectionEntities = await getViewableSectionEntitiesByEntityIdHelper({
-    mongooseConnection,
-    entityId: dbUserProjectPermission.toJSON().id.toString(),
-  });
-  viewableSectionEntities.forEach((viewableSectionEntity) => {
-    viewableSectionIds.add(viewableSectionEntity.toJSON().viewableSectionId.toString());
-  });
+  const viewableSections = await Promise.all(
+    dbUserProjectPermission
+      .toJSON()
+      .viewableSectionIds.map(async (viewableSectionId) =>
+        (await getViewableSectionByIdHelper({ mongooseConnection, id: viewableSectionId })).toJSON(),
+      ),
+  );
 
   // Injects extra fields
   const userProjectPermission = dbUserProjectPermission.toJSON();
-  userProjectPermission.viewableSectionIds = Array.from(viewableSectionIds);
+  userProjectPermission.viewableSections = viewableSections;
 
   return userProjectPermission;
 };
@@ -299,13 +294,16 @@ export const postUserProjectPermissionHelper = ({
 }: {
   mongooseConnection: Connection;
   projectId: string;
-  body: Pick<UserProjectPermission, 'email' | 'role' | 'firebaseId' | 'grantingAdmin' | 'status'>;
+  body: Pick<
+    UserProjectPermission,
+    'email' | 'role' | 'firebaseId' | 'grantingAdmin' | 'status' | 'viewableSectionIds'
+  >;
 }): Promise<Document<UserProjectPermission>> => {
   const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
     'UserProjectPermission',
     userProjectPermissionSchema,
   );
-  const { email, role, firebaseId, grantingAdmin, status } = body;
+  const { email, role, firebaseId, grantingAdmin, viewableSectionIds, status } = body;
 
   const userProjectPermission = new UserProjectPermission({
     status: status || EntityStatus.ACTIVE,
@@ -314,6 +312,7 @@ export const postUserProjectPermissionHelper = ({
     email,
     role,
     grantingAdmin,
+    viewableSectionIds,
   });
 
   return userProjectPermission.save();
@@ -415,13 +414,6 @@ export const putUserProjectPermissionAsAdmin = async (
 
     const savedUserProjectPermission = await userProjectPermission.save();
 
-    // Delete ViewableSectionEntities because admins should not be slotted in viewable sections
-    if (adminRoles.includes(role)) {
-      await deleteViewableSectionEntityByEntityIdHelper({
-        mongooseConnection,
-        entityId: userProjectPermission.toJSON().id.toString(),
-      });
-    }
     return res.send({ userProjectPermission: savedUserProjectPermission });
   } catch (err) {
     return next(err);

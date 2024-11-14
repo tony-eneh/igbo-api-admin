@@ -1,6 +1,7 @@
 import { Document } from 'mongoose';
 
 export interface ViewableSectionData {
+  id: string;
   title: string;
   description: string;
   creatorId: string;

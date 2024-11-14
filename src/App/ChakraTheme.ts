@@ -295,6 +295,9 @@ export default extendTheme({
       },
     },
     Tag: {
+      baseStyle: {
+        cursor: 'default',
+      },
       sizes: {
         lg: {
           container: {

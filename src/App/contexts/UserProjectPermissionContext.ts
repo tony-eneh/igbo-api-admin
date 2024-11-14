@@ -17,6 +17,7 @@ export const DEFAULT_USER_PROJECT_PERMISSION = {
   gender: GenderEnum.UNSPECIFIED,
   age: new Date(),
   viewableSectionIds: [],
+  viewableSections: [],
   triggerRefetch: (): null => null,
 };
 

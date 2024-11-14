@@ -22,7 +22,6 @@ enum Collection {
   BILLING_ACCOUNTS = 'billingAccounts',
   REPORTS = 'reports',
   VIEWABLE_SECTIONS = 'viewableSections',
-  VIEWABLE_SECTION_ENTITIES = 'viewableSectionEntities',
 }
 
 export default Collection;

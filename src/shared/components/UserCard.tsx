@@ -3,14 +3,15 @@ import {
   Box,
   chakra,
   Heading,
+  HStack,
   Link,
+  Tag,
   Text,
   Tooltip,
   useBreakpointValue,
   useToast,
   VStack,
 } from '@chakra-ui/react';
-import pluralize from 'pluralize';
 import React, { ReactElement } from 'react';
 import { usePermissions } from 'react-admin';
 import { LuCopy } from 'react-icons/lu';
@@ -27,13 +28,13 @@ const UserCard = ({ user }: { user: UserProfile }): ReactElement => {
   const toast = useToast();
   const isAdmin = hasAdminPermissions(permissions.permissions, true);
   const avatarSize = useBreakpointValue({ base: 'lg', lg: 'xl' });
-  const { email, displayName, photoURL, gender, languages, role, viewableSectionIds } = user || {
+  const { email, displayName, photoURL, gender, languages, role, viewableSections } = user || {
     email: '',
     displayName: '',
     photoURL: '',
     gender: GenderEnum.UNSPECIFIED,
     languages: [],
-    viewableSectionIds: [],
+    viewableSections: [],
   };
 
   const handleCopyId = () => {
@@ -99,11 +100,19 @@ const UserCard = ({ user }: { user: UserProfile }): ReactElement => {
                 </chakra.span>
               )}
             </Text>
-            <Text>
+            <Text display="flex">
               <chakra.span mr={1} fontWeight="medium">
                 Assigned groups:
               </chakra.span>
-              {pluralize('assigned group', viewableSectionIds?.length || 0, true)}
+              <HStack gap={2}>
+                {viewableSections?.length
+                  ? viewableSections.map((viewableSection) => (
+                      <Tooltip key={viewableSection.title} label={viewableSection.description}>
+                        <Tag>{viewableSection.title}</Tag>
+                      </Tooltip>
+                    ))
+                  : null}
+              </HStack>
             </Text>
             <Text>
               <chakra.span mr={1} fontWeight="medium">

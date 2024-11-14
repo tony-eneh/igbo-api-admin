@@ -29,8 +29,8 @@ const RenderConfigPanel = ({
         </VStack>
         {currentConfig.icon}
       </HStack>
-      {currentConfig.sections.map(({ title, key, type, placeholder, options, fetch }) => (
-        <>
+      {currentConfig.sections.map(({ title, key, type, placeholder, options, fetch, emptyMessage }) => (
+        <VStack key={key} width="full" gap={2} alignItems="start">
           <Heading fontSize="md" fontFamily="body" p={0} textAlign="left" color="gray.600">
             {title}
           </Heading>
@@ -54,7 +54,7 @@ const RenderConfigPanel = ({
                     styles={{ container: (styles) => ({ ...styles, width: '100%' }) }}
                     onChange={(value) => onChange({ key, value })}
                     value={values[key] || []}
-                    noOptionsMessage={() => <Text color="gray.400">No users found</Text>}
+                    noOptionsMessage={() => <Text color="gray.400">{emptyMessage || 'No users found'}</Text>}
                   />
                 );
               case FilterConfigType.MULTI_SELECT:
@@ -80,7 +80,7 @@ const RenderConfigPanel = ({
                 return null;
             }
           })()}
-        </>
+        </VStack>
       ))}
     </VStack>
   ) : null;

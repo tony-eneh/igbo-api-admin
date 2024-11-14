@@ -176,7 +176,7 @@ export const putUserViewableSections = async ({
 }): Promise<boolean> => {
   const { data: result } = await request<{ success: boolean }>({
     method: 'PUT',
-    url: `${Collection.VIEWABLE_SECTION_ENTITIES}/${Collection.USER_PROJECT_PERMISSIONS}/${uid}`,
+    url: `${Collection.VIEWABLE_SECTIONS}/${Collection.USER_PROJECT_PERMISSIONS}/${uid}`,
     params: { uid },
     data: {
       viewableSectionIds,

@@ -90,12 +90,22 @@ export const putUserProjectPermission = async (
   return result.userProjectPermission;
 };
 
+// Viewable Sections
+
 export const getViewableSections = async (): Promise<ViewableSectionData[]> => {
   const { data: result } = await request<{ viewableSections: ViewableSectionData[] }>({
     method: 'GET',
     url: `${Collection.VIEWABLE_SECTIONS}`,
   });
   return result.viewableSections;
+};
+
+export const getViewableSection = async (id: string): Promise<ViewableSectionData> => {
+  const { data: result } = await request<{ viewableSection: ViewableSectionData }>({
+    method: 'GET',
+    url: `${Collection.VIEWABLE_SECTIONS}/${id}`,
+  });
+  return result.viewableSection;
 };
 
 export const postViewableSection = async ({
@@ -114,4 +124,15 @@ export const postViewableSection = async ({
     },
   });
   return result.viewableSection;
+};
+
+export const getViewableSectionsByTitle = async (title: string): Promise<ViewableSectionData[]> => {
+  const { data: result } = await request<{ viewableSections: ViewableSectionData[] }>({
+    method: 'GET',
+    url: `${Collection.VIEWABLE_SECTIONS}`,
+    params: {
+      filters: { title },
+    },
+  });
+  return result.viewableSections;
 };
