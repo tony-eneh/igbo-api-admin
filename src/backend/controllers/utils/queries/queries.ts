@@ -202,7 +202,14 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = ({
   // @ts-expect-error
   [`source.pronunciations.${EXAMPLE_PRONUNCIATION_LIMIT}.audio`]: { $exists: false };
   'source.pronunciations.speaker': { $nin: [string] };
-  viewableSectionIds: { $in: Types.ObjectId[] };
+  $or: [
+    {
+      viewableSectionIds: { $in: Types.ObjectId[] };
+    },
+    {
+      'viewableSectionIds.0': { $exists: boolean };
+    },
+  ];
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -215,7 +222,14 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = ({
   updatedAt: { $gte: moment('2023-01-01').toDate() },
   // Returns an example where the user hasn't approved or denied an audio pronunciation
   'source.pronunciations.speaker': { $nin: [uid] },
-  viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+  $or: [
+    {
+      viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+    },
+    {
+      'viewableSectionIds.0': { $exists: false },
+    },
+  ],
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
@@ -242,7 +256,14 @@ export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
   updatedAt: { $gte: Date };
   'source.language': { $in: string[] };
   'source.pronunciations': { $elemMatch: { $and: { [key: string]: { $nin: [string] } }[] } };
-  viewableSectionIds: { $in: Types.ObjectId[] };
+  $or: [
+    {
+      viewableSectionIds: { $in: Types.ObjectId[] };
+    },
+    {
+      'viewableSectionIds.0': { $exists: boolean };
+    },
+  ];
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -258,7 +279,14 @@ export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
       $and: [{ approvals: { $nin: [uid] } }, { denials: { $nin: [uid] } }],
     },
   },
-  viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+  $or: [
+    {
+      viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+    },
+    {
+      'viewableSectionIds.0': { $exists: false },
+    },
+  ],
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
@@ -284,14 +312,7 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
   merged: null;
   exampleForSuggestion: { $ne: true };
   origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH };
-  $or: {
-    [key: string]:
-      | { $in: LanguageEnum[] }
-      | { $exists: false }
-      | { $eq: LanguageEnum }
-      | { 'translations.language': { $ne: LanguageEnum } }[];
-  }[];
-  viewableSectionIds: { $in: Types.ObjectId[] };
+  $or: any[];
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -302,6 +323,16 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
     {
       'source.language': { $in: languages },
       'translations.0': { $exists: false },
+      $or: [
+        {
+          viewableSectionIds: {
+            $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)),
+          },
+        },
+        {
+          viewableSectionIds: { $exists: false },
+        },
+      ],
     },
     // If there are translations then we want to match when there
     // is no existing translation for a language the user can translate
@@ -309,14 +340,29 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
       const otherLanguages = languages.filter((currentLanguage) => currentLanguage !== language);
       return {
         'source.language': { $eq: language },
-        $or: otherLanguages.map((otherLanguage) => ({
-          'translations.language': { $ne: otherLanguage },
-          'translations.authorId': { $ne: uid },
-        })),
+        $and: [
+          {
+            $or: otherLanguages.map((otherLanguage) => ({
+              'translations.language': { $ne: otherLanguage },
+              'translations.authorId': { $ne: uid },
+            })),
+          },
+          {
+            $or: [
+              {
+                viewableSectionIds: {
+                  $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)),
+                },
+              },
+              {
+                viewableSectionIds: { $exists: false },
+              },
+            ],
+          },
+        ],
       };
     }),
   ],
-  viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
@@ -417,7 +463,14 @@ export const searchRandomExampleSuggestionsToReviewTranslationsRegexQuery = ({
       $and: { [key: string]: { $nin: [string] } }[];
     };
   };
-  viewableSectionIds: { $in: Types.ObjectId[] };
+  $or: [
+    {
+      viewableSectionIds: { $in: Types.ObjectId[] };
+    },
+    {
+      'viewableSectionIds.0': { $exists: boolean };
+    },
+  ];
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -430,7 +483,14 @@ export const searchRandomExampleSuggestionsToReviewTranslationsRegexQuery = ({
       $and: [{ approvals: { $nin: [uid] } }, { denials: { $nin: [uid] } }],
     },
   },
-  viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+  $or: [
+    {
+      viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+    },
+    {
+      'viewableSectionIds.0': { $exists: false },
+    },
+  ],
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
