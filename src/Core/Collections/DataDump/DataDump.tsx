@@ -1,37 +1,37 @@
-import React, { ReactElement, useEffect, useState } from 'react';
-import { compact } from 'lodash';
 import {
   Accordion,
-  AccordionItem,
   AccordionButton,
-  AccordionPanel,
   AccordionIcon,
+  AccordionItem,
+  AccordionPanel,
   Box,
   Button,
   Heading,
+  Link,
   Text,
   Tooltip,
-  Link,
   useToast,
   VStack,
 } from '@chakra-ui/react';
+import { compact } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { LuExternalLink, LuHardDriveUpload } from 'react-icons/lu';
 import Select from 'react-select';
-import { FilePicker, Textarea } from 'src/shared/primitives';
-import { Confirmation } from 'src/shared/components';
-import Collections from 'src/shared/constants/Collection';
-import Views from 'src/shared/constants/Views';
-import actionsMap from 'src/shared/constants/actionsMap';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import { FileDataType } from 'src/Core/Collections/TextImages/types';
-import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import { JOIN_SLACK_URL } from 'src/Core/constants';
-import UploadStatus from './UploadStats';
-import type StatusType from './StatusType';
+import { Confirmation } from 'src/shared/components';
+import actionsMap from 'src/shared/constants/actionsMap';
+import Collections from 'src/shared/constants/Collection';
+import Views from 'src/shared/constants/Views';
+import { FilePicker, Textarea } from 'src/shared/primitives';
 import DataDumpResolver from './DataDumpResolver';
+import type StatusType from './StatusType';
+import UploadStatus from './UploadStats';
 
 type SentenceData = {
   igbo: string;

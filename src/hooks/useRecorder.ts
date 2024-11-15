@@ -1,9 +1,9 @@
 /* From: https://codesandbox.io/s/81zkxw8qnl?file=/src/useRecorder.js:370-385 */
 /* From: https://medium.com/front-end-weekly/recording-audio-in-mp3-using-reactjs-under-5-minutes-5e960defaf10 */
-import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@chakra-ui/react';
+import { useEffect, useRef, useState } from 'react';
+import MicRecorder from 'src/packages/mic-recorder-to-mp3';
 import Wave from 'wave-visualizer';
-import MicRecorder from 'mic-recorder-to-mp3';
 
 const MAX_AUDIO_SIZE = 5000000;
 const useRecorder = (): [string, boolean, () => void, () => void, number] => {

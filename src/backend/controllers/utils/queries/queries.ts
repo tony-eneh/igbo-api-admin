@@ -7,7 +7,7 @@ import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceE
 import Tense from 'src/backend/shared/constants/Tense';
 import createRegExp from 'src/backend/shared/utils/createRegExp';
 
-const EXAMPLE_PRONUNCIATION_LIMIT = 3;
+const EXAMPLE_PRONUNCIATION_LIMIT = 4;
 type ExampleSearchQuery = [{ 'source.text': RegExp }, { 'translations.text': RegExp }];
 
 type Filters = {

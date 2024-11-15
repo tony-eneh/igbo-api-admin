@@ -1,9 +1,9 @@
-import React, { ReactElement, useEffect, useState } from 'react';
-import { has, get } from 'lodash';
-import { Record } from 'react-admin';
 import { useToast } from '@chakra-ui/react';
-import { DEFAULT_EXAMPLE_RECORD, DEFAULT_WORD_RECORD } from 'src/shared/constants';
+import { get, has } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { Record } from 'react-admin';
 import { Example, Word } from 'src/backend/controllers/utils/interfaces';
+import { DEFAULT_EXAMPLE_RECORD, DEFAULT_WORD_RECORD } from 'src/shared/constants';
 import RecorderBase from './RecorderBase';
 
 const AudioRecorder = ({
