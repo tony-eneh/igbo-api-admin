@@ -25,7 +25,7 @@ const useRecorder = (): [string, boolean, () => void, () => void, number] => {
 
   useEffect(() => {
     if (!isBlocked) {
-      setRecorder(new MicRecorder({ bitRate: 512 }));
+      setRecorder(new MicRecorder({ bitRate: 30000 }));
 
       (async () => {
         const stream = await window.navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
