@@ -44,7 +44,25 @@ class RecorderProcessor extends AudioWorkletProcessor {
 `;
 
 class MicRecorder {
-  constructor(config) {
+  config: {
+    bitRate: number;
+    startRecordingAt: number;
+    deviceId: any;
+  };
+
+  activeStream: any;
+
+  context: any;
+
+  microphone: any;
+
+  processor: any;
+
+  startTime: any;
+
+  workletUrl: any;
+
+  constructor(config: { [key: string]: null | number | Blob | MediaSource }) {
     this.config = {
       // 128 or 160 kbit/s – mid-range bitrate quality
       bitRate: 128,
@@ -52,7 +70,7 @@ class MicRecorder {
       // There is a known issue with some macOS machines, where the recording
       // will sometimes have a loud 'pop' or 'pop-click' sound. This flag
       // prevents getting audio from the microphone a few milliseconds after
-      // the begining of the recording. It also helps to remove the mouse
+      // the beginning of the recording. It also helps to remove the mouse
       // "click" sound from the output mp3 file.
       startRecordingAt: 300,
       deviceId: null,
@@ -72,7 +90,7 @@ class MicRecorder {
     Object.assign(this.config, config);
   }
 
-  createRecorderProcessor() {
+  createRecorderProcessor(): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
         resolve(new AudioWorkletNode(this.context, 'recorder.processor'));
@@ -89,7 +107,7 @@ class MicRecorder {
    * Starts to listen for the microphone sound
    * @param {MediaStream} stream
    */
-  addMicrophoneListener(stream) {
+  addMicrophoneListener(stream): Promise<void> {
     this.activeStream = stream;
 
     // This prevents the weird noise once you start listening to the microphone
@@ -100,7 +118,7 @@ class MicRecorder {
     // Set up Web Audio API to process data from the media stream (microphone).
     this.microphone = this.context.createMediaStreamSource(stream);
 
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       this.createRecorderProcessor()
         .then((processor) => {
           this.processor = processor;
@@ -162,14 +180,14 @@ class MicRecorder {
 
     const audio = this.config.deviceId ? { deviceId: { exact: this.config.deviceId } } : true;
 
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       navigator.mediaDevices
         .getUserMedia({ audio })
-        .then((stream) => this.addMicrophoneListener(stream))
-        .then(() => resolve())
-        .catch((err) => {
-          reject(err);
-        });
+        .then((stream) => {
+          this.addMicrophoneListener(stream);
+          resolve();
+        })
+        .catch((err) => reject(err));
     });
   }
 
@@ -177,7 +195,7 @@ class MicRecorder {
    * Return Mp3 Buffer and Blob with type mp3
    * @return {Promise}
    */
-  getMp3() {
+  getMp3(): Promise<Blob[]> {
     const finalBuffer = this.lameEncoder.finish();
 
     return new Promise((resolve, reject) => {
