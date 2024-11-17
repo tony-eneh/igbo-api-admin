@@ -95,4 +95,5 @@ export const TWITTER_ACCESS_TOKEN_SECRET = config?.twitter?.access_token_secret;
 export const STRIPE_SECRET_KEY = config?.stripe?.secret_key;
 
 // Audio
-export const BYTES_TO_SECONDS = 43800;
+// export const BYTES_TO_SECONDS = 43800;
+export const BYTES_TO_SECONDS = 43200;

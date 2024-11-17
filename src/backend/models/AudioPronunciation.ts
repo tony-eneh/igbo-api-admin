@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { toObjectPlugin } from 'src/backend/models/plugins';
+import { BIT_RATE } from 'src/backend/shared/constants/AudioMetadata';
 
 const { Types, Schema } = mongoose;
 
@@ -11,6 +12,7 @@ export const audioPronunciationSchema = new Schema(
     objectId: { type: String, required: true, index: true },
     size: { type: Number, required: true },
     prevSize: { type: Number, default: -1 },
+    bitRate: { type: Number, default: BIT_RATE },
     speakerId: { type: String, index: true },
     projectId: { type: Types.ObjectId, ref: 'Project', index: true },
   },

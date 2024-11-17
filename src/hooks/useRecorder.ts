@@ -2,6 +2,7 @@
 /* From: https://medium.com/front-end-weekly/recording-audio-in-mp3-using-reactjs-under-5-minutes-5e960defaf10 */
 import { useToast } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
+import { BIT_RATE } from 'src/backend/shared/constants/AudioMetadata';
 import MicRecorder from 'src/packages/mic-recorder-to-mp3';
 import Wave from 'wave-visualizer';
 
@@ -25,7 +26,7 @@ const useRecorder = (): [string, boolean, () => void, () => void, number] => {
 
   useEffect(() => {
     if (!isBlocked) {
-      setRecorder(new MicRecorder({ bitRate: 30000 }));
+      setRecorder(new MicRecorder({ bitRate: BIT_RATE }));
 
       (async () => {
         const stream = await window.navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
