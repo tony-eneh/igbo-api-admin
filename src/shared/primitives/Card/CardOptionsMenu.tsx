@@ -1,4 +1,4 @@
-import { IconButton, Link, Menu, MenuButton, MenuItem, MenuList, useDisclosure, useToast } from '@chakra-ui/react';
+import { Button, Link, Menu, MenuButton, MenuItem, MenuList, useDisclosure, useToast } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
 import { usePermissions } from 'react-admin';
 import { LuCopy, LuExternalLink, LuFlag, LuMoreVertical } from 'react-icons/lu';
@@ -46,15 +46,15 @@ const CardOptionsMenu = ({ href }: { href?: string }): ReactElement => {
           position="absolute"
           top="0"
           right="0"
-          as={IconButton}
-          icon={<LuMoreVertical />}
+          as={Button}
+          leftIcon={<LuMoreVertical />}
           backgroundColor="transparent"
           variant="ghost"
           _hover={{ backgroundColor: 'transparent' }}
           _active={{ backgroundColor: 'transparent' }}
           _focus={{ backgroundColor: 'transparent' }}
         >
-          Actions
+          Resource Options
         </MenuButton>
         <MenuList>
           {href && isEditor ? (

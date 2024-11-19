@@ -48,7 +48,7 @@ type BulkUploadResult = {
  * @param req Request
  * @param res Response
  * @param next NextFunction
- * @returns Newly created EXample Suggestion document
+ * @returns Newly created Example Suggestion document
  */
 export const postExampleSuggestion = async (
   req: Interfaces.EditorRequest,

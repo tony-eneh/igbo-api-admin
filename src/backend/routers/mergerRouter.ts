@@ -1,7 +1,11 @@
 import express from 'express';
 import { deleteCorpusSuggestion } from 'src/backend/controllers/corpusSuggestions';
 import { mergeExample, putExample } from 'src/backend/controllers/examples';
-import { bulkDeleteExampleSuggestions, deleteExampleSuggestion } from 'src/backend/controllers/exampleSuggestions';
+import {
+  bulkDeleteExampleSuggestions,
+  deleteExampleSuggestion,
+  postBulkUploadExampleSuggestions,
+} from 'src/backend/controllers/exampleSuggestions';
 import { deleteWord, mergeWord, putWord } from 'src/backend/controllers/words';
 import {
   bulkDeleteWordSuggestions,
@@ -11,6 +15,7 @@ import {
 import authorization from 'src/backend/middleware/authorization';
 import validateApprovals from 'src/backend/middleware/validateApprovals';
 import validateBulkDeleteLimit from 'src/backend/middleware/validateBulkDeleteLimit';
+import validateBulkUploadExampleSuggestionBody from 'src/backend/middleware/validateBulkUploadExampleSuggestionBody';
 import validateExampleMerge from 'src/backend/middleware/validateExampleMerge';
 import validateWordMerge from 'src/backend/middleware/validateWordMerge';
 import validId from 'src/backend/middleware/validId';
@@ -35,5 +40,12 @@ mergerRouter.delete(`/${Collection.WORD_SUGGESTIONS}/:id`, validId, deleteWordSu
 mergerRouter.delete(`/${Collection.WORD_SUGGESTIONS}`, validateBulkDeleteLimit, bulkDeleteWordSuggestions);
 
 mergerRouter.delete(`/${Collection.CORPUS_SUGGESTIONS}/:id`, validId, deleteCorpusSuggestion);
+
+// Uploads new example suggestions to record and review
+mergerRouter.post(
+  `/${Collection.EXAMPLE_SUGGESTIONS}/upload`,
+  validateBulkUploadExampleSuggestionBody,
+  postBulkUploadExampleSuggestions,
+);
 
 export default mergerRouter;

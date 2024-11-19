@@ -1,11 +1,11 @@
 import React from 'react';
-import Collection from 'src/shared/constants/Collection';
-import { LuHardDriveUpload, LuFileEdit } from 'react-icons/lu';
 import { FiBook, FiBookOpen } from 'react-icons/fi';
+import { LuFileEdit, LuHardDriveUpload } from 'react-icons/lu';
 import {
-  DataEntryFlowOption,
   DataEntryFlowGroup,
+  DataEntryFlowOption,
 } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
+import Collection from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
 
 export const getEditingOptions = ({ isIgboAPIProject }: { isIgboAPIProject: boolean }): DataEntryFlowOption[] => {
@@ -16,10 +16,10 @@ export const getEditingOptions = ({ isIgboAPIProject }: { isIgboAPIProject: bool
     {
       key: Collection.DATA_DUMP,
       icon: (props) => <LuHardDriveUpload {...props} />,
-      title: 'Dump Data',
-      subtitle: 'Get your project started by dumping your initial data',
+      title: 'Import Data',
+      subtitle: 'Get your project started by importing your initial data',
       hash: `#/dataDump`,
-      buttonLabel: 'Dump data',
+      buttonLabel: 'Import data',
       group: DataEntryFlowGroup.GET_STARTED,
     },
     {
