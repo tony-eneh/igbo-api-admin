@@ -49,7 +49,7 @@ const RenderConfigPanel = ({
                   <AsyncSelect
                     isMulti
                     loadOptions={fetch}
-                    defaultOptions
+                    defaultOptions={values[key]?.length ? values[key] : true}
                     cacheOptions
                     styles={{ container: (styles) => ({ ...styles, width: '100%' }) }}
                     onChange={(value) => onChange({ key, value })}
