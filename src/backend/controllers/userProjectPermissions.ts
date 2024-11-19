@@ -404,8 +404,8 @@ export const deleteUserProjectPermissionHelper = async ({
   uid: string;
 }): Promise<Document<UserProjectPermission>> => {
   const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
-    'UserProjectPermission.t',
-    userProjectPermissionSchema,
+    'UserProjectPermission',
+userProjectPermissionSchema,
   );
 
   return UserProjectPermission.findOneAndDelete({ projectId, firebaseId: uid });
@@ -427,7 +427,7 @@ export const deleteUserProjectPermissionByEmailHelper = async ({
 }): Promise<Document<UserProjectPermission>> => {
   const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
     'UserProjectPermission',
-    userProjectPermissionSchema,
+userProjectPermissionSchema,
   );
 
   return UserProjectPermission.findOneAndDelete({ projectId, email });
@@ -449,8 +449,8 @@ export const deleteUserProjectPermission = async (
     const { mongooseConnection, params } = req;
     const { id } = params;
     const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
-      'UserProjectPermission.t',
-      userProjectPermissionSchema,
+      'UserProjectPermission',
+userProjectPermissionSchema,
     );
 
     const userProjectPermission = await UserProjectPermission.findById(id);
@@ -459,7 +459,7 @@ export const deleteUserProjectPermission = async (
       throw new Error('User project permission not found.');
     }
 
-    userProjectPermission.status = EntityStatus.DELETED;
+userProjectPermission.status = EntityStatus.DELETED;
 
     const savedUserProjectPermission = await userProjectPermission.save();
 
