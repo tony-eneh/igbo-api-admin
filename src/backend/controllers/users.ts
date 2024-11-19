@@ -167,7 +167,7 @@ export const getUsers = async (
         if (!userProjectPermission) {
           return user;
         }
-        return assign(user, userProjectPermission);
+        return assign(user, userProjectPermission, { id: user.uid, _id: userProjectPermission.id });
       });
     } else {
       // Else we'll look at active UserProjectPermission documents first

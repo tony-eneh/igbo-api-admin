@@ -7,7 +7,7 @@ import useProject from 'src/hooks/useProject';
 const UserGuideBanner = ({ isIgboAPIProject }: { isIgboAPIProject: boolean }): ReactElement => {
   const project = useProject();
   return (
-    <VStack alignItems="start" p={4} borderRadius="md" backgroundColor="blue.50">
+    <VStack alignItems="start" p={4} borderRadius="md" backgroundColor="blue.50" width="full">
       <HStack justifyContent="space-between" width="full">
         <Heading fontSize="lg">User Guide</Heading>
         <Link href={DEMO_VIDEO} target="_blank">
