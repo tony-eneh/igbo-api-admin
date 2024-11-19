@@ -1,12 +1,11 @@
-import { omit } from 'lodash';
 import { FirebaseAuthProvider } from 'react-admin-firebase';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import useFirebaseConfig from 'src/hooks/useFirebaseConfig';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
 
 const clearLocalStorage = () => {
-  window.localStorage.removeItem(LocalStorageKeys.UID);
   window.localStorage.removeItem(LocalStorageKeys.ACCESS_TOKEN);
+  window.localStorage.removeItem(LocalStorageKeys.UID);
   window.localStorage.removeItem(LocalStorageKeys.PERMISSIONS);
   window.localStorage.removeItem(LocalStorageKeys.FORM);
 };
@@ -20,9 +19,6 @@ export default {
     if (window.location.hash !== LOGIN_HASH) {
       localStorage.setItem(LocalStorageKeys.REDIRECT_URL, window.location.hash);
     }
-    Object.keys(omit(LocalStorageKeys, ['REDIRECT_URL'])).forEach((key) => {
-      localStorage.removeItem(LocalStorageKeys[key]);
-    });
     window.location.hash = '#/login';
     clearLocalStorage();
     return firebaseAuthProvider.logout(args);

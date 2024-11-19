@@ -1,6 +1,7 @@
 import React, { ReactElement, useEffect, useState } from 'react';
 import { AdminContext, AdminUI, Resource } from 'react-admin';
 import { Route } from 'react-router';
+import OnboardingManager from 'src/App/managers/OnboardingManager';
 import { BillingAccountProvider } from 'src/App/providers/BillingAccountProvider';
 import { ProjectProvider } from 'src/App/providers/ProjectProvider';
 import { UserProjectPermissionProvider } from 'src/App/providers/UserProjectPermissionProvider';
@@ -57,7 +58,9 @@ const IgboAPIAdmin = (): ReactElement => (
   <BillingAccountProvider>
     <ProjectProvider>
       <UserProjectPermissionProvider>
-        <Resources />
+        <OnboardingManager>
+          <Resources />
+        </OnboardingManager>
       </UserProjectPermissionProvider>
     </ProjectProvider>
   </BillingAccountProvider>

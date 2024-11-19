@@ -6,6 +6,7 @@ enum LocalStorageKeys {
   ADMIN_NAME = 'Ijemma Onwuzulike',
   REDIRECT_URL = 'igbo-api-redirect-url',
   PROJECT_ID = 'igbo-api-admin-project-id',
+  ONBOARDING = 'igbo-api-admin-onboarding',
 }
 
 export default LocalStorageKeys;
