@@ -15,6 +15,7 @@ import ProjectType from 'src/backend/shared/constants/ProjectType';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import {
   hasAccessToPlatformPermissions,
+  hasAdminOrMergerPermissions,
   hasAdminPermissions,
   hasEditorPermissions,
   hasPlatformAdminPermissions,
@@ -213,7 +214,7 @@ const editorRoutes = (permissions: { role?: UserRoles }) =>
   ]) || [];
 
 const getStartedRoutes = (permissions: { role?: UserRoles }) =>
-  hasAdminPermissions(permissions, [
+  hasAdminOrMergerPermissions(permissions, [
     {
       name: 'dataDump',
       key: 'dataDump',
