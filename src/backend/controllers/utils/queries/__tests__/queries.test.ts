@@ -111,7 +111,6 @@ describe('queries', () => {
       merged: null,
       exampleForSuggestion: { $ne: true },
       'source.text': { $exists: true, $type: 'string' },
-      $expr: { $gt: [{ $strLenCP: '$source.text' }, 6] },
       origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH },
       'source.language': { $in: [LanguageEnum.IGBO] },
       'source.pronunciations.speaker': { $nin: [uid] },

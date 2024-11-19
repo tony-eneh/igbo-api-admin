@@ -164,13 +164,11 @@ export const searchExamplesWithoutEnoughAudioRegexQuery = (
   uid: string,
 ): {
   igbo: { $exists: boolean; $type: string };
-  $expr: { $gt: ({ $strLenCP: string } | number)[] };
   // @ts-expect-error
   [`pronunciations.${EXAMPLE_PRONUNCIATION_LIMIT}.audio`]: { $exists: false };
   $and: { [key: string]: { $nin: [string] } }[];
 } => ({
   igbo: { $exists: true, $type: 'string' },
-  $expr: { $gt: [{ $strLenCP: '$igbo' }, 6] },
   [`pronunciations.${EXAMPLE_PRONUNCIATION_LIMIT}.audio`]: { $exists: false },
   $and: [{ 'pronunciations.speaker': { $nin: [uid] } }, { userInteractions: { $nin: [uid] } }],
 });
@@ -190,7 +188,6 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = (
   exampleForSuggestion: { $ne: true };
   'source.text': { $exists: boolean; $type: string };
   'source.language': { $in: string[] };
-  $expr: { $gt: ({ $strLenCP: string } | number)[] };
   origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH };
   updatedAt: { $gte: Date };
   // @ts-expect-error
@@ -202,7 +199,6 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = (
   exampleForSuggestion: { $ne: true },
   'source.text': { $exists: true, $type: 'string' },
   'source.language': { $in: languages },
-  $expr: { $gt: [{ $strLenCP: '$source.text' }, 6] },
   origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH },
   [`source.pronunciations.${EXAMPLE_PRONUNCIATION_LIMIT}.audio`]: { $exists: false },
   updatedAt: { $gte: moment('2023-01-01').toDate() },

@@ -52,7 +52,9 @@ const OnboardingModal = ({
           />
         )}
         <ModalBody>
-          <Heading fontSize="xl">{step.title}</Heading>
+          <Heading fontSize="xl" mt={2}>
+            {step.title}
+          </Heading>
           <Text>{step.description}</Text>
         </ModalBody>
 
