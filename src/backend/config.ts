@@ -27,6 +27,7 @@ export const NEW_USER_NOTIFICATION_TEMPLATE = config?.sendgrid?.new_user_notific
 export const UPDATED_ROLE_NOTIFICATION = config?.sendgrid?.updated_role_notification;
 export const DOCUMENT_DELETION_REQUEST_NOTIFICATION = config?.sendgrid?.document_deletion_request_notification;
 export const DOCUMENT_UPDATE_NOTIFICATION = config?.sendgrid?.document_update_notification;
+export const DOCUMENT_REPORT_NOTIFICATION = config?.sendgrid?.document_report_notification;
 export const REPORT_USER_NOTIFICATION = config?.sendgrid?.report_user_notification;
 export const AUDIO_PRONUNCIATION_DELETION_NOTIFICATION = config?.sendgrid?.audio_pronunciation_deletion_notification;
 export const MEMBER_INVITE = config?.sendgrid?.member_invite;
