@@ -1,5 +1,16 @@
-import { Box, Button, Heading, HStack, Text, useDisclosure, VStack } from '@chakra-ui/react';
-import React, { ReactElement } from 'react';
+import {
+  Alert,
+  AlertDescription,
+  AlertIcon,
+  Box,
+  Button,
+  Heading,
+  HStack,
+  Text,
+  useDisclosure,
+  VStack,
+} from '@chakra-ui/react';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { FiDownloadCloud } from 'react-icons/fi';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import DataEntryFlow from 'src/Core/Dashboard/components/DataEntryFlow';
@@ -10,6 +21,7 @@ import { DataEntryFlowGroup } from 'src/Core/Dashboard/components/utils/DataEntr
 import generateGreetings from 'src/Core/Dashboard/components/utils/generateGreetings';
 import { getDashboardOptions } from 'src/Core/Dashboard/utils/getDashboardOptions';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
+import useProject from 'src/hooks/useProject';
 import useShowSelfIdentify from 'src/hooks/useShowSelfIdentify';
 import { hasAdminOrMergerPermissions, hasPlatformAdminPermissions } from 'src/shared/utils/permissions';
 
@@ -29,10 +41,20 @@ export const DataEntryFlowGroupLabels = {
 };
 
 const ProgressManager = ({ permissions }: { permissions: { permissions?: { role: UserRoles } } }): ReactElement => {
+  const [errorMessage, setErrorMessage] = useState('');
+  const [options, setOptions] = useState([]);
+  const project = useProject();
   const isIgboAPIProject = useIsIgboAPIProject();
   const showSelfIdentify = useShowSelfIdentify();
-  const options = getDashboardOptions({ permissions, isIgboAPIProject, showSelfIdentify });
   const { isOpen, onOpen, onClose } = useDisclosure();
+
+  useEffect(() => {
+    try {
+      setOptions(getDashboardOptions({ project, permissions, isIgboAPIProject, showSelfIdentify }));
+    } catch (err) {
+      setErrorMessage(err.message);
+    }
+  }, []);
 
   return (
     <>
@@ -56,7 +78,12 @@ const ProgressManager = ({ permissions }: { permissions: { permissions?: { role:
         {!hasAdminOrMergerPermissions(permissions?.permissions, true) ? (
           <UserGuideBanner isIgboAPIProject={isIgboAPIProject} />
         ) : null}
-        {options.length ? (
+        {errorMessage ? (
+          <Alert status="error">
+            <AlertIcon />
+            <AlertDescription>{errorMessage}</AlertDescription>
+          </Alert>
+        ) : options.length ? (
           <Box className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4" width="full">
             {options.map((option) => (
               <DataEntryFlow key={option.title} {...option} />

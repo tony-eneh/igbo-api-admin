@@ -14,7 +14,8 @@ import { capitalize } from 'lodash';
 import React, { createElement, useMemo, useRef } from 'react';
 import { MenuItemLink, MenuProps, usePermissions, useToggleSidebar } from 'react-admin';
 import { withRouter } from 'react-router-dom';
-import { getResourceObjects, Resource, ResourceGroup, ResourceGroupLabels } from 'src/App/Resources';
+import { getResourceRoutes } from 'src/App/IgboAPIAdmin';
+import { ResourceGroup, ResourceGroupLabels, SidebarResource } from 'src/App/Resources';
 import UserSection from 'src/Core/Layout/components/Sidebar/components/UserSection';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 import useProject from 'src/hooks/useProject';
@@ -31,14 +32,7 @@ const Menu = ({ onMenuClick }: MenuProps) => {
 
   const [isOpen] = useToggleSidebar();
   const resourceRoutes = useMemo(
-    () =>
-      getResourceObjects(permissions?.permissions ? permissions.permissions : permissions).filter(
-        (resource) =>
-          isIgboAPIProject ||
-          (!isIgboAPIProject &&
-            resource.generalProject &&
-            Boolean(project.types.filter((type) => resource.projectTypes.includes(type)).length)),
-      ),
+    () => getResourceRoutes({ project, permissions: permissions?.permissions || permissions, isIgboAPIProject }),
     [permissions, isIgboAPIProject],
   );
 
@@ -49,7 +43,7 @@ const Menu = ({ onMenuClick }: MenuProps) => {
       }
       finalGroupedRoutes[route.group].push(route);
       return finalGroupedRoutes;
-    }, {} as { [key in ResourceGroup]: Resource[] }),
+    }, {} as { [key in ResourceGroup]: SidebarResource[] }),
   );
 
   return (

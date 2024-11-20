@@ -5,7 +5,8 @@ import OnboardingManager from 'src/App/managers/OnboardingManager';
 import { BillingAccountProvider } from 'src/App/providers/BillingAccountProvider';
 import { ProjectProvider } from 'src/App/providers/ProjectProvider';
 import { UserProjectPermissionProvider } from 'src/App/providers/UserProjectPermissionProvider';
-import { getCustomRouteObjects, getResourceObjects } from 'src/App/Resources';
+import { getCustomRouteObjects, getResourceObjects, SidebarResource } from 'src/App/Resources';
+import { ProjectData } from 'src/backend/controllers/utils/interfaces';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { Dashboard, Error, Layout, Loading } from 'src/Core';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
@@ -15,18 +16,31 @@ import authProvider from 'src/utils/authProvider';
 import dataProvider from 'src/utils/dataProvider';
 import Theme from './Theme';
 
-const Resources = () => {
-  const [permissions, setPermissions] = useState<{ role: UserRoles }>({ role: UserRoles.USER });
-  const project = useProject();
-  const isIgboAPIProject = useIsIgboAPIProject();
-  const rawResources = getResourceObjects(permissions).filter(
+export const getResourceRoutes = ({
+  project,
+  permissions,
+  isIgboAPIProject,
+}: {
+  project: ProjectData;
+  permissions: { role: UserRoles };
+  isIgboAPIProject: boolean;
+}): SidebarResource[] =>
+  getResourceObjects(permissions).filter(
     (resource) =>
       resource.isPublic ||
       isIgboAPIProject ||
       (!isIgboAPIProject &&
         resource.generalProject &&
-        Boolean(project.types.filter((type) => resource.projectTypes.includes(type)).length)),
+        Boolean(
+          !resource.projectTypes.length || project.types.filter((type) => resource.projectTypes.includes(type)).length,
+        )),
   );
+
+const Resources = () => {
+  const [permissions, setPermissions] = useState<{ role: UserRoles }>({ role: UserRoles.USER });
+  const project = useProject();
+  const isIgboAPIProject = useIsIgboAPIProject();
+  const rawResources = getResourceRoutes({ project, isIgboAPIProject, permissions });
 
   const resources = rawResources.map((resource) => <Resource key={resource.name} {...resource} />);
 

@@ -84,7 +84,7 @@ export const ResourceGroupLabels = {
   [ResourceGroup.PLATFORM_ADMIN]: 'Platform admin',
 };
 
-export interface Resource {
+export interface SidebarResource {
   name: string;
   key: string;
   options: { label: string };
@@ -109,7 +109,7 @@ const defaultRoutes = (permissions: { role?: UserRoles }) =>
       exact: true,
       group: ResourceGroup.UNSPECIFIED,
       generalProject: true,
-      projectTypes: Object.values(ProjectType),
+      projectTypes: [],
       isPublic: true,
     },
   ]) || [];
@@ -237,7 +237,7 @@ const platformAdminRoutes = (permissions: { role?: UserRoles }) =>
       icon: () => <FiFolder />,
       group: ResourceGroup.PLATFORM_ADMIN,
       generalProject: true,
-      projectTypes: Object.values(ProjectType),
+      projectTypes: [],
     },
   ]) || [];
 
@@ -252,7 +252,7 @@ const settingsRoutes = (permissions: { role?: UserRoles }) =>
       icon: () => <LuUserCheck />,
       group: ResourceGroup.SETTINGS,
       generalProject: true,
-      projectTypes: Object.values(ProjectType),
+      projectTypes: [],
     },
     {
       name: 'settings',
@@ -262,7 +262,7 @@ const settingsRoutes = (permissions: { role?: UserRoles }) =>
       icon: () => <LuSettings />,
       group: ResourceGroup.SETTINGS,
       generalProject: true,
-      projectTypes: Object.values(ProjectType),
+      projectTypes: [],
     },
     {
       name: 'textImages',
@@ -290,7 +290,7 @@ const settingsRoutes = (permissions: { role?: UserRoles }) =>
     },
   ]) || [];
 
-export const getResourceObjects = (permissions: { role?: UserRoles }): Resource[] => [
+export const getResourceObjects = (permissions: { role?: UserRoles }): SidebarResource[] => [
   ...defaultRoutes(permissions),
   ...getStartedRoutes(permissions),
   ...editorRoutes(permissions),
