@@ -67,12 +67,13 @@ const ProgressManager = ({ permissions }: { permissions: { permissions?: { role:
               Read through your User Guide and start completing tasks.
             </Text>
           </VStack>
-          {hasPlatformAdminPermissions(
-            permissions?.permissions,
-            <Button variant="primary" leftIcon={<FiDownloadCloud />} onClick={onOpen}>
-              Export
-            </Button>,
-          )}
+          {!errorMessage &&
+            hasPlatformAdminPermissions(
+              permissions?.permissions,
+              <Button variant="primary" leftIcon={<FiDownloadCloud />} onClick={onOpen}>
+                Export
+              </Button>,
+            )}
         </HStack>
         <UserRoleBanner permissions={permissions?.permissions} />
         {!hasAdminOrMergerPermissions(permissions?.permissions, true) ? (
