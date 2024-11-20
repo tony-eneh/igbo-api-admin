@@ -4,10 +4,13 @@ export const DEFAULT_BILLING_ACCOUNT = {
   id: '',
   firebaseId: '',
   stripeId: '',
-  productId: '',
   isActive: false,
   cancelAtPeriodEnd: false,
   currentPeriodEnd: 0,
+  productId: '',
+  status: 'incomplete',
+  price: 0,
+  isDiscounted: false,
   triggerRefetch: (): null => null,
 };
 

@@ -1,25 +1,26 @@
-import React, { ReactElement, useEffect, useState } from 'react';
 import {
-  Heading,
-  VStack,
-  Table,
-  Thead,
-  Tbody,
-  Tr,
-  Th,
-  Td,
-  TableContainer,
-  useToast,
-  Box,
   Badge,
+  Box,
+  Heading,
+  Table,
+  TableContainer,
+  Tbody,
+  Td,
+  Th,
+  Thead,
+  Tr,
+  useToast,
+  VStack,
 } from '@chakra-ui/react';
-import { getUserBillingHistory } from 'src/shared/UserAPI';
-import { BillingHistory } from 'src/backend/controllers/utils/interfaces';
 import moment from 'moment';
-import { Spinner } from 'src/shared/primitives';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { BillingHistory } from 'src/backend/controllers/utils/interfaces';
+import StripeProductEnum from 'src/backend/shared/constants/StripeProductEnum';
 import PricingCard from 'src/Core/Pricing/components/PricingCard';
 import pricingOptions from 'src/Core/Pricing/pricingOptions';
 import useBillingAccount from 'src/hooks/useBillingAccount';
+import { Spinner } from 'src/shared/primitives';
+import { getUserBillingHistory } from 'src/shared/UserAPI';
 
 const Billing = (): ReactElement => {
   const [isLoading, setIsLoading] = useState(true);
@@ -54,18 +55,22 @@ const Billing = (): ReactElement => {
         gap={4}
         width="full"
       >
-        {pricingOptions.map(({ title, pricing, subtitle, features, button, productId }) => (
+        {pricingOptions.map(({ title, pricing, subtitle, features, button, productId, isPrimary }) => (
           <PricingCard
             title={title}
             pricing={pricing}
             subtitle={subtitle}
             features={features}
             buttonLabel={button.label}
-            isPrimary
+            isPrimary={isPrimary}
             onClick={button.onClick}
-            isActive={productId === billingAccount.productId && billingAccount.isActive}
+            isActive={
+              (productId === billingAccount.productId && billingAccount.status === 'active') ||
+              (billingAccount.productId === StripeProductEnum.UNSPECIFIED &&
+                productId === StripeProductEnum.UNSPECIFIED)
+            }
             productId={productId}
-            connectBilling
+            connectBilling={billingAccount.status === 'active'}
           />
         ))}
       </Box>

@@ -1,5 +1,4 @@
 import { Badge, Button, HStack, Heading, Text, VStack, chakra } from '@chakra-ui/react';
-import { noop } from 'lodash';
 import moment from 'moment';
 import React, { ReactElement } from 'react';
 import { LuCheckCircle2 } from 'react-icons/lu';
@@ -41,7 +40,7 @@ const PricingCard = ({
   onClick,
   isActive,
   productId,
-  connectBilling = false,
+  connectBilling,
 }: {
   title: string;
   pricing: string;
@@ -55,7 +54,6 @@ const PricingCard = ({
   connectBilling: boolean;
 }): ReactElement => {
   const billingAccount = useBillingAccount();
-  const isBillingAccountActive = billingAccount.isActive;
 
   return (
     <VStack borderRadius="lg" py={12} px={6} borderWidth="1px" borderColor="gray.300" gap={4} alignItems="start">
@@ -90,22 +88,28 @@ const PricingCard = ({
           </Text>
         ))}
       </VStack>
-      {connectBilling ? (
-        <PricingCardButton
-          isPrimary={isPrimary}
-          onClick={() =>
-            productId === StripeProductEnum.PRO && !isActive
-              ? createCheckoutSession(productId)
-              : isBillingAccountActive
-              ? createPortalSession()
-              : noop
-          }
-          isActive={isActive}
-          buttonLabel={isBillingAccountActive ? 'Manage plan' : buttonLabel}
-        />
-      ) : (
-        <PricingCardButton isPrimary={isPrimary} onClick={onClick} isActive={isActive} buttonLabel={buttonLabel} />
-      )}
+      <PricingCardButton
+        isPrimary={isPrimary}
+        onClick={() =>
+          productId === StripeProductEnum.ORGANIZATION
+            ? onClick()
+            : productId === StripeProductEnum.PRO && !isActive
+            ? createCheckoutSession(productId)
+            : connectBilling
+            ? createPortalSession()
+            : onClick()
+        }
+        isActive={isActive}
+        buttonLabel={
+          productId === StripeProductEnum.ORGANIZATION
+            ? buttonLabel
+            : connectBilling
+            ? 'Manage plan'
+            : !connectBilling && productId === StripeProductEnum.UNSPECIFIED
+            ? 'Current plan'
+            : buttonLabel
+        }
+      />
     </VStack>
   );
 };

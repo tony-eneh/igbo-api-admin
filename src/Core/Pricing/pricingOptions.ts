@@ -3,9 +3,9 @@ import StripeProductEnum from 'src/backend/shared/constants/StripeProductEnum';
 
 const pricingOptions = [
   {
-    title: 'Free',
+    title: 'Community',
     pricing: '$0 / month',
-    subtitle: 'Collect open data',
+    subtitle: 'Ideal for anyone who wants to collaboratively collect data',
     productId: StripeProductEnum.UNSPECIFIED,
     features: [
       {
@@ -30,19 +30,19 @@ const pricingOptions = [
     isPrimary: false,
   },
   {
-    title: 'Pro',
+    title: 'Professional',
     pricing: '$60 / month',
-    subtitle: 'Perfect for AI and research teams',
+    subtitle: 'For teams and individuals scaling their data collection pipelines',
     productId: StripeProductEnum.PRO,
     features: [
       {
-        text: '100GB of hosted audio and image data',
+        text: 'Up to 100GB of audio and image data',
       },
       {
-        text: '5 projects',
+        text: 'Up to 5 projects',
       },
       {
-        text: '10 members per project',
+        text: 'Up to 10 members per project',
       },
       {
         text: 'Access to beta features',
@@ -59,7 +59,7 @@ const pricingOptions = [
   {
     title: 'Organization',
     pricing: "Let's talk",
-    subtitle: 'Unlimited access to the platform',
+    subtitle: 'Best suited for well-established, recurring, and high-volume AI projects',
     productId: StripeProductEnum.ORGANIZATION,
     features: [
       {

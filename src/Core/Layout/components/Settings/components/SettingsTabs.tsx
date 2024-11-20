@@ -13,8 +13,7 @@ const SettingTabs = ({
   const [isLoading, setIsLoading] = useState(true);
 
   const handleSelectTab = (tabLabel: string) => {
-    const params = new URLSearchParams(window.location.search);
-    params.set('tab', tabLabel);
+    window.location.hash = window.location.hash.replace(/tab=.*/, `tab=${tabLabel}`);
   };
 
   useEffect(() => {
