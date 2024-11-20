@@ -29,6 +29,7 @@ const RecordSentenceAudio = ({
   const [isComplete, setIsComplete] = useState(false);
   const [exampleIndex, setExampleIndex] = useState(-1);
   const [visitedLastExampleIndex, setVisitedLastExampleIndex] = useState(false);
+  const [isNavigationEnabled, setIsNavigationEnabled] = useState(true);
   const isCompleteEnabled =
     !isUploading && pronunciations.some((pronunciation) => pronunciation) && visitedLastExampleIndex;
   const toast = useToast();
@@ -181,7 +182,11 @@ const RecordSentenceAudio = ({
         <RecorderBase
           path="pronunciation"
           hideTitle
-          onStopRecording={handlePronunciation}
+          onStartRecording={() => setIsNavigationEnabled(false)}
+          onStopRecording={(audioData) => {
+            handlePronunciation(audioData);
+            setIsNavigationEnabled(true);
+          }}
           onResetRecording={handleResetPronunciation}
           audioValue={pronunciations[exampleIndex]}
           toastEnabled={false}
@@ -192,6 +197,7 @@ const RecordSentenceAudio = ({
           onBack={handleBack}
           onNext={handleNext}
           onSkip={handleSkip}
+          isNavigationEnabled={isNavigationEnabled}
           onComplete={handleComplete}
           isCompleteEnabled={isCompleteEnabled}
           isLoading={isLoading}

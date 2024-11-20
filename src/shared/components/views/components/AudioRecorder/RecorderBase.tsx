@@ -1,10 +1,10 @@
+import { Box, chakra, HStack, Text, useToast } from '@chakra-ui/react';
 import React, { ReactElement, useEffect } from 'react';
 import ReactAudioPlayer from 'react-audio-player';
-import { Box, Text, useToast, chakra, HStack } from '@chakra-ui/react';
-import StopButton from 'src/shared/components/views/components/AudioRecorder/components/StopButton';
 import useRecorder from 'src/hooks/useRecorder';
 import RecordButton from 'src/shared/components/views/components/AudioRecorder/components/RecordButton';
 import ResetButton from 'src/shared/components/views/components/AudioRecorder/components/ResetButton';
+import StopButton from 'src/shared/components/views/components/AudioRecorder/components/StopButton';
 import FormHeader from '../FormHeader';
 
 const convertToTime = (seconds) => new Date(seconds * 1000).toISOString().slice(14, 19);
@@ -15,6 +15,7 @@ const RecorderBase = ({
   formTooltip,
   warningMessage,
   hideTitle = false,
+  onStartRecording,
   onStopRecording,
   onResetRecording,
   audioValue,
@@ -26,6 +27,7 @@ const RecorderBase = ({
   formTooltip?: string;
   warningMessage?: string;
   hideTitle?: boolean;
+  onStartRecording: () => void;
   onStopRecording: (audioBlob: string) => void;
   onResetRecording: () => void;
   audioValue?: string;
@@ -67,10 +69,15 @@ const RecorderBase = ({
     }
   }, [audioBlob]);
 
+  const handleOnStartRecording = () => {
+    startRecording();
+    onStartRecording();
+  };
+
   const MinimalRecorderBase = () =>
     !isRecording ? (
       <HStack gap={2}>
-        {showAudioPlayer ? null : <RecordButton onClick={startRecording} path={path} />}
+        {showAudioPlayer ? null : <RecordButton onClick={handleOnStartRecording} path={path} />}
         {showAudioPlayer ? (
           <>
             <ReactAudioPlayer style={{ height: '40px', width: '120px' }} id="audio" src={pronunciationValue} controls />
@@ -106,7 +113,7 @@ const RecorderBase = ({
                 className={`flex flex-row justify-center space-x-3
             ${pronunciationValue ? 'items-start' : 'items-center'}`}
               >
-                <RecordButton onClick={startRecording} path={path} />
+                <RecordButton onClick={handleOnStartRecording} path={path} />
                 {renderStatusLabel()}
                 <ResetButton onClick={onResetRecording} path={path} />
               </Box>

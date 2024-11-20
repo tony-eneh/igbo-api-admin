@@ -42,6 +42,7 @@ const TranslateSentences = ({
   const [isComplete, setIsComplete] = useState(false);
   const [exampleIndex, setExampleIndex] = useState(-1);
   const [visitedLastReviewIndex, setVisitedLastReviewIndex] = useState(false);
+  const [isNavigationEnabled, setIsNavigationEnabled] = useState(true);
   const userProjectPermission = useUserProjectPermission();
   const isCompleteEnabled =
     !isUploading &&
@@ -248,7 +249,11 @@ const TranslateSentences = ({
             <RecorderBase
               path="pronunciations"
               hideTitle
-              onStopRecording={(audioData) => handlePronunciation(audioData, index)}
+              onStartRecording={() => setIsNavigationEnabled(false)}
+              onStopRecording={(audioData) => {
+                handlePronunciation(audioData, index);
+                setIsNavigationEnabled(true);
+              }}
               onResetRecording={() => handleResetPronunciation(index)}
               audioValue={pronunciations[0].audio}
               toastEnabled={false}
@@ -268,6 +273,7 @@ const TranslateSentences = ({
         onBack={handleBack}
         onNext={handleNext}
         onSkip={noop}
+        isNavigationEnabled={isNavigationEnabled}
         onComplete={handleComplete}
         isCompleteEnabled={isCompleteEnabled}
         isLoading={isLoading}

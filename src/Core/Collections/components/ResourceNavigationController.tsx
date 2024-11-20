@@ -1,11 +1,11 @@
-import React, { ReactElement } from 'react';
-import { noop } from 'lodash';
 import { Box, HStack, Text, Tooltip } from '@chakra-ui/react';
+import { noop } from 'lodash';
+import React, { ReactElement } from 'react';
 import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
-import { ActivityButton } from 'src/shared/primitives';
 import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
-import { SentenceVerification } from 'src/Core/Collections/IgboSoundbox/types/SoundboxInterfaces';
 import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
+import { SentenceVerification } from 'src/Core/Collections/IgboSoundbox/types/SoundboxInterfaces';
+import { ActivityButton } from 'src/shared/primitives';
 
 const ResourceNavigationController = ({
   index,
@@ -14,6 +14,7 @@ const ResourceNavigationController = ({
   onSkip,
   onComplete,
   resources,
+  isNavigationEnabled,
   isCompleteEnabled,
   isLoading,
 }: {
@@ -23,6 +24,7 @@ const ResourceNavigationController = ({
   onSkip: () => void;
   onComplete: () => void;
   resources: ExampleSuggestion[] | SentenceVerification[];
+  isNavigationEnabled: boolean;
   isCompleteEnabled: boolean;
   isLoading: boolean;
 }): ReactElement => (
@@ -33,7 +35,7 @@ const ResourceNavigationController = ({
         onClick={index !== 0 ? onBack : noop}
         leftIcon={<LuArrowLeft />}
         aria-label="Previous sentence"
-        isDisabled={index === 0}
+        isDisabled={!isNavigationEnabled || index === 0}
         label="Previous"
       />
       <Text fontFamily="Silka" fontWeight="bold">{`${index + 1} / ${resources.length}`}</Text>
@@ -41,7 +43,7 @@ const ResourceNavigationController = ({
         onClick={!resources[index] ? onSkip : index === resources.length - 1 ? noop : onNext}
         rightIcon={<LuArrowRight />}
         aria-label="Next sentence"
-        isDisabled={index === resources.length - 1}
+        isDisabled={!isNavigationEnabled || index === resources.length - 1}
         label="Next"
       />
     </HStack>
@@ -50,7 +52,7 @@ const ResourceNavigationController = ({
         isLoading={isLoading}
         isClickEnabled={isCompleteEnabled}
         onClick={onComplete}
-        isDisabled={!isCompleteEnabled}
+        isDisabled={!isCompleteEnabled || !isNavigationEnabled}
         aria-label="Complete recordings"
       />
     </Tooltip>
