@@ -198,6 +198,7 @@ const VerifySentenceAudio = ({
           onBack={handleBack}
           onNext={handleNext}
           onSkip={noop}
+          isNavigationEnabled
           onComplete={handleComplete}
           isCompleteEnabled={isCompleteEnabled}
           isLoading={isLoading}
