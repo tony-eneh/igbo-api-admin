@@ -1,9 +1,9 @@
 import React, { ReactElement } from 'react';
-import { List, Datagrid, TextField, Responsive, ListProps } from 'react-admin';
+import { Datagrid, List, ListProps, Responsive, TextField } from 'react-admin';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 import {
-  CompleteExamplePreview,
   ArrayPreview,
+  CompleteExamplePreview,
   ListActions,
   Pagination,
   Select,
@@ -27,7 +27,7 @@ const ExampleList = (props: ListProps): ReactElement => {
         small={
           <Datagrid>
             <Select collection={Collection.EXAMPLES} permissions={permissions} />
-            {isIgboAPIProject ? <CompleteExamplePreview label="Example Status" /> : null}
+            {isIgboAPIProject ? <CompleteExamplePreview label="Sentence Status" /> : null}
             <TextField label="Source" source="source.text" />
             <TextField label="Destination" source="translations.0.text" />
           </Datagrid>
@@ -35,7 +35,7 @@ const ExampleList = (props: ListProps): ReactElement => {
         medium={
           <Datagrid>
             <Select collection={Collection.EXAMPLES} permissions={permissions} />
-            {isIgboAPIProject ? <CompleteExamplePreview label="Example Status" /> : null}
+            {isIgboAPIProject ? <CompleteExamplePreview label="Sentence Status" /> : null}
             {isIgboAPIProject ? <StyleField label="Style" source="style" /> : null}
             <TextField label="Source" source="source.text" />
             <TextField label="Destination" source="translations.0.text" />

@@ -1,14 +1,14 @@
 import React from 'react';
-import { List, Datagrid, TextField, FunctionField, Responsive, ListProps } from 'react-admin';
+import { Datagrid, FunctionField, List, ListProps, Responsive, TextField } from 'react-admin';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
 import {
-  CompleteExamplePreview,
-  BulkSuggestionActions,
-  Select,
   ArrayPreview,
-  ReviewPreview,
+  BulkSuggestionActions,
+  CompleteExamplePreview,
   ListActions,
   Pagination,
+  ReviewPreview,
+  Select,
   SourceField,
 } from 'src/shared/components';
 import Collection from 'src/shared/constants/Collection';
@@ -32,7 +32,7 @@ const ExampleSuggestionList = (props: ListProps): React.ReactElement => {
         small={
           <Datagrid>
             <Select collection={Collection.EXAMPLES} permissions={permissions} />
-            {isIgboAPIProject ? <CompleteExamplePreview label="Example Status" /> : null}
+            {isIgboAPIProject ? <CompleteExamplePreview label="Sentence Status" /> : null}
             <ReviewPreview label="You Reviewed" />
             <TextField label="Source" source="source.text" />
             <TextField label="Destination" source="translations.0.text" />

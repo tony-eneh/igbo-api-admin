@@ -35,12 +35,12 @@ export default async (
           });
       });
     }
-    return resolve(source.pronunciations[0]?.audio?.startsWith('https://'));
+    return resolve(Boolean(source.pronunciations[0]?.audio?.startsWith('https://')));
   });
 
   const sufficientExampleRequirements = compact([
     !source?.text && 'Source text is needed',
-    !translations?.[0].text && 'Translation text is needed',
+    !translations?.[0]?.text && 'Translation text is needed',
     !associatedWords.length && 'At least one associated word is needed',
     archived && 'Sentence must not be archived',
   ]);
