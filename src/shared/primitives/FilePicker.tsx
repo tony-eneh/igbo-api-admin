@@ -1,7 +1,7 @@
-import React, { ReactElement, useEffect, useState, useRef } from 'react';
-import { compact } from 'lodash';
-import { Box, Text, chakra, Image } from '@chakra-ui/react';
+import { Box, chakra, Image, Text } from '@chakra-ui/react';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
+import { compact, noop } from 'lodash';
+import React, { ReactElement, useEffect, useRef, useState } from 'react';
 import ReactPlayer from 'react-player';
 import { FileDataType } from 'src/Core/Collections/TextImages/types';
 
@@ -9,6 +9,8 @@ const ACCEPT_TYPE = {
   image: 'image/png,image/jpg,image/jpeg',
   media: 'video/wav,video/mp4,audio/wav,audio/mp3',
   text: 'text/plain',
+  csv: '.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel',
+  json: '.json,application/json',
 };
 
 const getBase64 = (file): Promise<string> =>
@@ -49,7 +51,7 @@ const FilePicker = ({
   title,
   onFileSelect,
   seekTime,
-  name,
+  name = 'file_picker',
   type,
   register = () => ({}),
   errors = {},
@@ -57,19 +59,23 @@ const FilePicker = ({
   fileLimit = 1,
   showFileName = true,
   className = '',
+  clearFilePickerSignal = false,
+  setClearFilePickerSignal = noop,
 }: {
   url?: string;
   title?: string;
   onFileSelect: (value: any) => void;
   seekTime?: number;
   register?: (value: string) => any;
-  name: string;
-  type: 'image' | 'media' | 'text';
+  name?: string;
+  type: 'image' | 'media' | 'text' | 'csv' | 'json';
   errors?: Record<string, unknown>;
   multiple?: boolean;
   fileLimit?: number;
   showFileName?: boolean;
   className?: string;
+  clearFilePickerSignal?: boolean;
+  setClearFilePickerSignal?: (value: boolean) => void;
 }): ReactElement => {
   const [localFile, setLocalFile] = useState<File>(null);
   const [localFilePath, setLocalFilePath] = useState<string>(null);
@@ -136,6 +142,14 @@ const FilePicker = ({
     }
   }, [seekTime]);
 
+  useEffect(() => {
+    if (clearFilePickerSignal) {
+      setLocalFile(null);
+      setLocalFilePath('');
+      setClearFilePickerSignal(false);
+    }
+  }, [clearFilePickerSignal]);
+
   const isFilePresent = url || localFile;
   return (
     <Box
@@ -182,9 +196,11 @@ const FilePicker = ({
               <Image src={url || localFilePath} maxWidth="580px" width="full" />
               {showFileName ? <FileName fileName={title || localFile.name} /> : null}
             </>
-          ) : isFilePresent && type === 'text' ? (
+          ) : isFilePresent && (type === 'text' || type === 'json' || type === 'csv') ? (
             <Box backgroundColor="gray.100" p={4} borderRadius="md" width="full">
-              <Text fontWeight="bold">{localFile.name}</Text>
+              <Text fontWeight="bold" fontFamily="heading">
+                {localFile.name}
+              </Text>
             </Box>
           ) : (
             <Box className="space-y-4 flex flex-col justify-center items-center">

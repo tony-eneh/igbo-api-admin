@@ -1,5 +1,5 @@
 module.exports = {
-  displayName: 'igbo-api-admin',
+  displayName: 'sabbi',
   testTimeout: 20000,
   moduleFileExtensions: ['tsx', 'ts', 'js', 'jsx', 'json', 'html'],
   coverageDirectory: '../../coverage/apps/functions',

@@ -1,15 +1,15 @@
-import React, { ReactElement } from 'react';
 import {
   Accordion,
-  AccordionItem,
   AccordionButton,
-  AccordionPanel,
   AccordionIcon,
+  AccordionItem,
+  AccordionPanel,
   Box,
   Text,
   Tooltip,
-  chakra,
 } from '@chakra-ui/react';
+import pluralize from 'pluralize';
+import React, { ReactElement } from 'react';
 import { LuCheck, LuX } from 'react-icons/lu';
 import type StatusType from './StatusType';
 
@@ -39,16 +39,12 @@ const UploadStatus = ({ statuses, index }: { statuses: StatusType[]; index: numb
           </Tooltip>
           <AccordionPanel>
             <Text color="green" fontWeight="bold">
-              <chakra.span mr={3}>
-                <LuCheck color="green" boxSize={4} />
-              </chakra.span>
-              {`${successCount} Succeeded`}
+              <LuCheck color="green" className="mr-1 inline" />
+              {`${successCount} Uploaded ${pluralize('sentence', successCount)}`}
             </Text>
             <Text color="red" fontWeight="bold">
-              <chakra.span mr={3}>
-                <LuX color="red" boxSize={4} />
-              </chakra.span>
-              {`${failureCount} Failed`}
+              <LuX color="red" className="mr-1 inline" />
+              {`${failureCount} Duplicated ${pluralize('sentence', failureCount)} not uploaded`}
             </Text>
           </AccordionPanel>
         </AccordionItem>

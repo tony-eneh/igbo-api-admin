@@ -1,16 +1,16 @@
-import React, { ReactElement, useEffect, useState } from 'react';
+import { Link, useToast } from '@chakra-ui/react';
 import { has, startCase } from 'lodash';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { useRefresh } from 'react-admin';
 import { connect } from 'react-redux';
 import { push } from 'react-router-redux';
-import { Link, useToast } from '@chakra-ui/react';
-import { useRefresh } from 'react-admin';
 import useFirebaseUid from 'src/hooks/useFirebaseUid';
 import ActionTypes from 'src/shared/constants/ActionTypes';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
 import ConfirmModal from '../ConfirmModal';
-import { ConfirmationButtonInterface } from './ConfirmationInterface';
 import { approveRecord, denyRecord, mergeRecord } from '../UpdateRecord';
+import { ConfirmationButtonInterface } from './ConfirmationInterface';
 import InputIdForm from './InputIdForm';
 import InputNoteForm from './InputNoteForm';
 
@@ -129,7 +129,7 @@ const Confirmation = ({
         setIsLoading(false);
         toast({
           title: 'Error',
-          description: `Error: ${error?.response?.data?.error || error.message}`,
+          description: `${error?.response?.data?.error || error.message}`,
           status: 'error',
           duration: 4000,
           isClosable: true,
