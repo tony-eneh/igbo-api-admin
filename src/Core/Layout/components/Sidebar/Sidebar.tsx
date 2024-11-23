@@ -1,10 +1,10 @@
-import React, { ReactElement } from 'react';
-import { get } from 'lodash';
-import { useDispatch, useSelector } from 'react-redux';
-import { Drawer, useMediaQuery, Theme } from '@material-ui/core';
+import { Drawer, Theme, useMediaQuery } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
-import { setSidebarVisibility, ReduxState, useLocale } from 'ra-core';
+import { get } from 'lodash';
+import { ReduxState, setSidebarVisibility, useLocale } from 'ra-core';
+import React, { ReactElement } from 'react';
 import { SidebarProps } from 'react-admin';
+import { useDispatch, useSelector } from 'react-redux';
 
 const useStyles = makeStyles(
   (theme) => ({

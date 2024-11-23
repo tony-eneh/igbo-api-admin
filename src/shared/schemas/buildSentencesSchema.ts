@@ -7,5 +7,14 @@ export const bulkSentencesSchema = Joi.array().items(
       language: Joi.alternatives(...Object.values(LanguageEnum)),
       text: Joi.string().required(),
     },
+    translations: Joi.array()
+      .min(0)
+      .items(
+        Joi.object({
+          language: Joi.alternatives(...Object.values(LanguageEnum)),
+          text: Joi.string().required(),
+        }),
+      )
+      .optional(),
   }),
 );

@@ -1,7 +1,6 @@
-import compact from 'lodash/compact';
 import { Record } from 'react-admin';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { useCallable } from 'src/hooks/useCallable';
 import {
@@ -199,25 +198,32 @@ export default {
       onProgressSuccess,
       onProgressFailure,
     }: {
-      data: { file: ExampleClientData[]; text: string; language: LanguageEnum; isExample: boolean };
+      data: { sentences: Pick<ExampleClientData, 'source' | 'translations'>[]; isExample?: boolean };
       onProgressSuccess: (value: any) => any;
       onProgressFailure: (value: any) => any;
     }): Promise<any> => {
-      const { text, language, isExample } = data;
-      const trimmedTextareaValue = text.trim();
-      const separatedSentences = compact(trimmedTextareaValue.split(/\n/));
+      const { sentences, isExample = false } = data;
 
-      if (!language) {
-        throw new Error('A language is required.');
+      if (
+        sentences.some(
+          ({ source, translations }) => !source.language || translations.some((translation) => !translation.language),
+        )
+      ) {
+        throw new Error('A language is required for all sentences.');
+      }
+
+      if (
+        sentences.some(
+          ({ source, translations }) =>
+            !LanguageLabels[source.language]?.value ||
+            translations.some((translation) => !LanguageLabels[translation.language]?.value),
+        )
+      ) {
+        throw new Error('An unsupported language was specified. Please request for the language to be supported.');
       }
 
       // Combines the data from both the uploaded file and text area input
-      const payload = separatedSentences.map((sentenceText) => ({
-        source: {
-          language,
-          text: sentenceText.trim(),
-        },
-      }));
+      const payload = sentences;
 
       bulkSentencesSchema.validate(payload);
       await bulkUploadExampleSuggestions({ sentences: payload, isExample }, onProgressSuccess, onProgressFailure);

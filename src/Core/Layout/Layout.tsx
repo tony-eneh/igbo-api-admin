@@ -1,26 +1,26 @@
+import { ThemeOptions } from '@material-ui/core';
+import { createStyles, withStyles } from '@material-ui/core/styles';
+import { ThemeProvider } from '@material-ui/styles';
+import classnames from 'classnames';
+import compose from 'lodash/flowRight';
+import { CoreLayoutProps } from 'ra-core';
 import React, {
   Component,
+  ComponentType,
+  ErrorInfo,
+  HtmlHTMLAttributes,
+  ReactElement,
   createElement,
   useEffect,
   useRef,
   useState,
-  ErrorInfo,
-  ReactElement,
-  ComponentType,
-  HtmlHTMLAttributes,
 } from 'react';
-import { connect } from 'react-redux';
-import classnames from 'classnames';
 import { SkipNavigationButton, createMuiTheme, defaultTheme } from 'react-admin';
+import { connect } from 'react-redux';
 import { RouteComponentProps, withRouter } from 'react-router-dom';
-import { withStyles, createStyles } from '@material-ui/core/styles';
-import { ThemeProvider } from '@material-ui/styles';
-import { ThemeOptions } from '@material-ui/core';
-import { CoreLayoutProps } from 'ra-core';
-import compose from 'lodash/flowRight';
 import Menu from 'src/App/Menu';
-import Sidebar from 'src/Core/Layout/components/Sidebar';
 import DefaultError from 'src/Core/Error';
+import Sidebar from 'src/Core/Layout/components/Sidebar';
 import Toast from 'src/Core/Layout/components/Toast';
 import AppBar from './components/AppBar';
 
@@ -128,7 +128,7 @@ class LayoutWithoutTheme extends Component<LayoutWithoutThemeProps, LayoutState>
               })}
               <div id="main-content" className={classes.content}>
                 {createElement(appBar, { title, open, logout })}
-                <div id="main-content-wrapper">
+                <div id="main-content-wrapper" style={{ height: '100%' }}>
                   {hasError ? <ErrorComponent error={error} errorInfo={errorInfo} title={title} /> : children}
                 </div>
               </div>

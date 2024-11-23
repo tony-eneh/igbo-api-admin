@@ -64,6 +64,10 @@ main,
   @apply text-white;
 }
 
+.chakra-collapse[style*='height: auto'] {
+  overflow: initial !important;
+}
+
 .akagu {
   font-family: 'Akagu_2023', 'sans-serif' !important;
   @apply text-green-800;

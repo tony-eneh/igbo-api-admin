@@ -37,7 +37,7 @@ export const getEditingOptions = ({ isIgboAPIProject }: { isIgboAPIProject: bool
       title: 'Create a New Sentence Draft',
       subtitle: 'Create a new example Igbo sentence. Each sentence includes Igbo and English.',
       hash: `#/exampleSuggestions/${Views.CREATE}`,
-      buttonLabel: 'Create example sentence',
+      buttonLabel: 'Create sentence',
       group: DataEntryFlowGroup.CREATE_DATA,
     },
     {
@@ -64,7 +64,7 @@ export const getEditingOptions = ({ isIgboAPIProject }: { isIgboAPIProject: bool
       title: 'Edit an Existing Sentence',
       subtitle: 'See a mistake in a translation? Want to add more metadata? Search for a sentence and edit it.',
       hash: `#/examples/${Views.LIST}`,
-      buttonLabel: 'Search for example sentence',
+      buttonLabel: 'Search for sentence',
       group: DataEntryFlowGroup.EDIT_DATA,
     },
     {

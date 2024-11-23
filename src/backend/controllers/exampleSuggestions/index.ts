@@ -30,7 +30,6 @@ import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { wordSchema } from 'src/backend/models/Word';
 import { wordSuggestionSchema } from 'src/backend/models/WordSuggestion';
 import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 
@@ -233,7 +232,7 @@ export const postBulkUploadExampleSuggestions = async (
       'ExampleSuggestion',
       exampleSuggestionSchema,
     );
-    const data: { source: { text: string; language: LanguageEnum } }[] = body;
+    const data: Pick<Interfaces.ExampleClientData, 'source' | 'translations'>[] = body;
 
     const rawClientSentences = data.map(({ source }) => source.text);
     const existingExampleSuggestions = await ExampleSuggestion.find({
@@ -268,7 +267,7 @@ export const postBulkUploadExampleSuggestions = async (
       result.push({
         success: false,
         message: 'There is an example suggestion with identical Igbo text',
-        meta: { sentenceData: { text: source.text } },
+        meta: { sentenceData: source.text },
       });
     });
 
