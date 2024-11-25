@@ -21,6 +21,10 @@ const LanguageLabels = {
     value: LanguageEnum.YORUBA,
     label: 'Yoruba',
   },
+  [LanguageEnum.ZULU]: {
+    value: LanguageEnum.ZULU,
+    label: 'Zulu',
+  }
 };
 
 export default LanguageLabels;
