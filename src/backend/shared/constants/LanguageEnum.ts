@@ -5,6 +5,7 @@ enum LanguageEnum {
   HAUSA = 'hau',
   IGBO = 'ibo',
   YORUBA = 'yor',
+  ZULU = 'zul',
 }
 
 export default LanguageEnum;
