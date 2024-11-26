@@ -196,7 +196,7 @@ const VerifyTranscribedAudio = ({
     <EmptyExamples recording setIsDirty={setIsDirty} />
   ) : isComplete ? (
     <Completed
-      type={ProjectType.TEXT_AUDIO_ANNOTATION}
+      type={ProjectType.AUDIO_TRANSCRIPTION}
       isVerifying={false}
       setIsComplete={setIsComplete}
       setIsDirty={setIsDirty}

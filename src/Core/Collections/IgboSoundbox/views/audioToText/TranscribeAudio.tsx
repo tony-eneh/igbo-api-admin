@@ -194,7 +194,7 @@ const TranscribeAudio = ({
       >
         <Input
           placeholder="Audio transcription"
-          defaultValue={transcriptions[exampleIndex]?.transcription || ''}
+          value={transcriptions[exampleIndex]?.transcription || ''}
           onChange={(e) => handleTranscriptionText(e.target.value, exampleIndex)}
         />
       </HStack>

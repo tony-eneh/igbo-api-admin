@@ -356,11 +356,8 @@ export const searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery = ({
   origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH };
   'source.language': { $in: LanguageEnum[] };
   'source.text': { $ne: string };
-  source: {
-    $elemMatch: {
-      $and: [{ approvals: { $nin: [string] } }, { denials: { $nin: [string] } }];
-    };
-  };
+  'source.approvals': { $nin: [string] };
+  'source.denials': { $nin: [string] };
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -369,11 +366,8 @@ export const searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery = ({
   'source.language': { $in: languages },
   'source.text': { $ne: '' },
   // Returns an example where the user hasn't approved or denied an audio pronunciation
-  source: {
-    $elemMatch: {
-      $and: [{ approvals: { $nin: [uid] } }, { denials: { $nin: [uid] } }],
-    },
-  },
+  'source.approvals': { $nin: [uid] },
+  'source.denials': { $nin: [uid] },
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 

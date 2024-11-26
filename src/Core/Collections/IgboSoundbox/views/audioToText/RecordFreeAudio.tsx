@@ -1,7 +1,7 @@
 import { Box, Button, Heading, HStack, Text, Tooltip, useToast, VStack } from '@chakra-ui/react';
 import { compact, noop } from 'lodash';
 import pluralize from 'pluralize';
-import React, { ReactElement, useState } from 'react';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { LuPlus, LuTrash2 } from 'react-icons/lu';
 import Select from 'react-select';
@@ -107,9 +107,15 @@ const RecordFreeAudio = ({
     }
   };
 
+  useEffect(() => {
+    if (!isComplete) {
+      setValue('examples', []);
+    }
+  }, [isComplete]);
+
   return !isComplete ? (
     <VStack gap={4} justifyContent="space-between" p={6} flex={1}>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)} className="h-full flex flex-col justify-between">
         <Box className="flex flex-col justify-center items-center space-y-4">
           <Heading as="h1" textAlign="center" fontSize="2xl" color="gray.600">
             Record or upload audio
@@ -153,7 +159,12 @@ const RecordFreeAudio = ({
                         />
                       )}
                     />
-                    <Button leftIcon={<LuTrash2 />} onClick={() => remove(exampleIndex)} width="full">
+                    <Button
+                      leftIcon={<LuTrash2 />}
+                      onClick={() => remove(exampleIndex)}
+                      width="full"
+                      isDisabled={!isNavigationEnabled}
+                    >
                       Delete
                     </Button>
                   </VStack>

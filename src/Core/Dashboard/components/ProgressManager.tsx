@@ -88,7 +88,7 @@ const ProgressManager = ({ permissions }: { permissions: { permissions?: { role:
           <VStack width="full" gap={8}>
             {options.map(({ title, description, options }) => (
               <VStack key={title} width="full" alignItems="start">
-                <VStack alignItems="start" width={{ base: 'full', lg: '50%' }}>
+                <VStack alignItems="start" width={{ base: 'full', md: '75%', lg: '50%' }}>
                   <Heading as="h2">{title}</Heading>
                   <Text>{description}</Text>
                 </VStack>
