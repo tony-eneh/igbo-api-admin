@@ -20,9 +20,9 @@ import {
 import { Card } from 'src/shared/primitives';
 import Spinner from 'src/shared/primitives/Spinner';
 import { v4 as uuid } from 'uuid';
-import Completed from '../components/Completed';
-import EmptyExamples from './EmptyExamples';
-import { SentenceTranslation, SentenceTranslationPayload } from './types/SoundboxInterfaces';
+import Completed from '../../../components/Completed';
+import EmptyExamples from '../../EmptyExamples';
+import { SentenceTranslation, SentenceTranslationPayload } from '../../types/SoundboxInterfaces';
 
 const DEFAULT_CURRENT_EXAMPLE = {
   id: '',
@@ -190,7 +190,7 @@ const TranslateSentences = ({
   }, [isComplete]);
 
   useEffect(() => {
-    if (exampleIndex + 1 === examples?.length - 1) {
+    if (exampleIndex >= examples?.length - 1) {
       setVisitedLastReviewIndex(true);
     }
   }, [exampleIndex, examples]);

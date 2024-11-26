@@ -42,7 +42,8 @@ const useRecorder = (): [string, boolean, () => void, () => void, number] => {
         });
         try {
           wave.fromStream(stream, 'canvas', {
-            colors: ['#777777'],
+            stroke: 1,
+            colors: ['#000'],
           });
           wave.fromElement('audio', 'canvas');
         } catch (err) {

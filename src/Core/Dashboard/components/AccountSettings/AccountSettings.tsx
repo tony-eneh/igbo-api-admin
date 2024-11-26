@@ -1,16 +1,17 @@
-import React, { ReactElement, useState } from 'react';
 import { useToast } from '@chakra-ui/react';
+import { compact, flow, pick } from 'lodash';
+import React, { ReactElement, useState } from 'react';
 import Select from 'react-select';
-import { assign, compact, pick, flow } from 'lodash';
 // import DatePicker from 'react-date-picker';
 import { UserProfile } from 'src/backend/controllers/utils/interfaces';
-import SettingsLayout from 'src/Core/components/SettingsLayout';
-import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import Gender from 'src/backend/shared/constants/Gender';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import GenderEnum from 'src/backend/shared/constants/GenderEnum';
-import { updateUserProfile } from 'src/shared/UserAPI';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
+import SettingsLayout from 'src/Core/components/SettingsLayout';
 import { putUserProjectPermission } from 'src/shared/ProjectAPI';
+import { updateUserProfile } from 'src/shared/UserAPI';
+import { transformGender, transformLanguages } from 'src/shared/utils/form/tranformers';
 
 // <DatePicker onChange={setBirthday} value={birthday} />
 
@@ -58,11 +59,6 @@ const AccountSettings = ({ user, triggerRefetch }: { user: UserProfile; triggerR
       ),
     },
   ];
-
-  const transformGender = (data) => assign(data, { gender: data.gender?.value || GenderEnum.UNSPECIFIED });
-
-  const transformLanguages = (data) =>
-    assign(data, { languages: (data?.languages || []).map((language) => language.value || LanguageEnum.UNSPECIFIED) });
 
   const cleanedDataPipeline = flow([transformGender, transformLanguages]);
 

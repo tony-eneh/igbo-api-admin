@@ -1,6 +1,6 @@
-import React, { ReactElement } from 'react';
-import { noop } from 'lodash';
 import { Button } from '@chakra-ui/react';
+import { noop } from 'lodash';
+import React, { ReactElement } from 'react';
 import { LuSend } from 'react-icons/lu';
 
 const SubmitBatchButton = ({
@@ -19,6 +19,7 @@ const SubmitBatchButton = ({
   <Button
     onClick={isLoading ? noop : isClickEnabled ? onClick : noop}
     variant="primary"
+    type="submit"
     aria-label={ariaLabel}
     isDisabled={isDisabled}
     isLoading={isLoading}

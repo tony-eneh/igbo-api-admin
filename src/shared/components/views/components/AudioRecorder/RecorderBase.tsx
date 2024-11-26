@@ -1,4 +1,4 @@
-import { Box, chakra, HStack, Text, useToast } from '@chakra-ui/react';
+import { Badge, Box, HStack, Text, useBreakpointValue, useToast } from '@chakra-ui/react';
 import React, { ReactElement, useEffect } from 'react';
 import ReactAudioPlayer from 'react-audio-player';
 import useRecorder from 'src/hooks/useRecorder';
@@ -38,6 +38,12 @@ const RecorderBase = ({
   const toast = useToast();
   const pronunciationValue = typeof audioValue === 'string' ? audioValue : audioBlob;
   const showAudioPlayer = pronunciationValue && !isRecording;
+  const audioPlayerWidth = useBreakpointValue({
+    base: '150px',
+    md: 'var(--chakra-sizes-md)',
+    lg: 'var(--chakra-sizes-lg)',
+    xl: 'var(--chakra-sizes-xl)',
+  });
 
   const shouldRenderNewPronunciationLabel = () => pronunciationValue && pronunciationValue.startsWith('data');
 
@@ -45,10 +51,25 @@ const RecorderBase = ({
     <Box className="text-center flex flex-row justify-center" data-test={`${path}-audio-playback-container`}>
       {showAudioPlayer ? (
         <>
-          <Box className="flex flex-col justify-center items-center" data-test={`${path}-audio-playback`}>
-            <ReactAudioPlayer style={{ height: '40px', width: '150px' }} id="audio" src={pronunciationValue} controls />
-          </Box>
+          <HStack alignItems="center" justifyContent="start" data-test={`${path}-audio-playback`}>
+            <ReactAudioPlayer
+              style={{ height: '40px', width: audioPlayerWidth }}
+              id="audio"
+              src={pronunciationValue}
+              controls
+            />
+          </HStack>
         </>
+      ) : !pronunciationValue && !isRecording ? (
+        <HStack
+          height="40px"
+          width={audioPlayerWidth}
+          backgroundColor="white"
+          justifyContent="center"
+          alignItems="center"
+        >
+          <Badge colorScheme="gray">No recorded audio</Badge>
+        </HStack>
       ) : null}
     </Box>
   );
@@ -88,7 +109,7 @@ const RecorderBase = ({
     ) : (
       <>
         <StopButton onClick={stopRecording} path={path} />
-        <canvas id="canvas" height={20} width={70} />
+        <canvas id="canvas" height={20} style={{ width: audioPlayerWidth }} />
         <Box style={{ fontFamily: 'monospace' }}>{convertToTime(recordingDuration)}</Box>
       </>
     );
@@ -102,45 +123,41 @@ const RecorderBase = ({
         data-test="word-pronunciation-input-container"
         width="full"
         className="flex flex-col justify-center items-center rounded"
-        backgroundColor="gray.200"
+        borderWidth="2px"
+        borderColor="gray.300"
+        backgroundColor="white"
         borderRadius="md"
         p={3}
       >
-        <Box className="flex flex-col justify-center items-center w-full lg:space-x-4">
+        <HStack alignItems="center" justifyContent="start" gap={4}>
           {!isRecording ? (
             <Box className="flex flex-col justify-center items-center space-y-1">
-              <Box
-                className={`flex flex-row justify-center space-x-3
-            ${pronunciationValue ? 'items-start' : 'items-center'}`}
-              >
+              <HStack alignItems="center" gap={4}>
                 <RecordButton onClick={handleOnStartRecording} path={path} />
                 {renderStatusLabel()}
                 <ResetButton onClick={onResetRecording} path={path} />
-              </Box>
-              {!pronunciationValue && !isRecording ? (
-                <chakra.span className="italic" fontFamily="Silka" fontSize="sm" color="gray.700">
-                  No audio pronunciation
-                </chakra.span>
-              ) : null}
-              {shouldRenderNewPronunciationLabel() ? (
-                <chakra.span className="mt-2" fontFamily="Silka" fontSize="sm" color="green.700">
-                  New pronunciation recorded
-                </chakra.span>
-              ) : null}
+              </HStack>
+              <Badge
+                colorScheme="green"
+                visibility={shouldRenderNewPronunciationLabel() ? 'visible' : 'hidden'}
+                pointerEvents={shouldRenderNewPronunciationLabel() ? 'auto' : 'none'}
+              >
+                New recorded audio
+              </Badge>
             </Box>
           ) : (
             <Box>
               <Box className="flex flex-row justify-center items-center space-x-3">
                 <StopButton onClick={stopRecording} path={path} />
-                <canvas id="canvas" height={20} width={100} />
-                <Box style={{ fontFamily: 'monospace' }} className="w-full flex flex-row justify-center items-center">
+                <canvas id="canvas" height={20} style={{ width: audioPlayerWidth }} />
+                <Box style={{ fontFamily: 'monospace' }} className="flex flex-row justify-center items-center">
                   {convertToTime(recordingDuration)}
                 </Box>
               </Box>
               {renderStatusLabel()}
             </Box>
           )}
-        </Box>
+        </HStack>
         {warningMessage ? (
           <Box mt={2} p={2} backgroundColor="yellow.100" borderRadius="md" data-test="audio-recording-warning-message">
             <Text color="yellow.700" fontSize="sm">

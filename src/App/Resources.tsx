@@ -142,7 +142,7 @@ const editorRoutes = (permissions: { role?: UserRoles }) =>
       icon: () => <FiBookOpen />,
       group: ResourceGroup.LEXICAL,
       generalProject: true,
-      projectTypes: [ProjectType.TEXT_AUDIO_ANNOTATION, ProjectType.TRANSLATION],
+      projectTypes: [ProjectType.AUDIO_TRANSCRIPTION, ProjectType.TEXT_AUDIO_ANNOTATION, ProjectType.TRANSLATION],
     },
     {
       name: 'nsibidiCharacters',
@@ -189,7 +189,7 @@ const editorRoutes = (permissions: { role?: UserRoles }) =>
       icon: () => <LuFileEdit />,
       group: ResourceGroup.DATA_COLLECTION,
       generalProject: true,
-      projectTypes: [ProjectType.TEXT_AUDIO_ANNOTATION, ProjectType.TRANSLATION],
+      projectTypes: [ProjectType.AUDIO_TRANSCRIPTION, ProjectType.TEXT_AUDIO_ANNOTATION, ProjectType.TRANSLATION],
     },
     {
       name: 'corpusSuggestions',

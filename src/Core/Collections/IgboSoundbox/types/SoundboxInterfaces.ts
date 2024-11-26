@@ -11,6 +11,11 @@ export interface SentenceTranslationVerification {
   reviews: { [translationId: string]: ReviewActions };
 }
 
+export interface SentenceTranscriptionVerification {
+  id: string;
+  review: ReviewActions;
+}
+
 export interface SentenceTranslationVerificationPayload {
   id: string;
   translations: { id: string; review: ReviewActions }[];

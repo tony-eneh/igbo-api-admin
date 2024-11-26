@@ -1,15 +1,18 @@
-import React, { useState, ReactElement, useEffect } from 'react';
 import { Hide } from '@chakra-ui/react';
 import queryString from 'query-string';
-import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
-import useBeforeWindowUnload from 'src/hooks/useBeforeWindowUnload';
+import React, { ReactElement, useEffect, useState } from 'react';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
+import RecordFreeAudio from 'src/Core/Collections/IgboSoundbox/views/audioToText/RecordFreeAudio';
+import TranscribeAudio from 'src/Core/Collections/IgboSoundbox/views/audioToText/TranscribeAudio';
+import VerifyTranscribedAudio from 'src/Core/Collections/IgboSoundbox/views/audioToText/VerifyTranscribedAudio';
+import useBeforeWindowUnload from 'src/hooks/useBeforeWindowUnload';
 import useProject from 'src/hooks/useProject';
-import RecordSentenceAudio from './RecordSentenceAudio';
-import VerifySentenceAudio from './VerifySentenceAudio';
-import TranslateSentences from './TranslateSentences';
-import VerifyTranslateSentences from './VerifyTranslateSentences';
+import IgboSoundboxViews from 'src/shared/constants/IgboSoundboxViews';
 import IgboSoundboxNavbar from './components/Navbar';
+import RecordSentenceAudio from './views/textToAudio/RecordSentenceAudio';
+import VerifySentenceAudio from './views/textToAudio/VerifySentenceAudio';
+import TranslateSentences from './views/translation/TranslateSentences';
+import VerifyTranslateSentences from './views/translation/VerifyTranslateSentences';
 
 const redirectHome = () => {
   window.location.href = '#/';
@@ -41,6 +44,7 @@ const IgboSoundboxRoute = ({
 };
 
 const routes = [
+  // Text-to-Audio
   {
     Component: RecordSentenceAudio,
     view: IgboSoundboxViews.RECORD,
@@ -51,6 +55,7 @@ const routes = [
     view: IgboSoundboxViews.VERIFY,
     projectType: ProjectType.TEXT_AUDIO_ANNOTATION,
   },
+  // Translation
   {
     Component: TranslateSentences,
     view: IgboSoundboxViews.TRANSLATE,
@@ -60,6 +65,22 @@ const routes = [
     Component: VerifyTranslateSentences,
     view: IgboSoundboxViews.TRANSLATE_VERIFY,
     projectType: ProjectType.TRANSLATION,
+  },
+  // Audio-to-Text
+  {
+    Component: RecordFreeAudio,
+    view: IgboSoundboxViews.TRANSCRIBE_AUDIO,
+    projectType: ProjectType.AUDIO_TRANSCRIPTION,
+  },
+  {
+    Component: TranscribeAudio,
+    view: IgboSoundboxViews.TRANSCRIBE_TEXT,
+    projectType: ProjectType.AUDIO_TRANSCRIPTION,
+  },
+  {
+    Component: VerifyTranscribedAudio,
+    view: IgboSoundboxViews.TRANSCRIBE_VERIFY,
+    projectType: ProjectType.AUDIO_TRANSCRIPTION,
   },
 ];
 

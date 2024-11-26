@@ -1,17 +1,24 @@
 /* API for the Data Collection for IgboSpeech */
-import { BULK_UPLOAD_LIMIT } from 'src/Core/constants';
-import ReviewActions from 'src/backend/shared/constants/ReviewActions';
-import LeaderboardType from 'src/backend/shared/constants/LeaderboardType';
-import { ExampleSuggestion, Translation, UserRanking } from 'src/backend/controllers/utils/interfaces';
-import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
-import Collections from 'src/shared/constants/Collection';
-import { DataPayload } from 'src/backend/controllers/utils/types/mediaTypes';
-import uploadToS3 from 'src/shared/utils/uploadToS3';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import {
+  ExampleClientData,
+  ExampleSuggestion,
+  ExampleSuggestionData,
+  Translation,
+  UserRanking,
+} from 'src/backend/controllers/utils/interfaces';
+import { DataPayload } from 'src/backend/controllers/utils/types/mediaTypes';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
+import LeaderboardType from 'src/backend/shared/constants/LeaderboardType';
+import ReviewActions from 'src/backend/shared/constants/ReviewActions';
+import {
+  SentenceTranscriptionVerification,
   SentenceTranslationPayload,
   SentenceTranslationVerificationPayload,
 } from 'src/Core/Collections/IgboSoundbox/types/SoundboxInterfaces';
+import { BULK_UPLOAD_LIMIT } from 'src/Core/constants';
+import Collections from 'src/shared/constants/Collection';
+import uploadToS3 from 'src/shared/utils/uploadToS3';
 import { request } from './utils/request';
 
 interface ExampleAudioPayload {
@@ -103,6 +110,60 @@ export const putReviewForRandomExampleSuggestions = (data: ExampleReviewsPayload
     url: `${Collections.EXAMPLE_SUGGESTIONS}/review`,
     data,
   });
+
+export const postExampleSuggestionAudio = async (data: Pick<ExampleClientData, 'source'>[]): Promise<any> => {
+  const { data: result } = await request<{ ids: string[] }>({
+    method: 'POST',
+    url: `${Collections.EXAMPLE_SUGGESTIONS}/audio`,
+    data,
+  });
+  return result.ids;
+};
+
+export const getRandomExampleSuggestionsToTranscribe = async (): Promise<ExampleSuggestionData[]> => {
+  const { data: result } = await request<{ exampleSuggestions: ExampleSuggestionData[] }>({
+    method: 'GET',
+    url: `${Collections.EXAMPLE_SUGGESTIONS}/transcribe`,
+  });
+
+  return result.exampleSuggestions;
+};
+
+export const getRandomTranscriptionExampleSuggestionsToReview = async (
+  { count = 5 }: { count?: number } = { count: 5 },
+): Promise<any> => {
+  const { data: result } = await request<{ exampleSuggestions: ExampleSuggestionData[] }>({
+    method: 'GET',
+    url: `${Collections.EXAMPLE_SUGGESTIONS}/transcribe/review`,
+    params: {
+      range: `[0, ${count - 1}]`,
+    },
+  });
+  return result.exampleSuggestions;
+};
+
+export const putRandomExampleSuggestionReviewsForTranscription = async (
+  data: SentenceTranscriptionVerification[],
+): Promise<ExampleSuggestion[]> => {
+  const { data: result } = await request<{ exampleSuggestions: ExampleSuggestion[] }>({
+    method: 'PUT',
+    url: `${Collections.EXAMPLE_SUGGESTIONS}/transcribe/review`,
+    data,
+  });
+  return result.exampleSuggestions;
+};
+
+export const putExampleSuggestionTranscriptions = async (
+  data: { id: string; source: { text: string } }[],
+): Promise<ExampleSuggestionData[]> => {
+  const { data: result } = await request<{ exampleSuggestions: ExampleSuggestionData[] }>({
+    method: 'PUT',
+    url: `${Collections.EXAMPLE_SUGGESTIONS}/transcribe`,
+    data,
+  });
+
+  return result.exampleSuggestions;
+};
 
 export const bulkUploadExampleSuggestions = async (
   payload: { sentences: { source: Pick<Translation, 'text' | 'language'> }[]; isExample: boolean },

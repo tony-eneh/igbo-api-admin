@@ -1,12 +1,11 @@
 import { cloneDeep } from 'lodash';
 import { ExampleData, ExampleSuggestionData, Translation } from 'src/backend/controllers/utils/interfaces';
-import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
-import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import {
   SentenceTranslation,
-  SentenceTranslationVerification,
   SentenceTranslationVerificationPayload,
 } from 'src/Core/Collections/IgboSoundbox/types/SoundboxInterfaces';
 
@@ -16,8 +15,17 @@ export const exampleFixture = (
   id: '6596ca4a6fab49612273b724',
   associatedDefinitionsSchemas: [],
   associatedWords: [],
-  source: { language: LanguageEnum.UNSPECIFIED, text: '' },
-  translations: [{ language: LanguageEnum.UNSPECIFIED, text: '' }],
+  source: {
+    language: LanguageEnum.UNSPECIFIED,
+    pronunciations: [],
+    text: '',
+    approvals: [],
+    denials: [],
+    authorId: '',
+  },
+  translations: [
+    { language: LanguageEnum.UNSPECIFIED, pronunciations: [], text: '', approvals: [], denials: [], authorId: '' },
+  ],
   meaning: '',
   nsibidi: '',
   nsibidiCharacters: [],

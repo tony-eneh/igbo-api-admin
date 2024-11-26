@@ -7,11 +7,11 @@ const PronunciationsSchema = Joi.array().items(
   Joi.object({
     audio: Joi.string().allow(''),
     speaker: Joi.string().allow('').optional(),
-    archived: Joi.boolean(),
+    archived: Joi.boolean().optional(),
   }),
 );
 
-const TranslationFormSchema = Joi.object({
+export const TranslationFormSchema = Joi.object({
   language: Joi.alternatives().try(...Object.values(LanguageLabels)),
   text: Joi.string(),
   pronunciations: PronunciationsSchema,

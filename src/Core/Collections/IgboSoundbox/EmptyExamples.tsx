@@ -1,6 +1,7 @@
-import React, { ReactElement, useEffect } from 'react';
-import { noop } from 'lodash';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
+import { noop } from 'lodash';
+import React, { ReactElement, useEffect } from 'react';
+import { LuHome } from 'react-icons/lu';
 
 const EmptyExamples = ({
   recording = false,
@@ -26,11 +27,11 @@ const EmptyExamples = ({
       className="space-y-12 h-full"
     >
       <Box className="space-y-4">
-        <Heading textAlign="center">{`There are no sentences to ${recording ? 'record' : 'review'}`}</Heading>
+        <Heading textAlign="center">{`There are no sentences to ${recording ? 'annotate' : 'review'}`}</Heading>
         <Text textAlign="center">Please check back later for more sentences to be added</Text>
       </Box>
       <Box className="space-x-3">
-        <Button colorScheme="gray" borderRadius="full" fontFamily="Silka" fontWeight="bold" onClick={goHome}>
+        <Button colorScheme="gray" fontFamily="Silka" fontWeight="bold" onClick={goHome} leftIcon={<LuHome />}>
           Go back home
         </Button>
       </Box>

@@ -4,26 +4,24 @@ import CardOptionsMenu from 'src/shared/primitives/Card/CardOptionsMenu';
 
 const Card = ({ text, href, children }: { text?: string; href?: string; children?: any }): ReactElement => (
   <VStack
-    minHeight="72"
-    width={['full', 'lg']}
-    my="8"
+    minHeight={{ base: 52, md: '72' }}
+    width={{ base: 'full', md: 'lg', lg: 'xl' }}
     display="flex"
     flexDirection="column"
-    justifyContent="space-between"
+    justifyContent="center"
     alignItems="center"
-    p="6"
-    className="space-y-6"
+    gap={6}
     position="relative"
   >
     <CardOptionsMenu href={href} />
-    {text ? (
-      <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" flex={8}>
+    <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" width="full">
+      {text ? (
         <Text fontSize="xl" textAlign="center" fontFamily="Silka" color="gray.700" overflowWrap="anywhere">
           {text}
         </Text>
-        {React.Children.map(children, (child) => React.cloneElement(child))}
-      </Box>
-    ) : null}
+      ) : null}
+      {React.Children.map(children, (child) => React.cloneElement(child))}
+    </Box>
   </VStack>
 );
 

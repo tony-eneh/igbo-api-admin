@@ -43,11 +43,9 @@ const CardOptionsMenu = ({ href }: { href?: string }): ReactElement => {
       />
       <Menu>
         <MenuButton
-          position="absolute"
-          top="0"
-          right="0"
           as={Button}
           leftIcon={<LuMoreVertical />}
+          alignSelf="start"
           backgroundColor="transparent"
           variant="ghost"
           _hover={{ backgroundColor: 'transparent' }}
