@@ -31,8 +31,8 @@ export const getDashboardOptions = ({
     case UserRoles.EDITOR:
       return [
         {
-          title: 'General database',
-          description: 'General database',
+          title: 'Project tasks',
+          description: 'These are general tasks only available to project admins and managers.',
           options: getEditingOptions({ isIgboAPIProject }),
         },
       ];
