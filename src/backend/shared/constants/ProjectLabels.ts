@@ -5,12 +5,14 @@ const ProjectLabels = {
   [ProjectType.UNSPECIFIED]: {
     value: ProjectType.UNSPECIFIED,
     label: 'Unspecified',
+    title: 'Unspecified',
     description: 'Unspecified',
     isNew: false,
   },
   [ProjectType.AUDIO_TRANSCRIPTION]: {
     value: ProjectType.AUDIO_TRANSCRIPTION,
     label: 'Audio-to-Text Transcription',
+    title: 'Transcribe Audio',
     description:
       'Build audio-first datasets by allowing your teammates to record audio and later transcribe to build audio-text pairing datasets.',
     isNew: true,
@@ -18,6 +20,7 @@ const ProjectLabels = {
   [ProjectType.TEXT_AUDIO_ANNOTATION]: {
     value: ProjectType.TEXT_AUDIO_ANNOTATION,
     label: 'Text-to-Audio Recording',
+    title: 'Record Audio',
     description:
       'Build text-first datasets by allowing your teammates to record audio for pre-existing text prompts to build audio-text pairing datasets.',
     isNew: false,
@@ -29,6 +32,7 @@ const ProjectLabels = {
   [ProjectType.TRANSLATION]: {
     value: ProjectType.TRANSLATION,
     label: 'Text Translation',
+    title: 'Translate Text',
     description:
       'Build machine translation datasets by allowing your teammates to translate source text into any other language they speak.',
     isNew: false,
@@ -52,6 +56,7 @@ const ProjectLabels = {
   [ProjectType.LEXICAL]: {
     value: ProjectType.LEXICAL,
     label: 'Lexical Dictionary',
+    title: 'Build Dictionaries',
     description: 'Build classic dictionary datasets with word-definition pairings.',
     isNew: false,
   },

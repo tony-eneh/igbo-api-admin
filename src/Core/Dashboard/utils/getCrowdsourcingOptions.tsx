@@ -108,7 +108,7 @@ export const getCrowdsourcingOptions = ({
         ...totalOptions,
         ProjectTypeCardMap[type].length
           ? {
-              title: ProjectLabels[type].label,
+              title: ProjectLabels[type].title,
               description: ProjectLabels[type].description,
               options: ProjectTypeCardMap[type],
             }
