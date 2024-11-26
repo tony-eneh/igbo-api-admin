@@ -1,6 +1,6 @@
 import { Connection } from 'mongoose';
-import { searchPreExistingExampleSuggestionsRegexQuery } from 'src/backend/controllers/utils/queries';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { searchPreExistingExampleSuggestionsRegexQuery } from 'src/backend/controllers/utils/queries';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 
 /**
@@ -17,13 +17,15 @@ const createExampleSuggestion = async (
     'ExampleSuggestion',
     exampleSuggestionSchema,
   );
-  const query = searchPreExistingExampleSuggestionsRegexQuery({ text: data.source.text });
-  const identicalExampleSuggestions = await ExampleSuggestion.find(query);
+  if (data.source.text) {
+    const query = searchPreExistingExampleSuggestionsRegexQuery({ text: data.source.text });
+    const identicalExampleSuggestions = await ExampleSuggestion.find(query);
 
-  if (identicalExampleSuggestions.length) {
-    throw new Error(
-      'There is an existing Example Suggestion with the same Igbo text. Please edit the existing Example Suggestion',
-    );
+    if (identicalExampleSuggestions.length) {
+      throw new Error(
+        'There is an existing Example Suggestion with the same Igbo text. Please edit the existing Example Suggestion',
+      );
+    }
   }
 
   const newExampleSuggestion = new ExampleSuggestion(data) as Interfaces.ExampleSuggestion;

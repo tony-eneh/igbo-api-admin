@@ -1,7 +1,7 @@
-import React, { ReactElement } from 'react';
 import { Box, Button, HStack, Show, Tooltip, VStack } from '@chakra-ui/react';
-import ReviewActions from 'src/backend/shared/constants/ReviewActions';
+import React, { ReactElement } from 'react';
 import { LuBan, LuCheck } from 'react-icons/lu';
+import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 
 interface ResourceReviewerInterface {
   onApprove: () => void;
@@ -11,7 +11,7 @@ interface ResourceReviewerInterface {
 }
 
 const DesktopView = ({ onDeny, onApprove, reviewAction, children }: ResourceReviewerInterface) => (
-  <HStack justifyContent="center" alignItems="center" gap={2} width="full">
+  <HStack justifyContent="space-between" alignItems="center" gap={2} width="full">
     <Tooltip label="Deny">
       <Button
         onClick={onDeny}

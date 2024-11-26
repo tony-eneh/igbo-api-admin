@@ -1,5 +1,5 @@
 import { NextFunction, Response } from 'express';
-import { assign, map, merge, omit } from 'lodash';
+import { assign, compact, map, merge, omit } from 'lodash';
 import moment from 'moment';
 import { Document } from 'mongoose';
 import { getAudioPronunciationsBySpeakerIdAndProjectIdHelper } from 'src/backend/controllers/audioPronunciations';
@@ -22,7 +22,9 @@ import {
   searchRandomExampleSuggestionsToReviewRegexQuery,
 } from 'src/backend/controllers/utils/queries';
 import {
+  searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery,
   searchRandomExampleSuggestionsToReviewTranslationsRegexQuery,
+  searchRandomExampleSuggestionsToTranscribeRegexQuery,
   searchRandomExampleSuggestionsToTranslateRegexQuery,
   searchTotalTranslationsOnExampleSuggestionsForUser,
 } from 'src/backend/controllers/utils/queries/queries';
@@ -30,8 +32,10 @@ import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { wordSchema } from 'src/backend/models/Word';
 import { wordSuggestionSchema } from 'src/backend/models/WordSuggestion';
 import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
+import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 
 const NO_LIMIT = 20000;
 const TIMESTAMP_FORMAT = 'MMM, YYYY';
@@ -325,7 +329,7 @@ export const getRandomExampleSuggestionsToReview = async (
 };
 
 /**
- * ProjectType.TRANSLATE
+ * ProjectType.TRANSLATION
  */
 
 /**
@@ -334,7 +338,7 @@ export const getRandomExampleSuggestionsToReview = async (
  * @param req Request
  * @param res Response
  * @param next NextFunction
- * @returns At least five random Example Suggestion that need to be reviewed by the current user
+ * @returns At least five random Example Suggestion that need to be translated by the current user
  */
 export const getRandomExampleSuggestionsToTranslate = async (
   req: Interfaces.EditorRequest,
@@ -622,6 +626,214 @@ export const getUserExampleSuggestionTranslations = async (
       );
       res.send({ timestampedExampleSuggestions });
     });
+  } catch (err) {
+    return next(err);
+  }
+};
+/**
+ * ProjectType.AUDIO_TRANSCRIPTION
+ */
+
+/**
+ * Creates new Example Suggestions with source audio
+ * @param req Request
+ * @param res Response
+ * @param next Next
+ * @returns An array of ids of newly created Example Suggestions
+ */
+export const postExampleSuggestionAudio = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response<{ ids: string[] }> | void> => {
+  try {
+    const { user, body, mongooseConnection } = req;
+    const { projectId } = req.query;
+
+    const data: Pick<Interfaces.ExampleClientData, 'source'>[] = body;
+
+    const exampleSuggestions = await Promise.all(
+      data.map(async (example) => {
+        const updatedExample = {
+          ...example,
+          source: {
+            ...example.source,
+            pronunciations: [
+              {
+                ...example.source.pronunciations[0],
+                speaker: user.uid,
+              },
+            ],
+            authorId: user.uid,
+          },
+          projectId,
+          translations: [],
+          meaning: '',
+          nsibidi: '',
+          nsibidiCharacters: [],
+          type: SentenceTypeEnum.DATA_COLLECTION,
+          origin: SuggestionSourceEnum.INTERNAL,
+          associatedWords: [],
+          style: ExampleStyleEnum.NO_STYLE,
+          associatedDefinitionsSchemas: [],
+          exampleForSuggestion: false,
+          authorId: user.uid,
+        };
+        return createExampleSuggestion(updatedExample, mongooseConnection);
+      }),
+    );
+    return res.send({ ids: exampleSuggestions.map((exampleSuggestion) => exampleSuggestion.toJSON().id) });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Updates existing Example Suggestions with source transcriptions with existing audio
+ * @param req Request
+ * @param res Response
+ * @param next Next
+ * @returns An array of ids of updated Example Suggestions
+ */
+export const putExampleSuggestionTranscriptions = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response<{ ids: string[] }> | void> => {
+  try {
+    const { mongooseConnection, user, body } = req;
+    const projectId = req.project.id.toString();
+    const data: (Pick<Interfaces.ExampleClientData, 'source'> & { id: string })[] = body;
+    const exampleSuggestions = await Promise.all(
+      data.map(({ id }) => findExampleSuggestionById({ mongooseConnection, id, projectId })),
+    );
+    const savedExampleSuggestions = await Promise.all(
+      data.map(({ id, source }) => {
+        const exampleSuggestion = exampleSuggestions.find((e) => e.toJSON().id === id);
+        if (!exampleSuggestion) return null;
+        exampleSuggestion.source.text = source.text;
+        exampleSuggestion.source.authorId = user.uid;
+        return exampleSuggestion.save();
+      }),
+    );
+
+    return res.send({
+      ids: compact(savedExampleSuggestions).map((savedExampleSuggestion) => savedExampleSuggestion.toJSON().id),
+    });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Returns at least five random Example Suggestion that need to be transcribed
+ * @param req Request
+ * @param res Response
+ * @param next NextFunction
+ * @returns At least five random Example Suggestion that need to be transcribed
+ */
+export const getRandomExampleSuggestionsToTranscribe = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<any | void> => {
+  try {
+    const { limit, mongooseConnection } = await handleQueries(req);
+    const { projectId } = req.query;
+    const { userProjectPermission } = req;
+
+    const query = searchRandomExampleSuggestionsToTranscribeRegexQuery({
+      projectId,
+      languages: userProjectPermission.languages,
+    });
+
+    return await findExampleSuggestions({
+      query,
+      limit,
+      mongooseConnection,
+    })
+      .then((exampleSuggestions: Interfaces.ExampleSuggestion[]) =>
+        res.send({
+          exampleSuggestions: exampleSuggestions.map((exampleSuggestion) => exampleSuggestion.toJSON()),
+        }),
+      )
+      .catch((err) => {
+        console.log(err);
+        throw new Error('An error has occurred while returning random example suggestions to transcribe:', err.message);
+      });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Fetches up to five random ExampleSuggestions that the current user
+ * will review the transcriptions for
+ * @param req Request
+ * @param res Response
+ * @param next NextFunction
+ * @returns
+ */
+export const getRandomExampleSuggestionForTranscriptionReview = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response<{ exampleSuggestions: Interfaces.ExampleSuggestion[] }> | void> => {
+  try {
+    const {
+      user: { uid },
+      mongooseConnection,
+    } = req;
+    const { projectId } = req.query;
+    const { userProjectPermission } = req;
+
+    const query = searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery({
+      uid,
+      projectId,
+      languages: userProjectPermission.languages,
+    });
+
+    return await findExampleSuggestions({
+      query,
+      limit: 5,
+      mongooseConnection,
+    }).then((exampleSuggestions: Interfaces.ExampleSuggestion[]) => {
+      const cleanedExampleSuggestions = exampleSuggestions.map((exampleSuggestion) => exampleSuggestion.toJSON());
+      return res.send({ exampleSuggestions: cleanedExampleSuggestions });
+    });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Updates all Example Suggestions with provided review for source text
+ * @param req Request
+ * @param res Response
+ * @param next NextFunction
+ * @returns Updated Example Suggestions
+ */
+export const putRandomExampleSuggestionReviewsForTranscription = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response<{ exampleSuggestions: Interfaces.ExampleSuggestion[] }> | void> => {
+  try {
+    const { mongooseConnection, user, body: data } = req;
+    const { projectId } = req.query;
+
+    const updatedExampleSuggestions = await Promise.all(
+      data.map(async ({ id, review }: { id: string; review: ReviewActions }) => {
+        const exampleSuggestion = await findExampleSuggestionById({ id, projectId, mongooseConnection });
+        if (!exampleSuggestion) {
+          throw new Error('Unable to update non-existent sentence.');
+        }
+        handleReviewingResources({ uid: user.uid, resource: exampleSuggestion.source, review, documentId: id });
+        exampleSuggestion.markModified('source');
+        return exampleSuggestion.save();
+      }),
+    );
+    return res.send({ exampleSuggestions: updatedExampleSuggestions });
   } catch (err) {
     return next(err);
   }

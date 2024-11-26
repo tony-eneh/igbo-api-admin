@@ -1,9 +1,9 @@
-import React from 'react';
 import { render } from '@testing-library/react';
+import React from 'react';
 import * as reactAdmin from 'react-admin';
 import TestContext from 'src/__tests__/components/TestContext';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
-import SandboxAudioReviewer from '../SandboxAudioReviewer';
+import SandboxAudioReviewer from '../views/textToAudio/SandboxAudioReviewer';
 
 const examplePronunciations = [
   { audio: 'first audio', speaker: 'admin-uid', approvals: [], denials: [], review: true, _id: 'first-id' },

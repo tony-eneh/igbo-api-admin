@@ -1,14 +1,14 @@
-import React, { ReactElement, useState } from 'react';
-import { noop } from 'lodash';
 import { Box, chakra } from '@chakra-ui/react';
+import { noop } from 'lodash';
+import React, { ReactElement, useState } from 'react';
 import { usePermissions } from 'react-admin';
 import ReactAudioPlayer from 'react-audio-player';
 import { PronunciationSchema } from 'src/backend/controllers/utils/interfaces';
-import useFirebaseUid from 'src/hooks/useFirebaseUid';
 import SpeakerNameManager from 'src/Core/Collections/components/SpeakerNameManager/SpeakerNameManager';
 import useFetchSpeakers from 'src/hooks/useFetchSpeakers';
-import ResourceReviewer from './components/ResourceReviewer';
-import { SentenceVerification } from './types/SoundboxInterfaces';
+import useFirebaseUid from 'src/hooks/useFirebaseUid';
+import ResourceReviewer from '../../components/ResourceReviewer';
+import { SentenceVerification } from '../../types/SoundboxInterfaces';
 
 const SandboxAudioReviewer = ({
   pronunciations,

@@ -1,17 +1,26 @@
+/* eslint-disable max-len */
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 
 const ProjectLabels = {
   [ProjectType.UNSPECIFIED]: {
     value: ProjectType.UNSPECIFIED,
     label: 'Unspecified',
+    description: 'Unspecified',
+    isNew: false,
   },
-  // [ProjectType.AUDIO_TRANSCRIPTION]: {
-  //   value: ProjectType.AUDIO_TRANSCRIPTION,
-  //   label: 'Audio-to-Text Transcription',
-  // },
+  [ProjectType.AUDIO_TRANSCRIPTION]: {
+    value: ProjectType.AUDIO_TRANSCRIPTION,
+    label: 'Audio-to-Text Transcription',
+    description:
+      'Build audio-first datasets by allowing your teammates to record audio and later transcribe to build audio-text pairing datasets.',
+    isNew: true,
+  },
   [ProjectType.TEXT_AUDIO_ANNOTATION]: {
     value: ProjectType.TEXT_AUDIO_ANNOTATION,
     label: 'Text-to-Audio Recording',
+    description:
+      'Build text-first datasets by allowing your teammates to record audio for pre-existing text prompts to build audio-text pairing datasets.',
+    isNew: false,
   },
   // [ProjectType.FREE_SPEECH]: {
   //   value: ProjectType.FREE_SPEECH,
@@ -20,6 +29,9 @@ const ProjectLabels = {
   [ProjectType.TRANSLATION]: {
     value: ProjectType.TRANSLATION,
     label: 'Text Translation',
+    description:
+      'Build machine translation datasets by allowing your teammates to translate source text into any other language they speak.',
+    isNew: false,
   },
   // [ProjectType.IMAGE_TRANSCRIPTION]: {
   //   value: ProjectType.IMAGE_TRANSCRIPTION,
@@ -40,6 +52,8 @@ const ProjectLabels = {
   [ProjectType.LEXICAL]: {
     value: ProjectType.LEXICAL,
     label: 'Lexical Dictionary',
+    description: 'Build classic dictionary datasets with word-definition pairings.',
+    isNew: false,
   },
 };
 

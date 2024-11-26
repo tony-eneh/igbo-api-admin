@@ -1,13 +1,12 @@
-import { Document, Query, Model } from 'mongoose';
-import { Response } from 'express';
-import stringSimilarity from 'string-similarity';
 import diacriticless from 'diacriticless';
-import { assign, isNaN, get, map, compact } from 'lodash';
+import { Response } from 'express';
+import { assign, compact, get, isNaN, map } from 'lodash';
+import { Document, Model, Query } from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
-import removePrefix from 'src/backend/shared/utils/removePrefix';
-import createQueryRegex from 'src/backend/shared/utils/createQueryRegex';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
 import SortingDirections from 'src/backend/shared/constants/sortingDirections';
+import createQueryRegex from 'src/backend/shared/utils/createQueryRegex';
+import removePrefix from 'src/backend/shared/utils/removePrefix';
+import stringSimilarity from 'string-similarity';
 import { findUser } from '../users';
 
 const DEFAULT_RESPONSE_LIMIT = 10;
@@ -20,22 +19,9 @@ const SECONDARY_KEY = 'definitions[0].definitions[0]';
 /* Determines if an empty response should be returned
  * if the request comes from an unauthed user in production
  */
-const constructRegexQuery = ({
-  user,
-  searchWord,
-  example,
-}: {
-  user: Interfaces.FormattedUser;
-  searchWord: string;
-  example: string;
-}) => {
+const constructRegexQuery = ({ searchWord, example }: { searchWord: string; example: string }) => {
   const queryValue = example || searchWord;
-  return user.role &&
-    (user.role === UserRoles.EDITOR || user.role === UserRoles.MERGER || user.role === UserRoles.ADMIN)
-    ? createQueryRegex(queryValue)
-    : queryValue
-    ? createQueryRegex(queryValue)
-    : { wordReg: /^.{0,}/, definitionsReg: /^.{0,}/ };
+  return queryValue ? createQueryRegex(queryValue) : { wordReg: /^.{0,}/, definitionsReg: /^.{0,}/ };
 };
 
 const fallbackUser = {
@@ -240,7 +226,7 @@ export const handleQueries = ({
   } = query;
   const { word, example = '', ...filters } = parseFilter(filterQuery, user);
   const searchWord = removePrefix(keyword || word || '');
-  const regexKeyword = constructRegexQuery({ user, searchWord, example });
+  const regexKeyword = constructRegexQuery({ searchWord, example });
   const page = parseInt(pageQuery, 10);
   const range = parseRange(rangeQuery);
   const { skip, limit } = convertToSkipAndLimit({ page, range });

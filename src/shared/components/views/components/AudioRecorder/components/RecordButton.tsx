@@ -1,5 +1,5 @@
-import React, { ReactElement } from 'react';
 import { IconButton, Tooltip } from '@chakra-ui/react';
+import React, { ReactElement } from 'react';
 import { FiMic } from 'react-icons/fi';
 
 const RecordButton = ({ onClick, path }: { onClick: () => void; path: string }): ReactElement => (
@@ -8,11 +8,11 @@ const RecordButton = ({ onClick, path }: { onClick: () => void; path: string }):
       aria-label="Record"
       icon={<FiMic color="white" />}
       variant="ghost"
-      borderRadius="full"
-      backgroundColor="red.400"
-      _hover={{ backgroundColor: 'red.400' }}
-      _active={{ backgroundColor: 'red.400' }}
-      _focus={{ backgroundColor: 'red.400' }}
+      borderRadius="lg"
+      backgroundColor="red.500"
+      _hover={{ backgroundColor: 'red.500' }}
+      _active={{ backgroundColor: 'red.500' }}
+      _focus={{ backgroundColor: 'red.500' }}
       padding="0px"
       data-test={`start-recording-button${path === 'headword' ? '' : `-${path}`}`}
       className="flex justify-center items-start"

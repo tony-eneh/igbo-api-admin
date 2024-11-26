@@ -1,4 +1,4 @@
-import { Button, Heading, Input, Link, Text, Textarea, useToast, VStack } from '@chakra-ui/react';
+import { Badge, Button, Heading, Input, Link, Text, Textarea, useToast, VStack } from '@chakra-ui/react';
 import { assign, compact, flow } from 'lodash';
 import React, { ReactElement, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -98,6 +98,16 @@ const CreateProjectSteps = (): ReactElement => {
                   isMulti
                   className="w-full"
                   placeholder="Select all relevant project types"
+                  formatOptionLabel={({ label, isNew }) => (
+                    <Text>
+                      {label}
+                      {isNew ? (
+                        <Badge ml={2} colorScheme="blue">
+                          New
+                        </Badge>
+                      ) : null}
+                    </Text>
+                  )}
                   defaultValue={ProjectLabels.TEXT_AUDIO_ANNOTATION}
                   options={compact(
                     Object.values(ProjectLabels).map((value) => value.value !== ProjectType.UNSPECIFIED && value),

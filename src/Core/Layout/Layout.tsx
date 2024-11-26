@@ -128,7 +128,7 @@ class LayoutWithoutTheme extends Component<LayoutWithoutThemeProps, LayoutState>
               })}
               <div id="main-content" className={classes.content}>
                 {createElement(appBar, { title, open, logout })}
-                <div id="main-content-wrapper" style={{ height: '100%' }}>
+                <div id="main-content-wrapper" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
                   {hasError ? <ErrorComponent error={error} errorInfo={errorInfo} title={title} /> : children}
                 </div>
               </div>

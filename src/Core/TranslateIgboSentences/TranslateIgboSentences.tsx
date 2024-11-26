@@ -1,19 +1,19 @@
-import React, { useEffect, useState, ReactElement } from 'react';
-import { Box, Heading, Text, Tooltip, useToast } from '@chakra-ui/react';
+import { Box, Heading, Text, Tooltip, useToast, VStack } from '@chakra-ui/react';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
+import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
+import Completed from 'src/Core/Collections/components/Completed';
+import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
+import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
+import EmptyExamples from 'src/Core/Collections/IgboSoundbox/EmptyExamples';
+import { API_ROUTE } from 'src/shared/constants';
+import Collections from 'src/shared/constants/Collection';
+import Views from 'src/shared/constants/Views';
 import {
   getRandomExampleSuggestionsToTranslate,
   putRandomExampleSuggestionsToTranslate,
 } from 'src/shared/DataCollectionAPI';
 import { Card, Input, Spinner } from 'src/shared/primitives';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
-import { API_ROUTE } from 'src/shared/constants';
-import Collections from 'src/shared/constants/Collection';
-import Views from 'src/shared/constants/Views';
-import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
-import Completed from 'src/Core/Collections/components/Completed';
-import EmptyExamples from 'src/Core/Collections/IgboSoundbox/EmptyExamples';
-import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
 
 type Translation = {
   id: string;
@@ -115,7 +115,7 @@ const TranslateIgboSentences = (): ReactElement => {
   }, [isComplete]);
 
   useEffect(() => {
-    if (exampleIndex + 1 === examples?.length - 1) {
+    if (exampleIndex >= examples?.length - 1) {
       setVisitedLastExampleIndex(true);
     }
   }, [exampleIndex, examples]);
@@ -127,7 +127,7 @@ const TranslateIgboSentences = (): ReactElement => {
   const currentExampleHref = `${API_ROUTE}/#/${Collections.EXAMPLE_SUGGESTIONS}/${examples?.[exampleIndex]?.id}/${Views.SHOW}`;
 
   return shouldRenderExamples ? (
-    <Box className="flex flex-col justify-between items-center p-6 h-full">
+    <VStack gap={4} justifyContent="space-between" p={6} flex={1}>
       <Box className="flex flex-col justify-center items-center space-y-4">
         <Heading as="h1" textAlign="center" fontSize="2xl" color="gray.600" mb="4">
           Translate Igbo Sentences
@@ -162,7 +162,7 @@ const TranslateIgboSentences = (): ReactElement => {
           onSkip={handleSkip}
         />
       </Box>
-    </Box>
+    </VStack>
   ) : noExamples ? (
     <EmptyExamples recording />
   ) : isComplete ? (

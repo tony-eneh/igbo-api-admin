@@ -1,10 +1,10 @@
-import React from 'react';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import TestContext, { mocks } from 'src/__tests__/components/TestContext';
+import React from 'react';
 import * as reactAdmin from 'react-admin';
+import TestContext, { mocks } from 'src/__tests__/components/TestContext';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
-import RecordSentenceAudio from '../RecordSentenceAudio';
+import RecordSentenceAudio from '../views/textToAudio/RecordSentenceAudio';
 
 describe('RecordSentenceAudio', () => {
   it('render page to show five example sentences', async () => {

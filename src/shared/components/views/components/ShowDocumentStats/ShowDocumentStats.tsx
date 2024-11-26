@@ -1,9 +1,19 @@
-import React, { ReactElement } from 'react';
-import { map, compact } from 'lodash';
 import { Avatar, HStack, Link, Text, TextProps, VStack } from '@chakra-ui/react';
-import { LuUser2, LuCheckCircle2, LuXCircle, LuSend, LuShovel } from 'react-icons/lu';
-import { determineDate } from 'src/shared/components/views/shows/utils';
+import { compact, map } from 'lodash';
+import React, { ReactElement } from 'react';
+import {
+  LuCalendarClock,
+  LuCheckCircle2,
+  LuFile,
+  LuFileClock,
+  LuFileCog,
+  LuSend,
+  LuShovel,
+  LuUser2,
+  LuXCircle,
+} from 'react-icons/lu';
 import OriginField from 'src/shared/components/OriginField';
+import { determineDate } from 'src/shared/components/views/shows/utils';
 import DocumentStatsInterface from './ShowDocumentStatsInterface';
 
 interface DocumentStatus {
@@ -30,13 +40,13 @@ const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactE
   const documentStatuses: DocumentStatus[] = compact([
     {
       label: 'Document Id',
-      icon: <></>,
+      icon: <LuFile />,
       value: id,
       options: {},
     },
     showFull && {
       label: 'Parent document Id',
-      icon: <></>,
+      icon: <LuFileCog />,
       value: originalId || 'No parent document Id',
       options: {
         color: originalId ? 'gray.400' : '',
@@ -53,13 +63,13 @@ const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactE
     },
     {
       label: 'Created on',
-      icon: <></>,
+      icon: <LuCalendarClock />,
       value: determineDate(createdAt),
       options: {},
     },
     {
       label: 'Updated on',
-      icon: <></>,
+      icon: <LuFileClock />,
       value: determineDate(updatedAt),
       options: {},
     },

@@ -1,8 +1,8 @@
-import React, { ReactElement, useEffect } from 'react';
-import { get, noop } from 'lodash';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
-import ProjectType from 'src/backend/shared/constants/ProjectType';
+import { get, noop } from 'lodash';
+import React, { ReactElement, useEffect } from 'react';
 import { LuHome, LuRefreshCcw } from 'react-icons/lu';
+import ProjectType from 'src/backend/shared/constants/ProjectType';
 
 interface NextStep {
   [key: string]: {
@@ -18,6 +18,16 @@ interface NextStep {
 }
 
 const ProjectTypeNextStep: NextStep = {
+  [ProjectType.AUDIO_TRANSCRIPTION]: {
+    contribute: {
+      title: 'Annotate more sentences',
+      subtitle: 'Your sentence annotations have been submitted',
+    },
+    verify: {
+      title: 'Verify more sentences',
+      subtitle: 'Your sentence reviews have been submitted.',
+    },
+  },
   [ProjectType.TEXT_AUDIO_ANNOTATION]: {
     contribute: {
       title: 'Record more sentences',
@@ -80,16 +90,10 @@ const Completed = ({
         className="space-x-3 w-full flex flex-col lg:flex-row 
       justify-center items-center flex-wrap space-y-4 lg:space-y-0"
       >
-        <Button
-          variant="primary"
-          fontFamily="Silka"
-          fontWeight="bold"
-          onClick={handleMore}
-          rightIcon={<LuRefreshCcw />}
-        >
+        <Button variant="primary" fontFamily="Silka" fontWeight="bold" onClick={handleMore} leftIcon={<LuRefreshCcw />}>
           {get(ProjectTypeNextStep[type], `${projectTypeKey}.title`)}
         </Button>
-        <Button colorScheme="gray" fontFamily="Silka" fontWeight="bold" onClick={goHome} rightIcon={<LuHome />}>
+        <Button colorScheme="gray" fontFamily="Silka" fontWeight="bold" onClick={goHome} leftIcon={<LuHome />}>
           Go back home
         </Button>
       </Box>

@@ -1,7 +1,6 @@
-import { compact } from 'lodash';
 import { ProjectData } from 'src/backend/controllers/utils/interfaces';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
-import { DataEntryFlowOption } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
+import { DataEntryFlowOptionGroup } from 'src/Core/Dashboard/components/utils/DataEntryFlowOptionInterface';
 import { getCrowdsourcingOptions } from 'src/Core/Dashboard/utils/getCrowdsourcingOptions';
 import { getEditingOptions } from 'src/Core/Dashboard/utils/getEditingOptions';
 import { getUserOptions } from 'src/Core/Dashboard/utils/getUserOptions';
@@ -16,7 +15,7 @@ export const getDashboardOptions = ({
   permissions: { permissions?: { role: UserRoles } };
   isIgboAPIProject: boolean;
   showSelfIdentify: boolean;
-}): DataEntryFlowOption[] => {
+}): DataEntryFlowOptionGroup[] => {
   if (!permissions.permissions?.role) return [];
 
   const options = getUserOptions({ showSelfIdentify });
@@ -30,8 +29,14 @@ export const getDashboardOptions = ({
     case UserRoles.ADMIN:
     case UserRoles.MERGER:
     case UserRoles.EDITOR:
-      return compact(getEditingOptions({ isIgboAPIProject }));
+      return [
+        {
+          title: 'Project tasks',
+          description: 'These are general tasks only available to project admins and managers.',
+          options: getEditingOptions({ isIgboAPIProject }),
+        },
+      ];
     default:
-      return compact(options.concat(getCrowdsourcingOptions({ types: project.types || [], showSelfIdentify })));
+      return [...options, ...getCrowdsourcingOptions({ types: project.types || [], showSelfIdentify })];
   }
 };

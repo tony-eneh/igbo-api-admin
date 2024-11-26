@@ -85,11 +85,21 @@ const ProgressManager = ({ permissions }: { permissions: { permissions?: { role:
             <AlertDescription>{errorMessage}</AlertDescription>
           </Alert>
         ) : options.length ? (
-          <Box className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4" width="full">
-            {options.map((option) => (
-              <DataEntryFlow key={option.title} {...option} />
+          <VStack width="full" gap={8}>
+            {options.map(({ title, description, options }) => (
+              <VStack key={title} width="full" alignItems="start">
+                <VStack alignItems="start" width={{ base: 'full', md: '75%', lg: '50%' }}>
+                  <Heading as="h2">{title}</Heading>
+                  <Text>{description}</Text>
+                </VStack>
+                <Box className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4" width="full">
+                  {options.map((option) => (
+                    <DataEntryFlow key={option.options} {...option} />
+                  ))}
+                </Box>
+              </VStack>
             ))}
-          </Box>
+          </VStack>
         ) : (
           <VStack alignItems="start" width="full">
             <Heading color="gray.400">No tasks available</Heading>

@@ -1,51 +1,45 @@
-import { Box, chakra, Heading, Link, Text, useToast } from '@chakra-ui/react';
+import { Box, Heading, HStack, Input, Text, useBreakpointValue, useToast, VStack } from '@chakra-ui/react';
 import pluralize from 'pluralize';
 import React, { ReactElement, useEffect, useState } from 'react';
-import { LuExternalLink } from 'react-icons/lu';
+import ReactAudioPlayer from 'react-audio-player';
 import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
-import { RECORDING_AUDIO_STANDARDS_DOC } from 'src/Core/constants';
-import useUserProjectPermission from 'src/hooks/useUserProjectPermission';
-import RecorderBase from 'src/shared/components/views/components/AudioRecorder/RecorderBase';
 import { API_ROUTE } from 'src/shared/constants';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
-import { getRandomExampleSuggestionsToRecord, putAudioForRandomExampleSuggestions } from 'src/shared/DataCollectionAPI';
+import {
+  getRandomExampleSuggestionsToTranscribe,
+  putExampleSuggestionTranscriptions,
+} from 'src/shared/DataCollectionAPI';
 import { Card, Spinner } from 'src/shared/primitives';
-import Completed from '../components/Completed';
-import EmptyExamples from './EmptyExamples';
+import Completed from '../../../components/Completed';
+import EmptyExamples from '../../EmptyExamples';
 
-const RecordSentenceAudio = ({
+const TranscribeAudio = ({
   setIsDirty,
 }: {
   setIsDirty: React.Dispatch<React.SetStateAction<boolean>>;
 }): ReactElement => {
   const [examples, setExamples] = useState<ExampleSuggestion[] | null>(null);
+  const [transcriptions, setTranscriptions] = useState<{ id: string; transcription: string }[]>([]);
   const [pronunciations, setPronunciations] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [exampleIndex, setExampleIndex] = useState(-1);
   const [visitedLastExampleIndex, setVisitedLastExampleIndex] = useState(false);
-  const [isNavigationEnabled, setIsNavigationEnabled] = useState(true);
   const isCompleteEnabled =
-    !isUploading && pronunciations.some((pronunciation) => pronunciation) && visitedLastExampleIndex;
+    !isUploading && transcriptions.some((transcription) => transcription.transcription) && visitedLastExampleIndex;
   const toast = useToast();
-  const userProjectPermission = useUserProjectPermission();
-
-  const handlePronunciation = (audioData) => {
-    const updatedPronunciations = [...pronunciations];
-    updatedPronunciations[exampleIndex] = audioData;
-    setPronunciations(updatedPronunciations);
-  };
-
-  const handleResetPronunciation = () => {
-    const updatedPronunciations = [...pronunciations];
-    updatedPronunciations[exampleIndex] = '';
-    setPronunciations(updatedPronunciations);
-  };
+  const audioPlayerWidth = useBreakpointValue({
+    base: '',
+    md: 'var(--chakra-sizes-md)',
+    lg: 'var(--chakra-sizes-lg)',
+    xl: 'var(--chakra-sizes-xl)',
+  });
 
   const handleNext = () => {
     if (exampleIndex !== examples.length - 1) {
@@ -67,23 +61,30 @@ const RecordSentenceAudio = ({
     handleNext();
   };
 
+  const handleTranscriptionText = (text: string, index) => {
+    const updatedTranscriptions = [...transcriptions];
+    updatedTranscriptions[index] = {
+      id: examples[exampleIndex].id,
+      transcription: text,
+    };
+    setTranscriptions(updatedTranscriptions);
+  };
+
   const handleUploadAudio = async () => {
     try {
-      const payload = examples.map((example, exampleIndex) => ({
-        id: example.id.toString(),
-        pronunciation: pronunciations[exampleIndex],
-      }));
+      const payload = transcriptions
+        .filter((transcription) => transcription.id && transcription.transcription)
+        .map((transcription) => ({
+          id: transcription.id,
+          source: { text: transcription.transcription },
+        }));
       setIsLoading(true);
-      await putAudioForRandomExampleSuggestions(payload);
+      await putExampleSuggestionTranscriptions(payload);
       toast({
         title: 'Completed 🎉',
         position: 'top-right',
         variant: 'left-accent',
-        description: `You have recorded ${pluralize(
-          'sentence recording',
-          payload.filter(({ pronunciation }) => pronunciation).length,
-          true,
-        )}`,
+        description: `You have transcribed ${pluralize('audio recording', payload.length, true)}`,
         status: 'success',
         duration: 4000,
         isClosable: true,
@@ -101,7 +102,7 @@ const RecordSentenceAudio = ({
     } catch (err) {
       toast({
         title: 'An error occurred',
-        description: 'Unable to complete recording example sentences.',
+        description: 'Unable to complete transcribing audio recordings.',
         status: 'error',
         duration: 4000,
         isClosable: true,
@@ -116,9 +117,7 @@ const RecordSentenceAudio = ({
       setIsLoading(true);
       (async () => {
         try {
-          const { data: randomExamples } = await getRandomExampleSuggestionsToRecord({
-            languages: userProjectPermission.languages,
-          });
+          const randomExamples = await getRandomExampleSuggestionsToTranscribe();
           setExamples(randomExamples);
           setExampleIndex(0);
           setPronunciations(new Array(randomExamples.length).fill(''));
@@ -138,7 +137,7 @@ const RecordSentenceAudio = ({
   }, [isComplete]);
 
   useEffect(() => {
-    if (exampleIndex + 1 === examples?.length - 1) {
+    if (exampleIndex >= examples?.length - 1) {
       setVisitedLastExampleIndex(true);
     }
   }, [exampleIndex, examples]);
@@ -159,51 +158,60 @@ const RecordSentenceAudio = ({
   const currentExampleHref = `${API_ROUTE}/#/${Collections.EXAMPLE_SUGGESTIONS}/${examples?.[exampleIndex]?.id}/${Views.SHOW}`;
 
   return shouldRenderExamples ? (
-    <Box className="flex flex-col justify-between items-center p-6 h-full">
+    <VStack gap={4} justifyContent="space-between" p={6} flex={1}>
       <Box className="flex flex-col justify-center items-center space-y-4">
         <Heading as="h1" textAlign="center" fontSize="2xl" color="gray.600">
-          Record sentence audio
+          Transcribe audio
         </Heading>
-        <Text fontFamily="Silka">Play audio and then record audio for each sentence</Text>
-        <Text fontFamily="Silka" fontSize="sm" className="w-full lg:w-10/12">
-          <chakra.span fontWeight="bold" mr="2">
-            Note:
-          </chakra.span>
-          Sentence may contain grammatical and spelling errors. Please refer to{' '}
-          <Link textDecoration="underline" href={RECORDING_AUDIO_STANDARDS_DOC} target="_blank" gap={2}>
-            Recording Audio Standards
-            <LuExternalLink style={{ display: 'inline-block' }} />
-          </Link>{' '}
-          document for more information.
-        </Text>
-        <Card text={currentExample.source.text} href={currentExampleHref} />
+        <Text fontFamily="Silka">Transcribe the audio by typing what you hear</Text>
+        <Card href={currentExampleHref}>
+          <VStack alignItems="start" gap={2}>
+            <ReactAudioPlayer
+              style={{
+                height: '40px',
+                width: audioPlayerWidth,
+              }}
+              id="audio"
+              src={currentExample.source.pronunciations[0].audio}
+              controls
+            />
+            <Text fontSize="sm" color="gray.600">
+              Language: {LanguageLabels[currentExample.source.language].label}
+            </Text>
+          </VStack>
+        </Card>
       </Box>
-      <Box data-test="editor-recording-options" className="flex flex-col justify-center items-center space-y-4 w-full">
-        <RecorderBase
-          path="pronunciation"
-          hideTitle
-          onStartRecording={() => setIsNavigationEnabled(false)}
-          onStopRecording={(audioData) => {
-            handlePronunciation(audioData);
-            setIsNavigationEnabled(true);
-          }}
-          onResetRecording={handleResetPronunciation}
-          audioValue={pronunciations[exampleIndex]}
-          toastEnabled={false}
+      <HStack
+        width="full"
+        gap={2}
+        spacing={0}
+        p={6}
+        backgroundColor="gray.50"
+        borderRadius="md"
+        borderWidth="1px"
+        borderColor="gray.300"
+        flexDirection={{ base: 'column', md: 'row' }}
+      >
+        <Input
+          placeholder="Audio transcription"
+          value={transcriptions[exampleIndex]?.transcription || ''}
+          onChange={(e) => handleTranscriptionText(e.target.value, exampleIndex)}
         />
+      </HStack>
+      <Box data-test="editor-recording-options" className="flex flex-col justify-center items-center space-y-4 w-full">
         <ResourceNavigationController
           index={exampleIndex}
           resources={examples}
           onBack={handleBack}
           onNext={handleNext}
           onSkip={handleSkip}
-          isNavigationEnabled={isNavigationEnabled}
+          isNavigationEnabled
           onComplete={handleComplete}
           isCompleteEnabled={isCompleteEnabled}
           isLoading={isLoading}
         />
       </Box>
-    </Box>
+    </VStack>
   ) : noExamples ? (
     <EmptyExamples recording setIsDirty={setIsDirty} />
   ) : isComplete ? (
@@ -218,4 +226,4 @@ const RecordSentenceAudio = ({
   );
 };
 
-export default RecordSentenceAudio;
+export default TranscribeAudio;

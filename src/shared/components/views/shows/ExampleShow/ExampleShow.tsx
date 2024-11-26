@@ -151,7 +151,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
               fallbackValue={get(source, 'text')}
               renderNestedObject={(value) => (
                 <chakra.span overflowWrap="anywhere">
-                  <chakra.span overflowWrap="anywhere">{String(value || false)}</chakra.span> (
+                  <chakra.span overflowWrap="anywhere">{String(value || '')}</chakra.span> (
                   {LanguageLabels[get(record, 'source.language')]?.label})
                 </chakra.span>
               )}
@@ -174,7 +174,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
                     <details>
                       <summary>
                         <chakra.span overflowWrap="anywhere">
-                          <chakra.span overflowWrap="anywhere">{String(translation.text || false)}</chakra.span> (
+                          <chakra.span overflowWrap="anywhere">{String(translation.text || '')}</chakra.span> (
                           {LanguageLabels[get(translation, 'language')]?.label})
                         </chakra.span>
                       </summary>

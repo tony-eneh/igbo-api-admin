@@ -1,30 +1,29 @@
-import React, { useEffect, useState, ReactElement } from 'react';
-import { compact, cloneDeep, noop } from 'lodash';
-import { Box, Heading, Text, useToast } from '@chakra-ui/react';
+import { Box, Heading, Text, useToast, VStack } from '@chakra-ui/react';
+import { cloneDeep, compact, noop } from 'lodash';
 import pluralize from 'pluralize';
+import React, { ReactElement, useEffect, useState } from 'react';
+import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
+import ProjectType from 'src/backend/shared/constants/ProjectType';
+import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
+import TranslateSentenceReview from 'src/Core/Collections/IgboSoundbox/views/translation/TranslateSentenceReviewer';
+import { API_ROUTE } from 'src/shared/constants';
+import Collections from 'src/shared/constants/Collection';
+import Views from 'src/shared/constants/Views';
 import {
   getRandomExampleSuggestionForTranslationReview,
   putRandomExampleSuggestionReviewsForTranslation,
 } from 'src/shared/DataCollectionAPI';
-import Spinner from 'src/shared/primitives/Spinner';
-import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
-import ReviewActions from 'src/backend/shared/constants/ReviewActions';
-import ProjectType from 'src/backend/shared/constants/ProjectType';
 import { Card } from 'src/shared/primitives';
-import { API_ROUTE } from 'src/shared/constants';
-import Collections from 'src/shared/constants/Collection';
-import Views from 'src/shared/constants/Views';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
-import TranslateSentenceReview from 'src/Core/Collections/IgboSoundbox/TranslateSentenceReviewer';
-import Completed from '../components/Completed';
-import EmptyExamples from './EmptyExamples';
+import Spinner from 'src/shared/primitives/Spinner';
+import Completed from '../../../components/Completed';
+import EmptyExamples from '../../EmptyExamples';
 import {
   SentenceTranslationVerification,
   SentenceTranslationVerificationPayload,
-  SentenceVerification,
-} from './types/SoundboxInterfaces';
+} from '../../types/SoundboxInterfaces';
 
 const DEFAULT_CURRENT_EXAMPLE = {
   source: { text: '', language: LanguageEnum.UNSPECIFIED, pronunciations: [] },
@@ -37,7 +36,7 @@ const VerifyTranslateSentences = ({
   setIsDirty: React.Dispatch<React.SetStateAction<boolean>>;
 }): ReactElement => {
   const [examples, setExamples] = useState<ExampleSuggestion[] | null>(null);
-  const [reviews, setReviews] = useState<SentenceVerification[]>([]);
+  const [reviews, setReviews] = useState<SentenceTranslationVerification[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
@@ -155,7 +154,7 @@ const VerifyTranslateSentences = ({
   }, [isComplete]);
 
   useEffect(() => {
-    if (exampleIndex + 1 === examples?.length - 1) {
+    if (exampleIndex >= examples?.length - 1) {
       setVisitedLastReviewIndex(true);
     }
   }, [exampleIndex, examples]);
@@ -167,7 +166,7 @@ const VerifyTranslateSentences = ({
   const currentExampleHref = `${API_ROUTE}/#/${Collections.EXAMPLE_SUGGESTIONS}/${examples?.[exampleIndex]?.id}/${Views.SHOW}`;
 
   return shouldRenderExamples ? (
-    <Box className="flex flex-col justify-between items-center p-6 h-full">
+    <VStack gap={4} justifyContent="space-between" p={6} flex={1}>
       <Box className="flex flex-col items-center w-full space-y-4">
         <Heading as="h1" textAlign="center" fontSize="2xl" color="gray.600">
           Read each translation and listen to each audio
@@ -194,12 +193,13 @@ const VerifyTranslateSentences = ({
           onBack={handleBack}
           onNext={handleNext}
           onSkip={noop}
+          isNavigationEnabled
           onComplete={handleComplete}
           isCompleteEnabled={isCompleteEnabled}
           isLoading={isLoading}
         />
       </Box>
-    </Box>
+    </VStack>
   ) : noExamples ? (
     <EmptyExamples setIsDirty={setIsDirty} />
   ) : isComplete ? (

@@ -19,6 +19,7 @@ export default (req: Interfaces.EditorRequest, res: Response, next: NextFunction
             })
           : next();
       case UserRoles.ADMIN:
+      case UserRoles.PLATFORM_ADMIN:
         return next();
       default:
         return res.status(403).send({
