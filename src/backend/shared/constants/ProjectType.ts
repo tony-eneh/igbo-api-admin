@@ -2,8 +2,8 @@ enum ProjectType {
   UNSPECIFIED = 'UNSPECIFIED',
   // ⭐️ The provided dataset is predefined prompts that will be recorded answer for
   // FREE_SPEECH = 'FREE_SPEECH',
-  // ⭐️ The provided dataset is a bunch of audio that we would like to transcribe
-  // AUDIO_TRANSCRIPTION = 'AUDIO_TRANSCRIPTION',
+  // The provided dataset is a bunch of audio that we would like to transcribe
+  AUDIO_TRANSCRIPTION = 'AUDIO_TRANSCRIPTION',
   // The provided dataset is a bunch of text we would like to record audio for
   TEXT_AUDIO_ANNOTATION = 'TEXT_AUDIO_ANNOTATION',
   // The provided dataset is a bunch of text we would like to translate

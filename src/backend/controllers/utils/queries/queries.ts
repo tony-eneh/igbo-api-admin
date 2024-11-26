@@ -247,7 +247,7 @@ export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
 });
 
 /**
- * ProjectType.TRANSLATE
+ * ProjectType.TRANSLATION
  */
 /**
  * Returns ExampleSuggestion documents that need translations
@@ -297,6 +297,83 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
       };
     }),
   ],
+  projectId: { $eq: new Types.ObjectId(projectId) },
+});
+
+/**
+ * ProjectType.AUDIO_TRANSCRIPTION
+ */
+/**
+ * Returns ExampleSuggestion documents that need transcriptions
+ * @param uid
+ * @returns ExampleSuggestions documents query
+ */
+export const searchRandomExampleSuggestionsToTranscribeRegexQuery = ({
+  projectId,
+  languages,
+}: {
+  projectId: string;
+  languages: LanguageEnum[];
+}): {
+  merged: null;
+  exampleForSuggestion: { $ne: true };
+  origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH };
+  $or: {
+    [key: string]: { $in: LanguageEnum[] | [string, null] } | { $regex: RegExpConstructor; $type: string };
+  }[];
+  projectId: { $eq: Types.ObjectId };
+} => ({
+  merged: null,
+  exampleForSuggestion: { $ne: true },
+  origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH },
+  $or: [
+    // If the sentence has no transcriptions, we want to match
+    {
+      'source.pronunciations.audio': { $regex: /^http/, $type: 'string' },
+      'source.language': { $in: languages },
+      'source.text': { $in: ['', null] },
+    },
+  ],
+  projectId: { $eq: new Types.ObjectId(projectId) },
+});
+
+/**
+ * Returns ExampleSuggestion documents that need to be reviewed for transcription
+ * @param uid
+ * @returns ExampleSuggestion document query
+ */
+export const searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery = ({
+  uid,
+  projectId,
+  languages,
+}: {
+  uid: string;
+  projectId: string;
+  languages: LanguageEnum[];
+}): {
+  merged: null;
+  exampleForSuggestion: { $ne: true };
+  origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH };
+  'source.language': { $in: LanguageEnum[] };
+  'source.text': { $ne: string };
+  source: {
+    $elemMatch: {
+      $and: [{ approvals: { $nin: [string] } }, { denials: { $nin: [string] } }];
+    };
+  };
+  projectId: { $eq: Types.ObjectId };
+} => ({
+  merged: null,
+  exampleForSuggestion: { $ne: true },
+  origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH },
+  'source.language': { $in: languages },
+  'source.text': { $ne: '' },
+  // Returns an example where the user hasn't approved or denied an audio pronunciation
+  source: {
+    $elemMatch: {
+      $and: [{ approvals: { $nin: [uid] } }, { denials: { $nin: [uid] } }],
+    },
+  },
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
