@@ -103,7 +103,7 @@ const SideInstructions = ({ markdown }: { markdown: string }): ReactElement => {
       borderColor={{ base: 'gray.300', lg: 'white' }}
       p={6}
       gap={4}
-      overflowY={{ base: isExpanded ? 'scroll' : 'hidden', lg: 'scroll' }}
+      overflowY={{ base: isExpanded ? 'scroll' : 'hidden', md: 'scroll' }}
       backgroundColor="white"
       position={{ base: 'absolute', md: 'relative' }}
       bottom={{ base: isExpanded ? '0px' : `calc(74px - ${innerHeight}px)`, md: 'auto' }}
