@@ -9,6 +9,7 @@ export * from './exampleTranscriptionFeedbackInterfaces';
 export * from './leaderboardInterfaces';
 export * from './notificationInterfaces';
 export * from './nsibidiCharacterInterfaces';
+export * from './paywallInterfaces';
 export * from './projectInterfaces';
 export * from './pronunciationInterfaces';
 export * from './reportInterfaces';

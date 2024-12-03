@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { toObjectPlugin } from 'src/backend/models/plugins';
+import { updateAudioPronunciationPaywall } from 'src/backend/models/plugins/paywallHook';
 import { BIT_RATE } from 'src/backend/shared/constants/AudioMetadata';
 
 const { Types, Schema } = mongoose;
@@ -18,5 +19,7 @@ export const audioPronunciationSchema = new Schema(
   },
   { toObject: toObjectPlugin, timestamps: true },
 );
+
+updateAudioPronunciationPaywall(audioPronunciationSchema);
 
 mongoose.model('AudioPronunciation', audioPronunciationSchema);

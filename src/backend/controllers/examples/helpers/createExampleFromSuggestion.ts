@@ -1,7 +1,7 @@
 import { Connection } from 'mongoose';
 import createExample from 'src/backend/controllers/examples/helpers/createExample';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { updateDocumentMerge } from 'src/backend/controllers/utils';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 
 /**
  * Creates a new Example document from an existing Example Suggestion document
@@ -22,7 +22,7 @@ const createExampleFromSuggestion = async (
       return example;
     })
     .catch((error) => {
-      throw new Error(`An error occurred while saving the new example: ${error.message}`);
+      throw new Error(error.message || 'An error occurred while creating a new sentence.');
     });
   return example;
 };

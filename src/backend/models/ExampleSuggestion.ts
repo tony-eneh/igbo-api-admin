@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { updateExampleSuggestionPaywall } from 'src/backend/models/plugins/paywallHook';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
@@ -96,6 +97,7 @@ export const exampleSuggestionSchema = new Schema(
 toJSONPlugin(exampleSuggestionSchema);
 uploadExamplePronunciation(exampleSuggestionSchema);
 removeAudioPronunciations(exampleSuggestionSchema);
+updateExampleSuggestionPaywall(exampleSuggestionSchema);
 normalizeIgbo(exampleSuggestionSchema);
 
 exampleSuggestionSchema.index({

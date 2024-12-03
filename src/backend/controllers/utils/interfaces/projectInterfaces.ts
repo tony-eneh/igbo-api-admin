@@ -14,6 +14,7 @@ export interface ProjectData {
   license: LicenseType;
   languages: LanguageEnum[];
   types: ProjectType[];
+  ownerFirebaseId: string;
 }
 
 export interface Project extends Document<ProjectData, any, ProjectData> {}
