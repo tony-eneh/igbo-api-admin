@@ -1,14 +1,14 @@
-import React from 'react';
-import { cloneDeep, last } from 'lodash';
-import { render, fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { cloneDeep, last } from 'lodash';
+import React from 'react';
+import { exampleSuggestionData } from 'src/__tests__/__mocks__/documentData';
 import TestContext from 'src/__tests__/components/TestContext';
-import Collections from 'src/shared/constants/Collection';
-import Views from 'src/shared/constants/Views';
+import { exampleSuggestionFixture, pronunciationFixture } from 'src/__tests__/shared/fixtures';
 import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
-import { exampleSuggestionFixture, pronunciationFixture } from 'src/__tests__/shared/fixtures';
-import { exampleSuggestionData } from 'src/__tests__/__mocks__/documentData';
+import Collections from 'src/shared/constants/Collection';
+import Views from 'src/shared/constants/Views';
 import ExampleEditForm from '../ExampleEditForm';
 
 describe('Submit ExampleEditForm', () => {
@@ -23,7 +23,6 @@ describe('Submit ExampleEditForm', () => {
     fireEvent.submit(await findByText('Update'));
     const finalExample = cloneDeep(testExample);
     delete finalExample.createdAt;
-    delete finalExample.crowdsourcing;
     delete finalExample.id;
     delete finalExample.origin;
     delete finalExample.type;
@@ -54,7 +53,6 @@ describe('Submit ExampleEditForm', () => {
     const finalExample = cloneDeep(testExample);
     finalExample.pronunciations[0] = { audio: '', speaker: '' };
     delete finalExample.createdAt;
-    delete finalExample.crowdsourcing;
     delete finalExample.id;
     delete finalExample.origin;
     delete finalExample.type;
@@ -83,7 +81,6 @@ describe('Submit ExampleEditForm', () => {
 
     const finalExample = cloneDeep(testExample);
     delete finalExample.createdAt;
-    delete finalExample.crowdsourcing;
     delete finalExample.id;
     delete finalExample.origin;
     delete finalExample.type;
@@ -125,7 +122,6 @@ describe('Submit ExampleEditForm', () => {
 
     const finalExample = cloneDeep(testExample);
     delete finalExample.createdAt;
-    delete finalExample.crowdsourcing;
     delete finalExample.id;
     delete finalExample.origin;
     delete finalExample.type;
@@ -162,7 +158,6 @@ describe('Submit ExampleEditForm', () => {
 
     const finalExample = cloneDeep(testExample);
     delete finalExample.createdAt;
-    delete finalExample.crowdsourcing;
     delete finalExample.id;
     delete finalExample.origin;
     delete finalExample.type;
@@ -198,7 +193,6 @@ describe('Submit ExampleEditForm', () => {
 
     const finalExample = cloneDeep(testExample);
     delete finalExample.createdAt;
-    delete finalExample.crowdsourcing;
     delete finalExample.id;
     delete finalExample.origin;
     delete finalExample.type;

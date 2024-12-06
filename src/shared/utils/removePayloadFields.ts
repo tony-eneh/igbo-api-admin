@@ -1,5 +1,5 @@
 import omit from 'lodash/omit';
-import { Example, DefinitionSchema, WordDialect } from 'src/backend/controllers/utils/interfaces';
+import { DefinitionSchema, Example, WordDialect } from 'src/backend/controllers/utils/interfaces';
 
 type RemovePayload = {
   definitions?: Partial<DefinitionSchema>[];
@@ -33,7 +33,6 @@ const OMIT_KEYS = [
   'duration',
   'origin',
   'twitterPollId',
-  'crowdsourcing',
   'projectId',
 ];
 

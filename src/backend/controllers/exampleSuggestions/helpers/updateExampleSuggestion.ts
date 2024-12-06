@@ -1,5 +1,5 @@
+import { assign } from 'lodash';
 import { Connection } from 'mongoose';
-import { assign, omit } from 'lodash';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 
@@ -18,7 +18,7 @@ const updateExampleSuggestion = ({
   projectId: string;
   data: Partial<Interfaces.ExampleClientData>;
   mongooseConnection: Connection;
-}): Promise<(Interfaces.ExampleSuggestion & Omit<Partial<Interfaces.ExampleClientData>, 'crowdsourcing'>) | void> => {
+}): Promise<(Interfaces.ExampleSuggestion & Partial<Interfaces.ExampleClientData>) | void> => {
   const data = assign(clientData);
   delete data.authorId;
   const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
@@ -34,11 +34,7 @@ const updateExampleSuggestion = ({
         throw new Error('Unable to edit a merged example suggestion');
       }
 
-      // Properly handle merging
-      Object.entries(data?.crowdsourcing || {}).forEach(([key, value]) => {
-        exampleSuggestion.crowdsourcing[key] = value;
-      });
-      const updatedExampleSuggestion = assign(exampleSuggestion, omit(data, ['crowdsourcing']));
+      const updatedExampleSuggestion = assign(exampleSuggestion, data);
 
       // Updates the user interactions to include the current user
       const updatedUserInteractions = new Set(
@@ -46,7 +42,6 @@ const updateExampleSuggestion = ({
       );
       updatedExampleSuggestion.userInteractions = Array.from(updatedUserInteractions);
 
-      exampleSuggestion.markModified('crowdsourcing');
       return updatedExampleSuggestion.save();
     },
   );
