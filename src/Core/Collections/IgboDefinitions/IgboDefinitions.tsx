@@ -1,18 +1,16 @@
-import React, { useState, useEffect, useRef, ReactElement } from 'react';
-import { compact, noop } from 'lodash';
 import { Box, Heading, Input, Link, Spinner, Text, useToast } from '@chakra-ui/react';
-import { LuArrowLeft, LuArrowRight, LuExternalLink } from 'react-icons/lu';
+import { compact, noop } from 'lodash';
+import React, { ReactElement, useEffect, useRef, useState } from 'react';
 import { usePermissions } from 'react-admin';
-import { ActivityButton, Card } from 'src/shared/primitives';
+import { LuArrowLeft, LuArrowRight, LuExternalLink } from 'react-icons/lu';
+import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
 import { IGBO_DEFINITIONS_STANDARDS_DOC } from 'src/Core/constants';
 import WordClass from 'src/backend/shared/constants/WordClass';
 import useBeforeWindowUnload from 'src/hooks/useBeforeWindowUnload';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 import { getWordSuggestionsWithoutIgboDefinitions, putWordSuggestionsWithoutIgboDefinitions } from 'src/shared/API';
+import { ActivityButton, Card } from 'src/shared/primitives';
 import { hasAdminPermissions } from 'src/shared/utils/permissions';
-import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
 import NavbarWrapper from '../components/NavbarWrapper';
-import Completed from '../components/Completed';
 import GenerateMoreWordsButton from './components/GenerateMoreWordsButton';
 
 const IgboDefinitions = (): ReactElement => {
@@ -22,7 +20,6 @@ const IgboDefinitions = (): ReactElement => {
   const [isComplete, setIsComplete] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [visitedLastWordSuggestionIndex, setVisitedLastWordSuggestionIndex] = useState(false);
-  const [, setIsDirty] = useState(false);
   const igboDefinitionInputRef = useRef<HTMLInputElement>(null);
   const toast = useToast();
   const currentCard = wordSuggestions[currentCardIndex];
@@ -190,7 +187,7 @@ const IgboDefinitions = (): ReactElement => {
       </Box>
     </Box>
   ) : (
-    <Completed type={CrowdsourcingType.INPUT_IGBO_DEFINITION} setIsComplete={setIsComplete} setIsDirty={setIsDirty} />
+    <>completed</>
   );
 };
 

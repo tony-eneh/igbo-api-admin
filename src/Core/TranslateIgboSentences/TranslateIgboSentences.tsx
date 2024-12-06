@@ -1,8 +1,6 @@
 import { Box, Heading, Text, Tooltip, useToast, VStack } from '@chakra-ui/react';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { ExampleSuggestion } from 'src/backend/controllers/utils/interfaces';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
-import Completed from 'src/Core/Collections/components/Completed';
 import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
 import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
 import EmptyExamples from 'src/Core/Collections/IgboSoundbox/EmptyExamples';
@@ -166,7 +164,7 @@ const TranslateIgboSentences = (): ReactElement => {
   ) : noExamples ? (
     <EmptyExamples recording />
   ) : isComplete ? (
-    <Completed type={CrowdsourcingType.TRANSLATE_IGBO_SENTENCE} setIsComplete={setIsComplete} />
+    <>completed</>
   ) : (
     <Spinner />
   );

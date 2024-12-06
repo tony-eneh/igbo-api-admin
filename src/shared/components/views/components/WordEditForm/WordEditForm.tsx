@@ -47,26 +47,23 @@ const sanitizeTags = (tags: { value: WordTagEnum; label: string }[]) => tags.map
 
 /* Prepares the data to be cached */
 const createCacheWordData = (data: FormData, record: Record | Word = { id: null, dialects: {} }) => {
-  const cleanedData = omit(
-    {
-      ...record,
-      ...data,
-      definitions: (data.definitions || []).map((definition) => ({
-        ...definition,
-        wordClass: definition.wordClass.value,
-        definitions: sanitizeWith(definition.definitions, 'text'),
-        nsibidiCharacters: sanitizeWith(definition.nsibidiCharacters || []),
-        igboDefinitions: definition.igboDefinitions || [],
-      })),
-      variations: sanitizeWith(data.variations || [], 'text'),
-      relatedTerms: sanitizeWith(uniqBy(data.relatedTerms || [], 'id')),
-      stems: sanitizeWith(uniqBy(data.stems || [], 'id')),
-      examples: sanitizeExamples(data.examples || []),
-      pronunciation: data.pronunciation || '',
-      tags: sanitizeTags(data.tags || []),
-    },
-    ['crowdsourcing'],
-  );
+  const cleanedData = {
+    ...record,
+    ...data,
+    definitions: (data.definitions || []).map((definition) => ({
+      ...definition,
+      wordClass: definition.wordClass.value,
+      definitions: sanitizeWith(definition.definitions, 'text'),
+      nsibidiCharacters: sanitizeWith(definition.nsibidiCharacters || []),
+      igboDefinitions: definition.igboDefinitions || [],
+    })),
+    variations: sanitizeWith(data.variations || [], 'text'),
+    relatedTerms: sanitizeWith(uniqBy(data.relatedTerms || [], 'id')),
+    stems: sanitizeWith(uniqBy(data.stems || [], 'id')),
+    examples: sanitizeExamples(data.examples || []),
+    pronunciation: data.pronunciation || '',
+    tags: sanitizeTags(data.tags || []),
+  };
   return cleanedData;
 };
 

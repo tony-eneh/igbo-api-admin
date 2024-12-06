@@ -1,24 +1,23 @@
-import { v4 as uuidv4 } from 'uuid';
 import { omit, times } from 'lodash';
-import {
-  putReviewForRandomExampleSuggestions,
-  putRandomExampleSuggestionsToTranslate,
-  getRandomExampleSuggestionsToTranslate,
-  getRandomExampleSuggestionsToReview,
-  postBulkUploadExampleSuggestions,
-} from 'src/backend/controllers/exampleSuggestions';
-import updateExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/updateExampleSuggestion';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
-import ReviewActions from 'src/backend/shared/constants/ReviewActions';
-import { connectDatabase } from 'src/backend/utils/database';
+import { exampleSuggestionData } from 'src/__tests__/__mocks__/documentData';
 import { dropMongoDBCollections } from 'src/__tests__/shared';
 import { getExampleSuggestion, suggestNewExample } from 'src/__tests__/shared/commands';
 import { AUTH_TOKEN } from 'src/__tests__/shared/constants';
-import { exampleSuggestionData } from 'src/__tests__/__mocks__/documentData';
-import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
-import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import createRequestObject from 'src/__tests__/shared/createRequestObject';
+import {
+  getRandomExampleSuggestionsToReview,
+  getRandomExampleSuggestionsToTranslate,
+  postBulkUploadExampleSuggestions,
+  putRandomExampleSuggestionsToTranslate,
+  putReviewForRandomExampleSuggestions,
+} from 'src/backend/controllers/exampleSuggestions';
+import updateExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/updateExampleSuggestion';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
+import ReviewActions from 'src/backend/shared/constants/ReviewActions';
+import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import { connectDatabase } from 'src/backend/utils/database';
+import { v4 as uuidv4 } from 'uuid';
 import { getRandomExampleSuggestionsToRecord } from '..';
 
 const omitTimestamps = (pronunciation) => {
@@ -274,19 +273,12 @@ describe('exampleSuggestions controller', () => {
       ],
     });
     await putRandomExampleSuggestionsToTranslate(reqMock, resMock, nextMock);
-    expect(reqMock.response[0].crowdsourcing[CrowdsourcingType.TRANSLATE_IGBO_SENTENCE]).toEqual(true);
 
     const res = await getExampleSuggestion(exampleSuggestionRes.body.id);
 
     expect(res.status).toEqual(200);
     expect(res.body.english).toEqual('updated english');
     expect(res.body.userInteractions).toContain(AUTH_TOKEN.ADMIN_AUTH_TOKEN);
-    expect(res.body.crowdsourcing[CrowdsourcingType.TRANSLATE_IGBO_SENTENCE]).toEqual(true);
-    Object.values(CrowdsourcingType).forEach((crowdsourcingType) => {
-      if (crowdsourcingType !== CrowdsourcingType.TRANSLATE_IGBO_SENTENCE) {
-        expect(res.body.crowdsourcing[crowdsourcingType]).toEqual(false);
-      }
-    });
   });
 
   it('five random sentences to translate get returned', async () => {

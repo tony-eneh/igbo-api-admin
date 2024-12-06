@@ -2,7 +2,6 @@
 import { every } from 'lodash';
 import mongoose from 'mongoose';
 import WordClassEnum from 'src/backend/shared/constants/WordClassEnum';
-import CrowdsourcingType from '../shared/constants/CrowdsourcingType';
 import Dialects from '../shared/constants/Dialect';
 import Tense from '../shared/constants/Tense';
 import WordAttributes from '../shared/constants/WordAttributes';
@@ -114,21 +113,6 @@ export const wordSuggestionSchema = new Schema(
     userInteractions: { type: [{ type: String }], default: [] },
     frequency: { type: Number, default: 1 },
     twitterPollId: { type: String, default: '' },
-    crowdsourcing: {
-      type: Object,
-      validate: (v) => {
-        const crowdsourcingKeys = Object.keys(CrowdsourcingType);
-        return Object.entries(v).map(([key, value]) => crowdsourcingKeys.includes(key) && typeof value === 'boolean');
-      },
-      required: false,
-      default: Object.keys(CrowdsourcingType).reduce(
-        (finalCrowdsourcing, key) => ({
-          ...finalCrowdsourcing,
-          [key]: false,
-        }),
-        {},
-      ),
-    },
     projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
