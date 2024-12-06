@@ -1,6 +1,5 @@
 import { cloneDeep } from 'lodash';
 import { ExampleData, ExampleSuggestionData, Translation } from 'src/backend/controllers/utils/interfaces';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
@@ -45,10 +44,6 @@ export const exampleSuggestionFixture = (
   exampleForSuggestion: false,
   origin: SuggestionSourceEnum.INTERNAL,
   editorsNotes: '',
-  crowdsourcing: Object.values(CrowdsourcingType).reduce(
-    (finalCrowdsourcing, crowdsourcing) => ({ ...finalCrowdsourcing, crowdsourcing }),
-    {} as { [key in CrowdsourcingType]: boolean },
-  ),
   ...cloneDeep(data),
 });
 

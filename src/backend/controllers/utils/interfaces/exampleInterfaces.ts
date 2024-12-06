@@ -1,6 +1,5 @@
 import { Document, Types } from 'mongoose';
 import { PronunciationSchema } from 'src/backend/controllers/utils/interfaces/pronunciationInterfaces';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
@@ -20,9 +19,6 @@ export interface ExampleClientData {
   exampleForSuggestion: boolean;
   authorId: string;
   originalExampleId: string;
-  crowdsourcing: {
-    [key in CrowdsourcingType]: boolean;
-  };
   userInteractions: string[];
   updatedAt: Date;
 }

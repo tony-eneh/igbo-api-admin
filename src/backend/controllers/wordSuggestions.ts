@@ -1,30 +1,29 @@
-import { Connection, Document, Model, Query, Types } from 'mongoose';
-import { Response, NextFunction } from 'express';
+import { NextFunction, Response } from 'express';
 import { assign, compact, map, omit } from 'lodash';
+import { Connection, Document, Model, Query, Types } from 'mongoose';
 import { wordSchema } from 'src/backend/models/Word';
 import Author from 'src/backend/shared/constants/Author';
-import { wordSuggestionSchema } from '../models/WordSuggestion';
 import { exampleSuggestionSchema } from '../models/ExampleSuggestion';
-import { packageResponse, handleQueries, populateFirebaseUsers } from './utils';
+import { wordSuggestionSchema } from '../models/WordSuggestion';
+import SuggestionTypeEnum from '../shared/constants/SuggestionTypeEnum';
+import { sendRejectedEmail } from './email';
+import { findUser } from './users';
+import { handleQueries, packageResponse, populateFirebaseUsers } from './utils';
+import { deleteAudioPronunciation } from './utils/MediaAPIs/AudioAPI';
+import assignEditorsToDialects from './utils/assignEditorsToDialects';
+import * as Interfaces from './utils/interfaces';
+import {
+  getExamplesFromClientData,
+  handleDeletingExampleSuggestions,
+  placeExampleSuggestionsOnSuggestionDoc,
+  updateNestedExampleSuggestions,
+} from './utils/nestedExampleSuggestionUtils';
 import {
   searchPreExistingWordSuggestionsRegexQuery,
   searchWordSuggestionsOlderThanAYear,
   searchWordSuggestionsWithoutIgboDefinitionsFromLastMonth,
   searchWordsWithoutIgboDefinitions,
 } from './utils/queries';
-import * as Interfaces from './utils/interfaces';
-import {
-  handleDeletingExampleSuggestions,
-  getExamplesFromClientData,
-  updateNestedExampleSuggestions,
-  placeExampleSuggestionsOnSuggestionDoc,
-} from './utils/nestedExampleSuggestionUtils';
-import SuggestionTypeEnum from '../shared/constants/SuggestionTypeEnum';
-import { sendRejectedEmail } from './email';
-import { findUser } from './users';
-import { deleteAudioPronunciation } from './utils/MediaAPIs/AudioAPI';
-import CrowdsourcingType from '../shared/constants/CrowdsourcingType';
-import assignEditorsToDialects from './utils/assignEditorsToDialects';
 
 const OBJECTID_LENGTH = 24;
 const RANDOM_WORDS_LIMIT = 5;
@@ -529,7 +528,6 @@ export const putRandomWordSuggestions = async (
             igbo: igboDefinition,
             nsibidi: '',
           });
-          wordSuggestion.crowdsourcing[CrowdsourcingType.INPUT_IGBO_DEFINITION] = true;
           const savedWordSuggestion = await wordSuggestion.save();
           return savedWordSuggestion._id.toString();
         }),

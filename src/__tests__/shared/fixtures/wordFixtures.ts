@@ -1,9 +1,8 @@
 import { cloneDeep } from 'lodash';
-import WordAttributeEnum from 'src/backend/shared/constants/WordAttributeEnum';
-import { WordData, WordDialect, DefinitionSchema, WordSuggestionData } from 'src/backend/controllers/utils/interfaces';
-import WordClassEnum from 'src/backend/shared/constants/WordClassEnum';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
+import { DefinitionSchema, WordData, WordDialect, WordSuggestionData } from 'src/backend/controllers/utils/interfaces';
 import TenseEnum from 'src/backend/shared/constants/TenseEnum';
+import WordAttributeEnum from 'src/backend/shared/constants/WordAttributeEnum';
+import WordClassEnum from 'src/backend/shared/constants/WordClassEnum';
 
 export const definitionFixture = (data?: Partial<DefinitionSchema>): DefinitionSchema => {
   return {
@@ -58,10 +57,6 @@ export const wordSuggestionFixture = (
   mergedBy: null,
   userInteractions: [],
   editorsNotes: '',
-  crowdsourcing: Object.values(CrowdsourcingType).reduce(
-    (finalCrowdsourcing, crowdsourcing) => ({ ...finalCrowdsourcing, crowdsourcing }),
-    {} as { [key in CrowdsourcingType]: boolean },
-  ),
   ...cloneDeep(data),
 });
 

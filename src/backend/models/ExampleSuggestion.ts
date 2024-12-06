@@ -4,7 +4,6 @@ import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
-import CrowdsourcingType from '../shared/constants/CrowdsourcingType';
 import { removeAudioPronunciations, uploadExamplePronunciation } from './plugins/examplePronunciationHook';
 import { toJSONPlugin, toObjectPlugin } from './plugins/index';
 import { normalizeIgbo } from './plugins/normalizationHooks';
@@ -74,21 +73,6 @@ export const exampleSuggestionSchema = new Schema(
     merged: { type: Types.ObjectId, ref: 'Example', default: null },
     mergedBy: { type: String, default: null },
     userInteractions: { type: [{ type: String }], default: [] },
-    crowdsourcing: {
-      type: Object,
-      validate: (v) => {
-        const crowdsourcingKeys = Object.keys(CrowdsourcingType);
-        return Object.entries(v).map(([key, value]) => crowdsourcingKeys.includes(key) && typeof value === 'boolean');
-      },
-      required: false,
-      default: Object.keys(CrowdsourcingType).reduce(
-        (finalCrowdsourcing, key) => ({
-          ...finalCrowdsourcing,
-          [key]: false,
-        }),
-        {},
-      ),
-    },
     projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },
