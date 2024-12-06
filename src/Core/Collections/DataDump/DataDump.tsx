@@ -25,7 +25,6 @@ import React, { ReactElement, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { LuExternalLink, LuHardDriveUpload } from 'react-icons/lu';
 import Select from 'react-select';
-import { isProduction } from 'src/backend/config';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
@@ -55,9 +54,7 @@ type SentenceData = {
   type?: SentenceTypeEnum;
 };
 
-const isDataCollectionLink = isProduction
-  ? 'https://dashboard.sabbidata.com/#/exampleSuggestions'
-  : 'http://localhost:3030/#/exampleSuggestions';
+const isDataCollectionLink = `${window.location.origin}/#/exampleSuggestions`
 
 const DataDump = (): ReactElement => {
   const [sentences, setSentences] = useState<Pick<ExampleClientData, 'source' | 'translations'>[]>([]);
