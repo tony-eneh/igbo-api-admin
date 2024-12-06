@@ -22,7 +22,7 @@ export const getPaywallByProjectIdHelper = async ({
   mongooseConnection: Connection;
   projectId: string;
 }): Promise<Interfaces.Paywall> => {
-  const Paywall = mongooseConnection.model<Interfaces.AudioPronunciation>('Paywall', paywallSchema);
+  const Paywall = mongooseConnection.model<Interfaces.Paywall>('Paywall', paywallSchema);
 
   return Paywall.findOne({ projectId });
 };
@@ -39,7 +39,7 @@ export const getPaywallsByUserHelper = async ({
   mongooseConnection: Connection;
   uid: string;
 }): Promise<Interfaces.Paywall[]> => {
-  const Paywall = mongooseConnection.model<Interfaces.AudioPronunciation>('Paywall', paywallSchema);
+  const Paywall = mongooseConnection.model<Interfaces.Paywall>('Paywall', paywallSchema);
 
   return Paywall.find({ firebaseId: uid });
 };
@@ -56,7 +56,7 @@ export const postPaywallHelper = async ({
   mongooseConnection: Connection;
   projectId: string;
 }): Promise<Interfaces.Paywall> => {
-  const Paywall = mongooseConnection.model<Interfaces.AudioPronunciation>('Paywall', paywallSchema);
+  const Paywall = mongooseConnection.model<Interfaces.Paywall>('Paywall', paywallSchema);
   // Checks to make sure there's no pre-existing paywall for the project
   const existingPaywall = await getPaywallByProjectIdHelper({ mongooseConnection, projectId });
   if (existingPaywall) {
