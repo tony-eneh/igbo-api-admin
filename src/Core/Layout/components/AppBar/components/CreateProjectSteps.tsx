@@ -61,7 +61,7 @@ const CreateProjectSteps = (): ReactElement => {
         title: 'Error',
         position: 'top-right',
         variant: 'left-accent',
-        description: 'Unable to create your project',
+        description: err?.response?.data?.error || 'Unable to create your project',
         status: 'error',
         duration: 4000,
         isClosable: true,

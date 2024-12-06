@@ -91,6 +91,9 @@ objects containing \`text\` and \`language\`
 **Note**: Ensure that you have specified your sentence language. Otherwise, 
 you will not be able to import your sentence data into your project.
 
+**Note**: Ensure that your text fields are **not** empty. Otherwise, 
+you will receive an error message.
+
 #### Step 3: Upload your sentences
 Click on the Upload sentences button and wait for all your sentences to be uploaded.
 
@@ -128,6 +131,9 @@ Please ensure the language you select is supported on Sabbi.
 
 **Note**: Ensure that you have specified your sentence language. Otherwise, 
 you will not be able to import your sentence data into your project.
+
+**Note**: Ensure that your text fields are **not** empty. Otherwise, 
+you will receive an error message.
 
 **Note**: Unlike JSON file, CSV files are unable to support multiple translations 
 for the same source text. If you would like to import multiple translations for 

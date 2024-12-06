@@ -1,4 +1,4 @@
-import { Document, Types } from 'mongoose';
+import { Document } from 'mongoose';
 
 export interface PronunciationData {
   audio: string;
@@ -20,7 +20,7 @@ export interface AudioPronunciationData {
   size: number;
   prevSize?: number;
   speakerId: string;
-  projectId: Types.ObjectId | string;
+  projectId: string;
   createdAt: Date;
   updatedAt: Date;
 }

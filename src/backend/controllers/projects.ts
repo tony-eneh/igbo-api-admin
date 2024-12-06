@@ -36,16 +36,16 @@ export const getProjectByIdHelper = async ({
  * @param param0 ownerId is the UserProjectPermission document Id associated with the owner user
  * @returns Project
  */
-export const getProjectByOwnerHelper = async ({
+export const getProjectByOwnerUserProjectPermissionIdHelper = async ({
   mongooseConnection,
-  ownerId,
+  ownerFirebaseId,
 }: {
   mongooseConnection: Connection;
-  ownerId: string;
-}): Promise<Interfaces.Project> => {
+  ownerFirebaseId: string;
+}): Promise<Interfaces.Project[]> => {
   const Project = mongooseConnection.model<Interfaces.Project>('Project', projectSchema);
 
-  return Project.findOne({ ownerId });
+  return Project.find({ ownerFirebaseId });
 };
 
 /**
@@ -147,7 +147,7 @@ export const postProject = async (
   const { mongooseConnection, body, user } = req;
 
   try {
-    const Project = mongooseConnection.model<Interfaces.Project>('Project', projectSchema);
+    const Project = mongooseConnection.model<Interfaces.ProjectData>('Project', projectSchema);
 
     const project = new Project(
       assign(body, {
@@ -161,15 +161,16 @@ export const postProject = async (
       firebaseId: user.uid,
       email: user.email,
       grantingAdmin: Author.SYSTEM,
+      status: EntityStatus.ACTIVE,
     };
 
-    const userProjectPermission = await postUserProjectPermissionHelper({
+    await postUserProjectPermissionHelper({
       mongooseConnection,
       projectId: project.id.toString(),
       body: userProjectPermissionBody,
     });
 
-    project.ownerId = userProjectPermission.id.toString();
+    project.ownerFirebaseId = user.uid;
 
     const savedProject = await project.save();
 

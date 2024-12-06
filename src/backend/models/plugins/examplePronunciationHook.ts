@@ -159,8 +159,7 @@ export const removeAudioPronunciations = (schema: mongoose.Schema<Interfaces.Exa
           );
         }),
       );
-      next();
-      return await this;
+      return next();
     } catch (err) {
       console.log('Unable to delete Example Suggestion audio pronunciations', err);
       this.invalidate('source.pronunciations', err.message);

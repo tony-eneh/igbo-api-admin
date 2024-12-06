@@ -1,9 +1,9 @@
 import { ProjectData, UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 import Collection from 'src/shared/constants/Collection';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
-import UserRoles from 'src/backend/shared/constants/UserRoles';
-import { request } from './utils/request';
 import authProvider from '../utils/authProvider';
+import { request } from './utils/request';
 
 const FIREBASE_AUTH_ERROR = 'Firebase ID token has expired.';
 

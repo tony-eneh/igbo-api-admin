@@ -16,6 +16,7 @@ import {
   Link,
   SlideFade,
   Text,
+  ToastId,
   Tooltip,
   useToast,
   VStack,
@@ -67,6 +68,7 @@ const DataDump = (): ReactElement => {
   const [selectedDataSource, setSelectedDataSource] = useState<ImportOptions>(null);
   const [clearFilePickerSignal, setClearFilePickerSignal] = useState(false);
   const toast = useToast();
+  const toastIdRef = React.useRef<ToastId>();
   const isDataPresent = sentences.length;
   const action = {
     ...actionsMap.BulkUploadExamples,
@@ -173,13 +175,21 @@ const DataDump = (): ReactElement => {
     const updatedFailures = [...failures];
     updatedFailures.push(message);
     setFailures(updatedFailures);
-    toast({
-      title: 'An error occurred',
-      description: 'Bulk upload for a batch has failed.',
-      status: 'error',
+    const toastMessage = {
+      title: 'Batch upload failed',
+      description: message?.response?.data?.error || 'Bulk upload for a batch has failed.',
+      status: 'error' as const,
       duration: 4000,
       isClosable: true,
-    });
+    };
+
+    if (toastIdRef.current) {
+      toast.update(toastIdRef.current, toastMessage);
+    }
+
+    if (!toastIdRef.current) {
+      toastIdRef.current = toast(toastMessage);
+    }
   };
 
   const handleCloseConfirmation = () => {
@@ -211,6 +221,7 @@ const DataDump = (): ReactElement => {
     setSentences([]);
     setIsUploadingComplete(false);
     setClearFilePickerSignal(true);
+    toastIdRef.current = null;
   }, [selectedDataSource]);
 
   return (
