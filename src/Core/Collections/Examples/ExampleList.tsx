@@ -9,7 +9,9 @@ import {
   Select,
   StyleField,
 } from 'src/shared/components';
+import BulkActions from 'src/shared/components/BulkActions';
 import Collection from 'src/shared/constants/Collection';
+import { hasAdminOrMergerPermissions } from 'src/shared/utils/permissions';
 import Empty from '../../Empty';
 
 const ExampleList = (props: ListProps): ReactElement => {
@@ -19,7 +21,7 @@ const ExampleList = (props: ListProps): ReactElement => {
     <List
       {...props}
       actions={<ListActions />}
-      bulkActionButtons={false}
+      bulkActionButtons={hasAdminOrMergerPermissions(permissions, <BulkActions />)}
       pagination={<Pagination />}
       empty={<Empty showCreate={false} />}
     >

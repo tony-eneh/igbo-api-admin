@@ -18,6 +18,7 @@ import { useRefresh } from 'ra-core';
 import React, { ReactElement, useState } from 'react';
 import { FiEdit3, FiExternalLink, FiEye } from 'react-icons/fi';
 import {
+  LuArrowDownFromLine,
   LuAtSign,
   LuBan,
   LuCheckCircle2,
@@ -228,7 +229,22 @@ const Select = ({
       ),
       hasAdminOrMergerPermissions(
         permissions,
-        resource !== Collection.NSIBIDI_CHARACTERS
+        resource === Collection.EXAMPLES
+          ? {
+              value: 'downgrade',
+              label: (() => (
+                <chakra.span display="flex" alignItems="center">
+                  <LuArrowDownFromLine className="mr-2 inline" />
+                  Downgrade to Sentence Draft
+                </chakra.span>
+              ))(),
+              onSelect: () => withConfirm(setAction(actionsMap[ActionTypes.DOWNGRADE])),
+            }
+          : null,
+      ),
+      hasAdminOrMergerPermissions(
+        permissions,
+        resource !== Collection.NSIBIDI_CHARACTERS && resource !== Collection.EXAMPLES
           ? {
               value: 'requestDelete',
               label: (() => (
@@ -237,8 +253,6 @@ const Select = ({
                   {`Request to Delete ${
                     resource === Collection.WORDS
                       ? 'Word'
-                      : resource === Collection.EXAMPLES
-                      ? 'Example'
                       : resource === Collection.CORPORA
                       ? 'Corpus'
                       : resource === Collection.TEXT_IMAGES

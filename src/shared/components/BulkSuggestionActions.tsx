@@ -1,9 +1,9 @@
-import React, { useState, ReactElement } from 'react';
-import { useRefresh, useListContext } from 'react-admin';
 import { Box, Button, Text, useToast } from '@chakra-ui/react';
-import ConfirmModal from './ConfirmModal';
+import React, { ReactElement, useState } from 'react';
+import { useListContext, useRefresh } from 'react-admin';
 import actionsMap from '../constants/actionsMap';
 import Collection from '../constants/Collection';
+import ConfirmModal from './ConfirmModal';
 
 const BulkSuggestionActions = ({
   resource,
@@ -88,7 +88,7 @@ const BulkSuggestionActions = ({
 
           toast({
             title: 'Success',
-            description: actionsMap.Merge.successMessage,
+            description: actionsMap.BulkDelete.successMessage,
             status: 'success',
             position: 'top-right',
             variant: 'left-accent',
@@ -116,7 +116,7 @@ const BulkSuggestionActions = ({
   };
 
   return (
-    <Box className="flex flex-row items-center space-x-3 mb-3">
+    <Box className="flex flex-row items-center space-x-3">
       <Text>Bulk actions</Text>
       <Button data-test="bulk-merge-button" color="black" onClick={handleBulkMerge}>
         Finalize
@@ -138,11 +138,6 @@ const BulkSuggestionActions = ({
       </ConfirmModal>
     </Box>
   );
-};
-
-BulkSuggestionActions.defaultProps = {
-  resource: '',
-  selectedIds: [],
 };
 
 export default BulkSuggestionActions;
