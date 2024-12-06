@@ -55,7 +55,7 @@ type SentenceData = {
   type?: SentenceTypeEnum;
 };
 
-const isDataCollectionLink = `${window.location.origin}/#/exampleSuggestions`
+const isDataCollectionLink = `${window.location.origin}/#/exampleSuggestions`;
 
 const DataDump = (): ReactElement => {
   const [sentences, setSentences] = useState<Pick<ExampleClientData, 'source' | 'translations'>[]>([]);

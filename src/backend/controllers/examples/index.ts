@@ -1,22 +1,23 @@
+import { NextFunction, Response } from 'express';
+import { assign, map, some, trim, uniq } from 'lodash';
 import mongoose, { Connection, Document } from 'mongoose';
-import { Response, NextFunction } from 'express';
-import { assign, some, map, trim, uniq } from 'lodash';
-import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
-import { exampleSchema } from 'src/backend/models/Example';
-import { wordSchema } from 'src/backend/models/Word';
-import { deleteAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
 import { DICTIONARY_APP_URL } from 'src/backend/config';
-import { isPronunciationMp3, getPronunciationId } from 'src/backend/shared/utils/splitAudioUrl';
-import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
-import searchExamples from 'src/backend/controllers/examples/helpers/searchExamples';
-import findExampleById from 'src/backend/controllers/examples/helpers/findExampleById';
-import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
-import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
-import { searchExamplesRegexQuery, searchForAssociatedExampleSuggestions } from 'src/backend/controllers/utils/queries';
 import createExampleFromSuggestion from 'src/backend/controllers/examples/helpers/createExampleFromSuggestion';
-import { packageResponse, handleQueries, updateDocumentMerge } from '../utils';
+import findExampleById from 'src/backend/controllers/examples/helpers/findExampleById';
+import searchExamples from 'src/backend/controllers/examples/helpers/searchExamples';
+import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
+import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/unmergeLatestMergedExampleSuggestionByExampleIdHelper';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { deleteAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
+import { searchExamplesRegexQuery, searchForAssociatedExampleSuggestions } from 'src/backend/controllers/utils/queries';
+import { exampleSchema } from 'src/backend/models/Example';
+import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
+import { wordSchema } from 'src/backend/models/Word';
+import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
+import { getPronunciationId, isPronunciationMp3 } from 'src/backend/shared/utils/splitAudioUrl';
 import { sendMergedEmail } from '../email';
+import { handleQueries, packageResponse, updateDocumentMerge } from '../utils';
 
 /**
  *
@@ -33,6 +34,48 @@ export const getExamplesHelper = ({
   const Example = mongooseConnection.model('Example', exampleSchema);
 
   return Example.find({ projectId });
+};
+
+/**
+ * Deletes a single Example
+ * @param param0
+ * @returns Delete result
+ */
+export const deleteExampleByIdHelper = async ({
+  mongooseConnection,
+  exampleId,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  exampleId: string;
+  projectId: string;
+}): Promise<mongoose.mongo.DeleteResult> => {
+  const Example = mongooseConnection.model('Example', exampleSchema);
+
+  const deleteResult = await Example.deleteOne({ _id: exampleId, projectId });
+
+  return deleteResult;
+};
+
+/**
+ * Deletes a multiple Examples
+ * @param param0
+ * @returns Delete result
+ */
+export const deleteExamplesByIdsHelper = async ({
+  mongooseConnection,
+  exampleIds,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  exampleIds: string[];
+  projectId: string;
+}): Promise<mongoose.mongo.DeleteResult> => {
+  const Example = mongooseConnection.model('Example', exampleSchema);
+
+  const deleteResult = await Example.deleteMany({ _id: exampleIds, projectId });
+
+  return deleteResult;
 };
 
 /* Returns examples from MongoDB */
@@ -200,7 +243,13 @@ export const mergeExample = async (
   }
 };
 
-/* Updates an Example document in the database */
+/**
+ * Updates an Example document in the database
+ * @param req
+ * @param res
+ * @param next
+ * @returns Response
+ */
 export const putExample = async (
   req: Interfaces.EditorRequest,
   res: Response,
@@ -240,6 +289,75 @@ export const putExample = async (
       },
     );
     return res.send(savedExample);
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Deletes the specified Example and unmerges the last Example Suggestion
+ * @param req
+ * @param res
+ * @param next
+ */
+export const downgradeExample = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> => {
+  try {
+    const {
+      params: { id },
+      query: { projectId },
+      mongooseConnection,
+    } = req;
+
+    const unmergedExampleSuggestion = await unmergeLatestMergedExampleSuggestionByExampleIdHelper({
+      mongooseConnection,
+      exampleId: id,
+      projectId,
+    });
+    await deleteExampleByIdHelper({ mongooseConnection, exampleId: id, projectId });
+
+    return res.send({ unmergedExampleSuggestion });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Deletes the specified Examples and unmerges the last Example Suggestion for each
+ * @param req
+ * @param res
+ * @param next
+ */
+export const downgradeExamples = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> => {
+  try {
+    const {
+      body: ids,
+      query: { projectId },
+      mongooseConnection,
+    } = req;
+
+    await ids.reduce(
+      (promise, id) =>
+        promise.then(async () => {
+          const res = await unmergeLatestMergedExampleSuggestionByExampleIdHelper({
+            mongooseConnection,
+            exampleId: id,
+            projectId,
+          });
+          return res;
+        }),
+      Promise.resolve(),
+    );
+    await deleteExamplesByIdsHelper({ mongooseConnection, exampleIds: ids, projectId });
+
+    return res.send({ success: ids.length });
   } catch (err) {
     return next(err);
   }

@@ -93,6 +93,7 @@ export const updateExampleSuggestionPaywall = (schema: Schema<Interfaces.Example
         incrementValue: 1,
         project,
       });
+      return next();
     }
 
     // If an ExampleSuggestion is getting finalized (merged) then we want to decrement its count
@@ -103,6 +104,15 @@ export const updateExampleSuggestionPaywall = (schema: Schema<Interfaces.Example
         mongooseConnection,
         field: 'totalExampleSuggestions',
         decrementValue: 1,
+        project,
+      });
+    }
+    // If an Example is getting downgraded into an ExampleSuggestion then we want to increment its count
+    else if (!this.merged && !this.mergedBy && exampleSuggestion.merged && exampleSuggestion.mergedBy) {
+      await putIncrementFieldByProjectIdHelper({
+        mongooseConnection,
+        field: 'totalExampleSuggestions',
+        incrementValue: 1,
         project,
       });
     }
