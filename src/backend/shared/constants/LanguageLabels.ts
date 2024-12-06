@@ -13,6 +13,10 @@ const LanguageLabels = {
     value: LanguageEnum.HAUSA,
     label: 'Hausa',
   },
+  [LanguageEnum.IBIBIO]: {
+    value: LanguageEnum.IBIBIO,
+    label: 'Ibibio',
+  },
   [LanguageEnum.IGBO]: {
     value: LanguageEnum.IGBO,
     label: 'Igbo',
