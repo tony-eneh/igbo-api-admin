@@ -3,6 +3,7 @@ enum LanguageEnum {
   UNSPECIFIED = 'UNSPECIFIED',
   ENGLISH = 'eng',
   HAUSA = 'hau',
+  IBIBIO = 'ibb',
   IGBO = 'ibo',
   YORUBA = 'yor',
   ZULU = 'zul',
