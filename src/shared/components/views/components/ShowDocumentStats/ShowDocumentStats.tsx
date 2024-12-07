@@ -1,4 +1,4 @@
-import { Avatar, HStack, Link, Text, TextProps, VStack } from '@chakra-ui/react';
+import { HStack, Text, TextProps, VStack } from '@chakra-ui/react';
 import { compact, map } from 'lodash';
 import React, { ReactElement } from 'react';
 import {
@@ -13,6 +13,7 @@ import {
   LuXCircle,
 } from 'react-icons/lu';
 import OriginField from 'src/shared/components/OriginField';
+import UserAvatar from 'src/shared/components/views/components/ShowDocumentStats/component/UserAvatar';
 import { determineDate } from 'src/shared/components/views/shows/utils';
 import DocumentStatsInterface from './ShowDocumentStatsInterface';
 
@@ -25,12 +26,7 @@ interface DocumentStatus {
 }
 
 const renderUserDisplayNameList = (users: { displayName: string; email: string; photoURL: string }[] = []) =>
-  map(compact(users), (user = { displayName: '', email: '', photoURL: '' }) => (
-    <Link href={`mailto:${user?.email || ''}`}>
-      <Avatar size="xs" src={user?.photoURL} name="" />
-      {user?.displayName || 'Unavailable name'}
-    </Link>
-  ));
+  map(compact(users), (user = { displayName: '', email: '', photoURL: '' }) => <UserAvatar user={user} />);
 
 const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactElement => {
   if (!record) return null;
