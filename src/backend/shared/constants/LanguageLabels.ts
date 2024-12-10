@@ -9,6 +9,10 @@ const LanguageLabels = {
     value: LanguageEnum.ENGLISH,
     label: 'English',
   },
+  [LanguageEnum.FRENCH]: {
+    value: LanguageEnum.FRENCH,
+    label: 'French',
+  },
   [LanguageEnum.HAUSA]: {
     value: LanguageEnum.HAUSA,
     label: 'Hausa',
