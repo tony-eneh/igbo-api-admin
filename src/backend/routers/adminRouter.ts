@@ -10,7 +10,7 @@ import validatePutUserRoleBody from 'src/backend/middleware/validatePutUserRoleB
 import { adminRoles } from 'src/backend/shared/constants/RolePermissions';
 import Collection from 'src/shared/constants/Collection';
 import { onSubmitConstructedTermPoll } from '../controllers/polls';
-import { putProject } from '../controllers/projects';
+import { deleteProject, deleteProjectData, putProject } from '../controllers/projects';
 import { getUsers, testGetUsers } from '../controllers/users';
 
 const adminRouter = express.Router();
@@ -28,7 +28,9 @@ adminRouter.put(`/${Collection.PROJECTS}/:id`, validId, validateProjectBody, put
 adminRouter.post(`/${Collection.INVITES}`, validateMemberInviteBody, inviteMembers);
 adminRouter.delete(`/${Collection.INVITES}/cancel`, validateMemberInviteBody, cancelMemberInvite);
 
-// Export Data
+// Project Data
 adminRouter.post(`/exports`, postExport);
+adminRouter.delete(`/${Collection.PROJECTS}/data`, deleteProjectData);
+adminRouter.delete(`/${Collection.PROJECTS}`, deleteProject);
 
 export default adminRouter;

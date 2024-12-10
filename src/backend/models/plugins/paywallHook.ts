@@ -123,6 +123,11 @@ export const updateExampleSuggestionPaywall = (schema: Schema<Interfaces.Example
     const ExampleSuggestion = mongoose.model('ExampleSuggestion', schema);
     const deletedExampleSuggestions = await ExampleSuggestion.find(this.getFilter());
     const Project = mongooseConnection.model<Interfaces.Project>('Project', projectSchema);
+
+    if (!deletedExampleSuggestions.length) {
+      return next();
+    }
+
     const project = await Project.findById(deletedExampleSuggestions[0].projectId);
 
     await putDecrementFieldByProjectIdHelper({
@@ -155,6 +160,11 @@ export const updateExamplePaywall = (schema: Schema<Interfaces.Example>): any =>
     const Example = mongoose.model('Example', schema);
     const deletedExamples = await Example.find(this.getFilter());
     const Project = mongooseConnection.model<Interfaces.Project>('Project', projectSchema);
+
+    if (!deletedExamples.length) {
+      return next();
+    }
+
     const project = await Project.findById(deletedExamples[0].projectId);
 
     await putDecrementFieldByProjectIdHelper({
@@ -193,6 +203,11 @@ export const updateAudioPronunciationPaywall = (schema: Schema<Interfaces.AudioP
     const AudioPronunciation = mongoose.model('AudioPronunciation', schema);
     const deletedAudioPronunciations = await AudioPronunciation.find(this.getFilter());
     const Project = mongooseConnection.model<Interfaces.Project>('Project', projectSchema);
+
+    if (!deletedAudioPronunciations.length) {
+      return next();
+    }
+
     const project = await Project.findById(deletedAudioPronunciations[0].projectId);
 
     await putDecrementFieldByProjectIdHelper({

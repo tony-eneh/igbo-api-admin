@@ -58,7 +58,7 @@ export const deleteExampleByIdHelper = async ({
 };
 
 /**
- * Deletes a multiple Examples
+ * Deletes multiple Examples
  * @param param0
  * @returns Delete result
  */
@@ -74,6 +74,25 @@ export const deleteExamplesByIdsHelper = async ({
   const Example = mongooseConnection.model('Example', exampleSchema);
 
   const deleteResult = await Example.deleteMany({ _id: exampleIds, projectId });
+
+  return deleteResult;
+};
+
+/**
+ * Deletes multiple Examples
+ * @param param0
+ * @returns Delete result
+ */
+export const deleteExamplesByProjectIdHelper = async ({
+  mongooseConnection,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  projectId: string;
+}): Promise<mongoose.mongo.DeleteResult> => {
+  const Example = mongooseConnection.model('Example', exampleSchema);
+
+  const deleteResult = await Example.deleteMany({ projectId });
 
   return deleteResult;
 };

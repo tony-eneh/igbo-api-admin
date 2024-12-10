@@ -1,9 +1,4 @@
-import {
-  assign,
-  filter,
-  map,
-  uniqBy,
-} from 'lodash';
+import { assign, filter, map, uniqBy } from 'lodash';
 import { Connection, Document } from 'mongoose';
 import { wordSchema } from 'src/backend/models/Word';
 import * as Interfaces from '../utils/interfaces';
@@ -16,29 +11,34 @@ export const handleSyncingSynonyms = async (
   const Word = mongooseConnect.model('Word', wordSchema);
   // Remove the current Word document id from other Word document ids
   const wordDocsWithCurrentWord: Document<Interfaces.Word>[] = await Word.find({ relatedTerms: [wordDoc.id] });
-  await Promise.all(wordDocsWithCurrentWord.map(async (wordDocWithCurrentWord: Interfaces.Word) => {
-    try {
-      wordDocWithCurrentWord.relatedTerms = wordDocWithCurrentWord.relatedTerms.filter((relatedTerm) => (
-        relatedTerm.toString() !== wordDoc.id.toString()
-      ));
-      return await wordDocWithCurrentWord.save();
-    } catch (err) {
-      return null;
-    }
-  }));
+  await Promise.all(
+    wordDocsWithCurrentWord.map(async (wordDocWithCurrentWord: Interfaces.Word) => {
+      try {
+        wordDocWithCurrentWord.relatedTerms = wordDocWithCurrentWord.relatedTerms.filter(
+          (relatedTerm) => relatedTerm.toString() !== wordDoc.id.toString(),
+        );
+        return await wordDocWithCurrentWord.save();
+      } catch (err) {
+        return null;
+      }
+    }),
+  );
 
   // Place the current Word document id in other Word document relatedTerms array
-  const wordDocsWithoutCurrentWord: Document<Interfaces.Word>[] = (
-    await Word.find({ _id: { $in: wordDoc.relatedTerms }, relatedTerms: { $nin: [wordDoc.id] } })
+  const wordDocsWithoutCurrentWord: Document<Interfaces.Word>[] = await Word.find({
+    _id: { $in: wordDoc.relatedTerms },
+    relatedTerms: { $nin: [wordDoc.id] },
+  });
+  await Promise.all(
+    wordDocsWithoutCurrentWord.map(async (wordDocWithoutCurrentWord: Interfaces.Word) => {
+      try {
+        wordDocWithoutCurrentWord.relatedTerms.push(wordDoc.id);
+        return await wordDocWithoutCurrentWord.save();
+      } catch (err) {
+        return null;
+      }
+    }),
   );
-  await Promise.all(wordDocsWithoutCurrentWord.map(async (wordDocWithoutCurrentWord: Interfaces.Word) => {
-    try {
-      wordDocWithoutCurrentWord.relatedTerms.push(wordDoc.id);
-      return await wordDocWithoutCurrentWord.save();
-    } catch (err) {
-      return null;
-    }
-  }));
   return wordDoc;
 };
 
@@ -50,29 +50,34 @@ export const handleSyncingAntonyms = async (
   const Word = mongooseConnect.model('Word', wordSchema);
   // Remove the current Word document id from other Word document ids
   const wordDocsWithCurrentWord: Document<Interfaces.Word>[] = await Word.find({ antonyms: [wordDoc.id] });
-  await Promise.all(wordDocsWithCurrentWord.map(async (wordDocWithCurrentWord: Interfaces.Word) => {
-    try {
-      wordDocWithCurrentWord.antonyms = wordDocWithCurrentWord.antonyms.filter((antonym) => (
-        antonym.toString() !== wordDoc.id.toString()
-      ));
-      return await wordDocWithCurrentWord.save();
-    } catch (err) {
-      return null;
-    }
-  }));
+  await Promise.all(
+    wordDocsWithCurrentWord.map(async (wordDocWithCurrentWord: Interfaces.Word) => {
+      try {
+        wordDocWithCurrentWord.antonyms = wordDocWithCurrentWord.antonyms.filter(
+          (antonym) => antonym.toString() !== wordDoc.id.toString(),
+        );
+        return await wordDocWithCurrentWord.save();
+      } catch (err) {
+        return null;
+      }
+    }),
+  );
 
   // Place the current Word document id in other Word document antonyms array
-  const wordDocsWithoutCurrentWord: Document<Interfaces.Word>[] = (
-    await Word.find({ _id: { $in: wordDoc.antonyms }, relatedTerms: { $nin: [wordDoc.id] } })
+  const wordDocsWithoutCurrentWord: Document<Interfaces.Word>[] = await Word.find({
+    _id: { $in: wordDoc.antonyms },
+    relatedTerms: { $nin: [wordDoc.id] },
+  });
+  await Promise.all(
+    wordDocsWithoutCurrentWord.map(async (wordDocWithoutCurrentWord: Interfaces.Word) => {
+      try {
+        wordDocWithoutCurrentWord.antonyms.push(wordDoc.id);
+        return await wordDocWithoutCurrentWord.save();
+      } catch (err) {
+        return null;
+      }
+    }),
   );
-  await Promise.all(wordDocsWithoutCurrentWord.map(async (wordDocWithoutCurrentWord: Interfaces.Word) => {
-    try {
-      wordDocWithoutCurrentWord.antonyms.push(wordDoc.id);
-      return await wordDocWithoutCurrentWord.save();
-    } catch (err) {
-      return null;
-    }
-  }));
   return wordDoc;
 };
 
@@ -84,9 +89,9 @@ export const handleSyncingAntonyms = async (
 export const combineWords = ({
   wordToCombine,
   wordToDelete,
-} : {
-  wordToCombine: Interfaces.Word,
-  wordToDelete: Interfaces.Word,
+}: {
+  wordToCombine: Interfaces.Word;
+  wordToDelete: Interfaces.Word;
 }): Interfaces.Word => {
   const updatedWord = assign(wordToCombine);
   const {
@@ -103,19 +108,18 @@ export const combineWords = ({
   } = wordToDelete;
   updatedWord.pronunciation = updatedWord.pronunciation || pronunciation;
   // @ts-expect-error
-  const updatedDefinitions: Interfaces.Word['definitions'] = (
+  const updatedDefinitions: Interfaces.Word['definitions'] =
     // @ts-expect-error
-    [...updatedWord.definitions].map((definitionGroup) => definitionGroup.toObject())
-  );
+    [...updatedWord.definitions].map((definitionGroup) => definitionGroup.toObject());
   definitions.forEach((definitionGroup: Interfaces.DefinitionSchema) => {
-    const existingDefinitionGroupIndex = updatedDefinitions
-      .findIndex(({ wordClass }) => definitionGroup.wordClass === wordClass);
+    const existingDefinitionGroupIndex = updatedDefinitions.findIndex(
+      ({ wordClass }) => definitionGroup.wordClass === wordClass,
+    );
     if (existingDefinitionGroupIndex !== -1) {
       updatedDefinitions[existingDefinitionGroupIndex] = {
         ...updatedDefinitions[existingDefinitionGroupIndex],
         definitions: Array.from(
-          new Set([...updatedDefinitions[existingDefinitionGroupIndex].definitions,
-            ...definitionGroup.definitions]),
+          new Set([...updatedDefinitions[existingDefinitionGroupIndex].definitions, ...definitionGroup.definitions]),
         ),
       };
     } else {
@@ -141,14 +145,34 @@ export const replaceWordIdsFromExampleAssociatedWords = (
   examples: Interfaces.Example[],
   oldId: string,
   newId: string,
-): Promise<Interfaces.Example[]> => (
-  Promise.all(map(examples, (example) => {
-    const cleanedWordExample = assign(example);
-    cleanedWordExample.associatedWords.push(newId);
-    cleanedWordExample.associatedWords = uniqBy(
-      filter(cleanedWordExample.associatedWords, (associatedWord) => associatedWord.toString() !== oldId.toString()),
-      (associatedWord) => associatedWord.toString(),
-    );
-    return cleanedWordExample.save();
-  }))
-);
+): Promise<Interfaces.Example[]> =>
+  Promise.all(
+    map(examples, (example) => {
+      const cleanedWordExample = assign(example);
+      cleanedWordExample.associatedWords.push(newId);
+      cleanedWordExample.associatedWords = uniqBy(
+        filter(cleanedWordExample.associatedWords, (associatedWord) => associatedWord.toString() !== oldId.toString()),
+        (associatedWord) => associatedWord.toString(),
+      );
+      return cleanedWordExample.save();
+    }),
+  );
+
+/**
+ * Deletes multiple Words
+ * @param param0
+ * @returns Delete result
+ */
+export const deleteWordsByProjectIdHelper = async ({
+  mongooseConnection,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  projectId: string;
+}): Promise<mongoose.mongo.DeleteResult> => {
+  const Word = mongooseConnection.model('Word', wordSchema);
+
+  const deleteResult = await Word.deleteMany({ projectId });
+
+  return deleteResult;
+};

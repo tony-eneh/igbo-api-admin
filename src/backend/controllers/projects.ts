@@ -1,12 +1,18 @@
 import { NextFunction, Response } from 'express';
 import { assign } from 'lodash';
-import { Connection } from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
+import { deleteAudioPronunciationByProjectIdHelper } from 'src/backend/controllers/audioPronunciations';
+import { deleteExamplesByProjectIdHelper } from 'src/backend/controllers/examples';
+import deleteExampleSuggestionsByProjectIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/deleteExampleSuggestionsByProjectIdHelper';
+import { deletePaywallByProjectIdHelper, putClearPaywallByProjectIdHelper } from 'src/backend/controllers/paywalls';
 import {
   getUserProjectPermissionsHelper,
   postUserProjectPermissionHelper,
 } from 'src/backend/controllers/userProjectPermissions';
 import { handleQueries, packageResponse } from 'src/backend/controllers/utils';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { deleteWordsByProjectIdHelper } from 'src/backend/controllers/words/helpers';
+import { deleteWordSuggestionsByProjectIdHelper } from 'src/backend/controllers/wordSuggestions';
 import { projectSchema } from 'src/backend/models/Project';
 import Author from 'src/backend/shared/constants/Author';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
@@ -46,6 +52,47 @@ export const getProjectByOwnerUserProjectPermissionIdHelper = async ({
   const Project = mongooseConnection.model<Interfaces.Project>('Project', projectSchema);
 
   return Project.find({ ownerFirebaseId });
+};
+
+/**
+ * Deletes specified project's data
+ * @param param0
+ */
+export const deleteProjectDataHelper = async ({
+  mongooseConnection,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  projectId: string;
+}): Promise<void> => {
+  // Delete examples, words, exampleSuggestions, wordSuggestions, and audioPronunciations
+  await Promise.all([
+    deleteExamplesByProjectIdHelper({ mongooseConnection, projectId }),
+    deleteWordsByProjectIdHelper({ mongooseConnection, projectId }),
+    deleteExampleSuggestionsByProjectIdHelper({ mongooseConnection, projectId }),
+    deleteWordSuggestionsByProjectIdHelper({ mongooseConnection, projectId }),
+    deleteAudioPronunciationByProjectIdHelper({ mongooseConnection, projectId }),
+  ]);
+
+  // Clear paywall stats
+  await putClearPaywallByProjectIdHelper({ mongooseConnection, projectId });
+};
+
+/**
+ * Deletes the specified project
+ * @param param0
+ * @returns Delete result
+ */
+export const deleteProjectHelper = ({
+  mongooseConnection,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  projectId: string;
+}): Promise<mongoose.mongo.DeleteResult> => {
+  const Project = mongooseConnection.model<Interfaces.Project>('Project', projectSchema);
+
+  return Project.findByIdAndDelete(projectId);
 };
 
 /**
@@ -210,6 +257,56 @@ export const putProject = async (
     const savedProject = await project.save();
 
     return res.send({ project: savedProject });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Deletes all project data
+ * @param req
+ * @param res
+ * @param next
+ */
+export const deleteProjectData = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response<{ success: true }> | void> => {
+  try {
+    const { mongooseConnection, project } = req;
+
+    const projectId = project.id.toString();
+
+    await deleteProjectDataHelper({ mongooseConnection, projectId });
+
+    return res.send({ success: true });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Deletes the specified project
+ * @param req Request
+ * @param res Response
+ * @param next NextFunction
+ * @returns Success message
+ */
+export const deleteProject = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response<{ success: true }> | void> => {
+  try {
+    const { mongooseConnection, project } = req;
+    const projectId = project.id.toString();
+
+    await deleteProjectDataHelper({ mongooseConnection, projectId });
+    await deletePaywallByProjectIdHelper({ mongooseConnection, projectId });
+    await deleteProjectHelper({ mongooseConnection, projectId });
+
+    return res.send({ success: true });
   } catch (err) {
     return next(err);
   }

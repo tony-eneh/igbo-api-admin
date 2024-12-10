@@ -1,6 +1,6 @@
 import { NextFunction, Response } from 'express';
 import { assign, compact, map, omit } from 'lodash';
-import { Connection, Document, Model, Query, Types } from 'mongoose';
+import mongoose, { Connection, Document, Model, Query, Types } from 'mongoose';
 import { wordSchema } from 'src/backend/models/Word';
 import Author from 'src/backend/shared/constants/Author';
 import { exampleSuggestionSchema } from '../models/ExampleSuggestion';
@@ -27,6 +27,25 @@ import {
 
 const OBJECTID_LENGTH = 24;
 const RANDOM_WORDS_LIMIT = 5;
+
+/**
+ * Deletes multiple Word Suggestions
+ * @param param0
+ * @returns Delete result
+ */
+export const deleteWordSuggestionsByProjectIdHelper = async ({
+  mongooseConnection,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  projectId: string;
+}): Promise<mongoose.mongo.DeleteResult> => {
+  const WordSuggestion = mongooseConnection.model('WordSuggestion', wordSuggestionSchema);
+
+  const deleteResult = await WordSuggestion.deleteMany({ projectId });
+
+  return deleteResult;
+};
 
 export const createWordSuggestion = async ({
   data,

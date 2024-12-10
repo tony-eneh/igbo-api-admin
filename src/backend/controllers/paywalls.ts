@@ -1,4 +1,4 @@
-import { Connection } from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import { IGBO_API_PROJECT_ID } from 'src/backend/config';
 import { getBillingAccountByUserHelper } from 'src/backend/controllers/billingAccounts';
 import { getSubscriptionByBillingAccountHelper } from 'src/backend/controllers/subscriptions';
@@ -171,4 +171,42 @@ export const putDecrementFieldByProjectIdHelper = async ({
 
   paywall[field] -= decrementValue;
   return paywall.save();
+};
+
+/**
+ * Clears all stats for Paywall
+ * @param param0
+ * @returns Updated Paywall
+ */
+export const putClearPaywallByProjectIdHelper = async ({
+  mongooseConnection,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  projectId: string;
+}): Promise<Interfaces.Paywall> => {
+  const paywall = await getPaywallByProjectIdHelper({ mongooseConnection, projectId });
+  paywall.totalExampleSuggestions = 0;
+  paywall.totalExamples = 0;
+  paywall.totalAudioPronunciations = 0;
+  paywall.totalBytes = 0;
+
+  return paywall.save();
+};
+
+/**
+ * Deletes a specified Paywall object
+ * @param param0
+ * @returns Delete result
+ */
+export const deletePaywallByProjectIdHelper = async ({
+  mongooseConnection,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  projectId: string;
+}): Promise<mongoose.mongo.DeleteResult> => {
+  const Paywall = mongooseConnection.model<Interfaces.Paywall>('Paywall', paywallSchema);
+
+  return Paywall.deleteOne({ projectId });
 };
