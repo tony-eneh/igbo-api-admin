@@ -2,10 +2,30 @@ import { ProjectData, UserProjectPermission } from 'src/backend/controllers/util
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import Collection from 'src/shared/constants/Collection';
 import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
+import navigateToProject from 'src/shared/utils/navigateToProject';
 import authProvider from '../utils/authProvider';
 import { request } from './utils/request';
 
 const FIREBASE_AUTH_ERROR = 'Firebase ID token has expired.';
+
+export const deleteProject = async (redirectProjectId = ''): Promise<boolean> => {
+  const { data: result } = await request<{ success: boolean }>({
+    method: 'DELETE',
+    url: `${Collection.PROJECTS}`,
+  });
+
+  navigateToProject(redirectProjectId);
+  return result.success;
+};
+
+export const deleteProjectData = async (): Promise<boolean> => {
+  const { data: result } = await request<{ success: boolean }>({
+    method: 'DELETE',
+    url: `${Collection.PROJECTS}/data`,
+  });
+
+  return result.success;
+};
 
 export const postProject = async (project: Partial<ProjectData>): Promise<ProjectData> => {
   const { data: result } = await request<{ project: ProjectData }>({

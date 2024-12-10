@@ -1,15 +1,16 @@
-import React, { ReactElement, useState } from 'react';
 import { Textarea, useToast } from '@chakra-ui/react';
-import Select from 'react-select';
-import SettingsLayout from 'src/Core/components/SettingsLayout';
-import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
-import ProjectLabels from 'src/backend/shared/constants/ProjectLabels';
-import LicenseType from 'src/backend/shared/constants/LicenseType';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import { assign, compact, flow } from 'lodash';
-import { putCurrentProject } from 'src/shared/ProjectAPI';
+import React, { ReactElement, useState } from 'react';
+import Select from 'react-select';
+import DangerZone from 'src/Core/Collections/ProjectSettings/components/DangerZone';
+import SettingsLayout from 'src/Core/components/SettingsLayout';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
+import LicenseType from 'src/backend/shared/constants/LicenseType';
+import ProjectLabels from 'src/backend/shared/constants/ProjectLabels';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 import useProject from 'src/hooks/useProject';
+import { putCurrentProject } from 'src/shared/ProjectAPI';
 
 const GeneralSettings = (): ReactElement => {
   const [isLoading, setIsLoading] = useState(false);
@@ -126,13 +127,16 @@ const GeneralSettings = (): ReactElement => {
   };
 
   return project ? (
-    <SettingsLayout
-      title="Your Project"
-      subtitle="Configure your project settings"
-      formOptions={formOptions}
-      onSubmit={onSubmit}
-      isLoading={isLoading}
-    />
+    <>
+      <SettingsLayout
+        title="Your Project"
+        subtitle="Configure your project settings"
+        formOptions={formOptions}
+        onSubmit={onSubmit}
+        isLoading={isLoading}
+      />
+      <DangerZone />
+    </>
   ) : null;
 };
 

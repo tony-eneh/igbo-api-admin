@@ -112,8 +112,7 @@ const Confirmation = ({
         ...actionHelpers,
       })
       .then((res = { data: { id: '' } }) => {
-        const { data } = res;
-        const successDescription = createSuccessDescription(data.id);
+        const successDescription = createSuccessDescription(res?.data?.id);
         toast({
           title: 'Success',
           description: successDescription,
@@ -122,7 +121,7 @@ const Confirmation = ({
           isClosable: true,
         });
         setIsLoading(false);
-        handleRedirect(data?.id);
+        handleRedirect(res?.data?.id);
         refresh();
       })
       .catch((error) => {
