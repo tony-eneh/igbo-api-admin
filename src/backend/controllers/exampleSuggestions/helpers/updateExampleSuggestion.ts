@@ -2,6 +2,7 @@ import { Connection } from 'mongoose';
 import { assign, omit } from 'lodash';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
+import { PrismaClient } from '@prisma/client';
 
 /**
  * Helper function that updates an Example Suggestion
@@ -13,11 +14,13 @@ const updateExampleSuggestion = ({
   projectId,
   data: clientData,
   mongooseConnection,
+  prismaClient,
 }: {
   id: string;
   projectId: string;
   data: Partial<Interfaces.ExampleClientData>;
   mongooseConnection: Connection;
+  prismaClient?: PrismaClient;
 }): Promise<(Interfaces.ExampleSuggestion & Omit<Partial<Interfaces.ExampleClientData>, 'crowdsourcing'>) | void> => {
   const data = assign(clientData);
   delete data.authorId;
@@ -25,6 +28,9 @@ const updateExampleSuggestion = ({
     'ExampleSuggestion',
     exampleSuggestionSchema,
   );
+  if (prismaClient) {
+    // TODO: update with prisma
+  }
   const exampleSuggestion = ExampleSuggestion.findOne({ _id: id, projectId }).then(
     async (exampleSuggestion: Interfaces.ExampleSuggestion) => {
       if (!exampleSuggestion) {

@@ -177,6 +177,7 @@ const calculateTotalExampleAudioState = async (
   AudioPronunciation: Model<Interfaces.AudioPronunciation, any, any>,
   Stat: Model<Interfaces.Stat, any, any>,
 ): Promise<{ totalExampleAudio: number }> => {
+  // TODO: use prisma example
   const examples = await Example.find({ 'pronunciations.audio': { $exists: true } });
   const audioPronunciationPaths = examples.reduce((finalAudioPronunciations, example) => {
     // Get audio-pronunciations/id from the URI
@@ -205,6 +206,7 @@ const calculateTotalExampleSuggestionAudioState = async (
   AudioPronunciation: Model<Interfaces.AudioPronunciation, any, any>,
   Stat: Model<Interfaces.Stat, any, any>,
 ): Promise<{ totalExampleSuggestionAudio: number }> => {
+  // TODO: add prisma
   const exampleSuggestions = await ExampleSuggestion.find({ 'pronunciations.review': { $eq: true } });
 
   const audioPronunciationPaths = exampleSuggestions.reduce((finalAudioPronunciations, example) => {
@@ -256,6 +258,7 @@ const calculateExampleStats = async (
   Example,
   Stat,
 ): Promise<{ sufficientExamplesCount: number; completedExamplesCount: number } | void> => {
+  // TODO: add prisma client when necessary
   const examples = await Example.find({
     $and: [{ $expr: { $gt: [{ $strLenCP: '$igbo' }, 3] } }],
   });
@@ -288,6 +291,8 @@ export const getUserStats = async (
       'ExampleSuggestion',
       exampleSuggestionSchema,
     );
+
+    // TODO: eventually use Prisma for this once it manifests in UI
     const [wordSuggestions, exampleSuggestions] = await Promise.all([
       WordSuggestion.find({
         $or: [
@@ -432,6 +437,7 @@ export const onUpdateTotalAudioDashboardStats = async (): Promise<
       audioPronunciationSchema,
     );
     const Stat = connection.model<Interfaces.Stat>('Stat', statSchema);
+    // TODO: this function should update the prisma DBs as well
     const result = await Promise.all([
       calculateTotalExampleAudioState(Example, AudioPronunciation, Stat),
       calculateTotalExampleSuggestionAudioState(ExampleSuggestion, AudioPronunciation, Stat),
@@ -553,6 +559,7 @@ export const onMigrateAudioPronunciations = functions.https.onCall(async (): Pro
     console.log('what is the config', skip, limit);
 
     await Promise.all([
+      // TODO: ensure that this is a migration and not something needed to be rewritten in Prisma
       Example.find(...config)
         .cursor()
         .eachAsync(async (example) => {

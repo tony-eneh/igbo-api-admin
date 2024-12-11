@@ -1,3 +1,4 @@
+import { PrismaClient } from '@prisma/client';
 import { has, omit } from 'lodash';
 import moment from 'moment';
 import { Types } from 'mongoose';
@@ -207,6 +208,46 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = (
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
+export const prismaSearchRandomExampleSuggestionsToRecord = (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+  languages: string[],
+  limit: number,
+) => prismaClient.examplesuggestions.findMany({
+    where: {
+      merged: null,
+      exampleForSuggestion: false,
+      projectId,
+      origin: {
+        not: SuggestionSourceEnum.IGBO_SPEECH,
+      },
+      AND: [
+        {
+          source: {
+            path: ['text'],
+            not: '',
+          },
+        },
+        {
+          OR: languages.map((language) => ({
+              source: {
+                path: ['language'],
+                equals: language,
+              },
+            })),
+        },
+        {
+          source: {
+            path: ['pronunciations', 'speaker'],
+            not: uid,
+          },
+        },
+      ],
+    },
+    take: limit,
+  });
+
 /**
  * Returns ExampleSuggestion documents that are marked for review
  * @param uid
@@ -245,6 +286,56 @@ export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
   },
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
+
+export const prismaSearchRandomExampleSuggestionsToReviewRegexQuery = (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+  languages: string[],
+  limit: number,
+) => prismaClient.examplesuggestions.findMany({
+    where: {
+      merged: null,
+      exampleForSuggestion: false,
+      projectId,
+      origin: {
+        not: SuggestionSourceEnum.IGBO_SPEECH,
+      },
+      AND: [
+        {
+          source: {
+            path: ['pronunciations', 'review'],
+            equals: true,
+          },
+        },
+        {
+          OR: languages.map((language) => ({
+              source: {
+                path: ['language'],
+                equals: language,
+              },
+            })),
+        },
+        {
+          NOT: {
+            source: {
+              path: ['source', 'pronunciations', 'approvals'],
+              array_contains: uid,
+            },
+          },
+        },
+        {
+          NOT: {
+            source: {
+              path: ['source', 'pronunciations', 'denials'],
+              array_contains: uid,
+            },
+          },
+        },
+      ],
+    },
+    take: limit,
+  });
 
 /**
  * ProjectType.TRANSLATION
@@ -300,6 +391,62 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
+export const prismaSearchRandomExampleSuggestionsToTranslate = (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+  languages: string[],
+  limit: number,
+) => prismaClient.examplesuggestions.findMany({
+    take: limit,
+    where: {
+      projectId,
+      merged: null,
+      exampleForSuggestion: false,
+      origin: {
+        not: SuggestionSourceEnum.IGBO_SPEECH,
+      },
+      OR: [
+        {
+          AND: [
+            {
+              OR: languages.map((language) => ({
+                  source: {
+                    path: ['language'],
+                    equals: language,
+                  },
+                })),
+            },
+            {
+              translations: {
+                isEmpty: true,
+              },
+            },
+          ],
+        },
+        ...languages.map((language) => {
+          const otherLanguages = languages.filter((currentLanguage) => currentLanguage !== language);
+          return {
+            source: {
+              path: ['language'],
+              equals: language,
+            },
+            NOT: {
+              OR: [
+                {
+                  translations: {
+                    path: ['language'],
+                    hasSome: otherLanguages,
+                  },
+                },
+                // TODO: add author uid ID check
+              ],
+            },
+          };
+        }),
+      ],
+    },
+  });
 /**
  * ProjectType.AUDIO_TRANSCRIPTION
  */
@@ -418,6 +565,25 @@ export const searchPreExistingExampleSuggestionsRegexQuery = ({
   'source.text': text,
   merged: null,
 });
+
+export const prismaSearchPreExistingExampleSuggestions = ({
+  prismaClient,
+  text,
+}: {
+  prismaClient: PrismaClient;
+  text: string;
+}) =>
+  prismaClient.examplesuggestions.findMany({
+    where: {
+      source: {
+        path: ['text'],
+        equals: text,
+      },
+      merged: {
+        equals: null,
+      },
+    },
+  });
 export const searchPreExistingWordSuggestionsRegexQuery = (
   regex: SearchRegExp,
   projectId: string,

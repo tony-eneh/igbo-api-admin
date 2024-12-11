@@ -5,7 +5,9 @@ import { Document } from 'mongoose';
 import { getAudioPronunciationsBySpeakerIdAndProjectIdHelper } from 'src/backend/controllers/audioPronunciations';
 import createExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/createExampleSuggestion';
 import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
-import findExampleSuggestions from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestions';
+import findExampleSuggestions, {
+  prismaFindExampleSuggestions,
+} from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestions';
 import handleReviewingResources from 'src/backend/controllers/exampleSuggestions/helpers/handleReviewingResources';
 import handleSentenceRecordingCount from 'src/backend/controllers/exampleSuggestions/helpers/handleSentenceRecordingCount';
 import leanTranslation from 'src/backend/controllers/exampleSuggestions/helpers/leanTranslation';
@@ -22,6 +24,9 @@ import {
   searchRandomExampleSuggestionsToReviewRegexQuery,
 } from 'src/backend/controllers/utils/queries';
 import {
+  prismaSearchRandomExampleSuggestionsToRecord,
+  prismaSearchRandomExampleSuggestionsToReviewRegexQuery,
+  prismaSearchRandomExampleSuggestionsToTranslate,
   searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery,
   searchRandomExampleSuggestionsToReviewTranslationsRegexQuery,
   searchRandomExampleSuggestionsToTranscribeRegexQuery,
@@ -36,6 +41,8 @@ import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
+import { v4 as uuid } from 'uuid';
+import { addContentRange } from '../utils';
 
 const NO_LIMIT = 20000;
 const TIMESTAMP_FORMAT = 'MMM, YYYY';
@@ -59,21 +66,24 @@ export const postExampleSuggestion = async (
   next: NextFunction,
 ): Promise<any> => {
   try {
-    const { body, user, mongooseConnection } = req;
+    const { body, user, mongooseConnection, prismaClient } = req;
     const { projectId } = req.query;
     const data = { ...body, projectId };
     const Word = mongooseConnection.model<Interfaces.Word>('Word', wordSchema);
 
     data.authorId = user.uid;
-    await Promise.all(
-      map(data.associatedWords, async (associatedWordId) => {
-        if (!(await Word.findById(associatedWordId))) {
-          throw new Error('Example suggestion associated words can only contain Word ids');
-        }
-      }),
-    );
+    if (!prismaClient) {
+      // Not currently handling words with self hosted clients
+      await Promise.all(
+        map(data.associatedWords, async (associatedWordId) => {
+          if (!(await Word.findById(associatedWordId))) {
+            throw new Error('Example suggestion associated words can only contain Word ids');
+          }
+        }),
+      );
+    }
 
-    const createdExampleSuggestion = await createExampleSuggestion(data, mongooseConnection);
+    const createdExampleSuggestion = await createExampleSuggestion(data, mongooseConnection, prismaClient);
     return res.send(createdExampleSuggestion);
   } catch (err) {
     return next(err);
@@ -99,25 +109,30 @@ export const putExampleSuggestion = async (
       mongooseConnection,
     } = await handleQueries(req);
     const { projectId } = req.query;
+    const {prismaClient} = req;
     const data = { ...body, projectId };
     const Word = mongooseConnection.model<Interfaces.Word>('Word', wordSchema);
     const WordSuggestion = mongooseConnection.model('WordSuggestion', wordSuggestionSchema);
-    await Promise.all(
-      map(data.associatedWords, async (associatedWordId) => {
-        if (
-          !(await Word.findOne({ _id: associatedWordId, projectId })) &&
-          !(await WordSuggestion.findOne({ _id: associatedWordId, projectId }))
-        ) {
-          throw new Error('Example suggestion associated words can only contain Word ids');
-        }
-      }),
-    );
+    if (!prismaClient) {
+      // words not yet supported with self hosted
+      await Promise.all(
+        map(data.associatedWords, async (associatedWordId) => {
+          if (
+            !(await Word.findOne({ _id: associatedWordId, projectId })) &&
+            !(await WordSuggestion.findOne({ _id: associatedWordId, projectId }))
+          ) {
+            throw new Error('Example suggestion associated words can only contain Word ids');
+          }
+        }),
+      );
+    }
 
     const updatedExampleSuggestion = updateExampleSuggestion({
       id,
       projectId,
       data,
       mongooseConnection,
+      prismaClient,
     });
     return res.send(await updatedExampleSuggestion);
   } catch (err) {
@@ -139,14 +154,34 @@ export const getExampleSuggestions = (
   next: NextFunction,
 ): Promise<any> | void => {
   try {
-    const { regexKeyword, skip, limit, filters, user, mongooseConnection, ...rest } = handleQueries(req);
+    const { regexKeyword, skip, limit, filters, user, mongooseConnection, searchWord, ...rest } = handleQueries(req);
     const { projectId } = req.query;
+    const {prismaClient} = req;
+    if (prismaClient) {
+      // TODO: add filters, regex
+      prismaClient.examplesuggestions.findMany({
+        where: {
+          projectId,
+        },
+        skip,
+        take: limit,
+      });
+    }
     const query = searchExampleSuggestionsRegexQuery(regexKeyword, projectId, filters);
 
     const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
       'ExampleSuggestion',
       exampleSuggestionSchema,
     );
+
+    if (prismaClient) {
+      prismaFindExampleSuggestions({ prismaClient, projectId, skip, limit })
+        .then((exampleSuggestions) => addContentRange(res, exampleSuggestions))
+        .catch(() => {
+          // console.log(err);
+          throw new Error('An error has occurred while returning example suggestions, double check your provided data');
+        });
+    }
 
     return findExampleSuggestions({
       query,
@@ -188,6 +223,18 @@ export const getRandomExampleSuggestionsToRecord = async (
     const { limit, user, mongooseConnection } = await handleQueries(req);
     const { projectId, languages: rawLanguages = '' } = req.query;
     const languages = rawLanguages.split(',');
+
+    const {prismaClient} = req;
+    if (prismaClient) {
+      const dbExampleSuggestions = await prismaSearchRandomExampleSuggestionsToRecord(
+        prismaClient,
+        user.uid,
+        projectId,
+        languages,
+        limit,
+      );
+      return addContentRange(res, dbExampleSuggestions);
+    }
     const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
       'ExampleSuggestion',
       exampleSuggestionSchema,
@@ -230,7 +277,7 @@ export const postBulkUploadExampleSuggestions = async (
   next: NextFunction,
 ): Promise<any | void> => {
   try {
-    const { body, mongooseConnection } = req;
+    const { body, mongooseConnection, prismaClient } = req;
     const { projectId } = req.query;
     const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
       'ExampleSuggestion',
@@ -239,10 +286,21 @@ export const postBulkUploadExampleSuggestions = async (
     const data: Pick<Interfaces.ExampleClientData, 'source' | 'translations'>[] = body;
 
     const rawClientSentences = data.map(({ source }) => source.text);
-    const existingExampleSuggestions = await ExampleSuggestion.find({
-      'source.text': { $in: rawClientSentences },
-      projectId,
-    });
+    const existingExampleSuggestions = prismaClient
+      ? await prismaClient.examplesuggestions.findMany({
+          where: {
+            OR: rawClientSentences.map((sentence) => ({
+                source: {
+                  path: ['text'],
+                  equals: sentence,
+                },
+              })),
+          },
+        })
+      : await ExampleSuggestion.find({
+          'source.text': { $in: rawClientSentences },
+          projectId,
+        });
     const rawExistingExampleSuggestions = existingExampleSuggestions.map(({ source }) => source.text);
 
     // Separate duplicated vs unique example sentences from UI
@@ -257,14 +315,63 @@ export const postBulkUploadExampleSuggestions = async (
       type: SentenceTypeEnum.DATA_COLLECTION,
     }));
     // Bulk inserts all the example sentences
-    const bulkInsertedExampleSuggestions = await ExampleSuggestion.insertMany(preparedExampleSuggestions);
+    const bulkInsertedExampleSuggestions = prismaClient
+      ? await prismaClient.examplesuggestions.createManyAndReturn({
+          data: preparedExampleSuggestions.map((suggestion) => ({
+              id: uuid(),
+              projectId,
+              // TODO: complete these fields
+              style: '',
+              pronunciations: [],
+              userComments: '',
+              editorsNotes: '',
+              exampleForSuggestion: false,
+              meaning: suggestion.meaning || '',
+              updatedAt: new Date(),
+              source: {
+                id: suggestion.source._id,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                approvals: suggestion.source.approvals,
+                authorId: suggestion.source.authorId,
+                denials: suggestion.source.denials,
+                language: suggestion.source.language,
+                pronunciations: suggestion.source.pronunciations.map((p) => ({
+                    approvals: p.approvals,
+                  })),
+                text: suggestion.source.text,
+              },
+              translations: suggestion.translations.map((t) => ({
+                  id: t._id,
+                  createdAt: new Date(),
+                  updatedAt: new Date(),
+                  approvals: t.approvals,
+                  authorId: t.authorId,
+                  denials: t.denials,
+                  language: t.language,
+                  pronunciations: t.pronunciations.map((tp) => ({
+                      id: tp._id,
+                      createdAt: new Date(),
+                      updatedAt: new Date(),
+                      approvals: tp.approvals,
+                      archived: tp.archived,
+                      audio: tp.audio,
+                      denials: tp.denials,
+                      review: tp.review,
+                      speaker: tp.speaker,
+                    })),
+                  text: t.text,
+                })),
+            })),
+        })
+      : await ExampleSuggestion.insertMany(preparedExampleSuggestions);
 
     // Creates the result object to show detailed status to UI about success/failure while
     // bulk uploading
-    const result: BulkUploadResult = bulkInsertedExampleSuggestions.map(({ _id, source }) => ({
+    const result: BulkUploadResult = bulkInsertedExampleSuggestions.map((example) => ({
       success: true,
       message: 'Success',
-      meta: { sentenceData: source.text, id: _id },
+      meta: { sentenceData: JSON.parse(example.source).text, id: prismaClient ? example.id : example._id },
     }));
 
     duplicatedExampleSuggestions.forEach(({ source }) => {
@@ -294,11 +401,22 @@ export const getRandomExampleSuggestionsToReview = async (
   next: NextFunction,
 ): Promise<any | void> => {
   try {
+    const {prismaClient} = req;
     const { limit, user, mongooseConnection } = await handleQueries(req);
     const { projectId } = req.query;
     const {
       userProjectPermission: { languages },
     } = req;
+    if (prismaClient) {
+      const dbExamplesSuggestions = await prismaSearchRandomExampleSuggestionsToReviewRegexQuery(
+        prismaClient,
+        user.uid,
+        projectId,
+        languages,
+        limit,
+      );
+      return addContentRange(res, dbExamplesSuggestions);
+    }
     const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
       'ExampleSuggestion',
       exampleSuggestionSchema,
@@ -348,7 +466,7 @@ export const getRandomExampleSuggestionsToTranslate = async (
   try {
     const { limit, user, mongooseConnection } = await handleQueries(req);
     const { projectId } = req.query;
-    const { userProjectPermission } = req;
+    const { userProjectPermission, prismaClient } = req;
 
     const query = searchRandomExampleSuggestionsToTranslateRegexQuery({
       uid: user.uid,
@@ -356,11 +474,22 @@ export const getRandomExampleSuggestionsToTranslate = async (
       languages: userProjectPermission.languages,
     });
 
-    return await findExampleSuggestions({
-      query,
-      limit,
-      mongooseConnection,
-    })
+    const examplesFromDB = prismaClient
+      ? prismaSearchRandomExampleSuggestionsToTranslate(
+          prismaClient,
+          user.uid,
+          projectId,
+          userProjectPermission.languages,
+          limit,
+        )
+      : findExampleSuggestions({
+          query,
+          limit,
+          mongooseConnection,
+        });
+
+    return await examplesFromDB
+      // @ts-ignore
       .then((exampleSuggestions: Interfaces.ExampleSuggestion[]) => {
         const filteredExampleSuggestions = exampleSuggestions
           .map((exampleSuggestion) => {
@@ -375,7 +504,7 @@ export const getRandomExampleSuggestionsToTranslate = async (
             // then don't return the ExampleSuggestion
             (exampleSuggestion) => exampleSuggestion.translations.length !== userProjectPermission.languages.length,
           )
-          .map((exampleSuggestion) => exampleSuggestion.toJSON());
+          .map((exampleSuggestion) => (prismaClient ? exampleSuggestion : exampleSuggestion.toJSON()));
 
         return res.send({ exampleSuggestions: filteredExampleSuggestions });
       })
@@ -402,6 +531,7 @@ export const getRandomExampleSuggestionForTranslationReview = async (
   next: NextFunction,
 ): Promise<Response<{ exampleSuggestions: Interfaces.ExampleSuggestion[] }> | void> => {
   try {
+    // TODO: review the prisma way
     const {
       user: { uid },
       mongooseConnection,
@@ -679,7 +809,7 @@ export const postExampleSuggestionAudio = async (
           exampleForSuggestion: false,
           authorId: user.uid,
         };
-        return createExampleSuggestion(updatedExample, mongooseConnection);
+        return createExampleSuggestion(updatedExample, mongooseConnection, req.prismaClient);
       }),
     );
     return res.send({ ids: exampleSuggestions.map((exampleSuggestion) => exampleSuggestion.toJSON().id) });
@@ -742,6 +872,7 @@ export const getRandomExampleSuggestionsToTranscribe = async (
     const { projectId } = req.query;
     const { userProjectPermission } = req;
 
+    // TODO: the prisma way
     const query = searchRandomExampleSuggestionsToTranscribeRegexQuery({
       projectId,
       languages: userProjectPermission.languages,
@@ -786,11 +917,47 @@ export const getRandomExampleSuggestionForTranscriptionReview = async (
     } = req;
     const { projectId } = req.query;
     const { userProjectPermission } = req;
-
+    // TODO: the prisma way
     const query = searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery({
       uid,
       projectId,
       languages: userProjectPermission.languages,
+    });
+    req.prismaClient!.examplesuggestions.findMany({
+      where: {
+        projectId,
+        merged: null,
+        exampleForSuggestion: false,
+        origin: {
+          not: SuggestionSourceEnum.IGBO_SPEECH,
+        },
+        OR: userProjectPermission.languages.map((lang) => ({
+            source: {
+              path: ['language'],
+              equals: lang,
+            },
+          })),
+        source: {
+          path: ['text'],
+          not: '',
+        },
+        NOT: {
+          AND: [
+            {
+              source: {
+                path: ['approvals'],
+                array_contains: uid,
+              },
+            },
+            {
+              source: {
+                path: ['denials'],
+                array_contains: uid,
+              },
+            },
+          ],
+        },
+      },
     });
 
     return await findExampleSuggestions({
@@ -851,6 +1018,7 @@ export const putAudioForRandomExampleSuggestions = async (
   res: Response,
   next: NextFunction,
 ): Promise<Response<{ ids: string[] }> | void> => {
+  // TODO: complete with prisma
   try {
     const { user, body, mongooseConnection } = await handleQueries(req);
     const { projectId } = req.query;
@@ -905,6 +1073,7 @@ export const putReviewForRandomExampleSuggestions = async (
   next: NextFunction,
 ): Promise<Response<{ ids: string[] }> | void> => {
   try {
+    // TODO: complete with prisma
     const { user, body, mongooseConnection } = await handleQueries(req);
     const { projectId } = req.query;
     const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
@@ -963,6 +1132,7 @@ export const getExampleSuggestion = async (
   next: NextFunction,
 ): Promise<any | void> => {
   try {
+    // TODO: complete with prisma
     const { mongooseConnection } = req;
     const { id } = req.params;
     const { projectId } = req.query;
@@ -991,6 +1161,7 @@ export const deleteExampleSuggestion = async (
   next: NextFunction,
 ): Promise<any | void> => {
   try {
+    // TODO: complete with prisma
     const { mongooseConnection } = req;
     const { id } = req.params;
     const { projectId } = req.query;
@@ -1015,7 +1186,7 @@ export const approveExampleSuggestion = async (
     'ExampleSuggestion',
     exampleSuggestionSchema,
   );
-
+  // TODO: complete with prisma
   try {
     const exampleSuggestion = await ExampleSuggestion.findOne({ _id: id, projectId });
     if (!exampleSuggestion) {
@@ -1049,6 +1220,7 @@ export const denyExampleSuggestion = async (
     'ExampleSuggestion',
     exampleSuggestionSchema,
   );
+  // TODO: complete with prisma
 
   try {
     const exampleSuggestion = await ExampleSuggestion.findOne({ _id: id, projectId });
@@ -1081,6 +1253,7 @@ export const bulkDeleteExampleSuggestions = async (
   next: NextFunction,
 ): Promise<Response<{ success: boolean }> | void> => {
   try {
+    // TODO: complete with prisma
     const { mongooseConnection } = req;
     const { projectId } = req.query;
     const ids = req.body;

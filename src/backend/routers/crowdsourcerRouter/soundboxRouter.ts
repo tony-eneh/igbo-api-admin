@@ -17,6 +17,7 @@ import {
 } from 'src/backend/controllers/exampleSuggestions';
 import { getTextImages, postTextImage } from 'src/backend/controllers/textImages';
 import { getRandomWordSuggestions, putRandomWordSuggestions } from 'src/backend/controllers/wordSuggestions';
+import injectSelfHostedDataSource from 'src/backend/middleware/injectSelfHostedDataSource';
 
 import validateAudioRandomExampleSuggestionBody from 'src/backend/middleware/validateAudioRandomExampleSuggestionBody';
 import validateExampleSuggestionAudio from 'src/backend/middleware/validateExampleSuggestionAudio';
@@ -48,19 +49,29 @@ soundboxRouter.put(
  */
 
 // Text-to-Audio
-soundboxRouter.get(`/${Collection.EXAMPLE_SUGGESTIONS}/audio`, getRandomExampleSuggestionsToRecord);
+soundboxRouter.get(
+  `/${Collection.EXAMPLE_SUGGESTIONS}/audio`,
+  injectSelfHostedDataSource,
+  getRandomExampleSuggestionsToRecord,
+);
 // Gets example suggestions to review
-soundboxRouter.get(`/${Collection.EXAMPLE_SUGGESTIONS}/review`, getRandomExampleSuggestionsToReview);
+soundboxRouter.get(
+  `/${Collection.EXAMPLE_SUGGESTIONS}/review`,
+  injectSelfHostedDataSource,
+  getRandomExampleSuggestionsToReview,
+);
 // Records audio for example suggestion
 soundboxRouter.put(
   `/${Collection.EXAMPLE_SUGGESTIONS}/audio`,
   validateAudioRandomExampleSuggestionBody,
+  injectSelfHostedDataSource,
   putAudioForRandomExampleSuggestions,
 );
 // Reviews audio for example suggestion
 soundboxRouter.put(
   `/${Collection.EXAMPLE_SUGGESTIONS}/review`,
   validateReviewRandomExampleSuggestionBody,
+  injectSelfHostedDataSource,
   putReviewForRandomExampleSuggestions,
 );
 
@@ -68,21 +79,25 @@ soundboxRouter.put(
 soundboxRouter.get(
   `/${Collection.EXAMPLE_SUGGESTIONS}/translate`,
   validateIsMultilingual,
+  injectSelfHostedDataSource,
   getRandomExampleSuggestionsToTranslate,
 );
 soundboxRouter.get(
   `/${Collection.EXAMPLE_SUGGESTIONS}/translate/review`,
   validateIsMultilingual,
+  injectSelfHostedDataSource,
   getRandomExampleSuggestionForTranslationReview,
 );
 soundboxRouter.put(
   `/${Collection.EXAMPLE_SUGGESTIONS}/translate`,
   validateRandomExampleSuggestionTranslationBody,
+  injectSelfHostedDataSource,
   putRandomExampleSuggestionsToTranslate,
 );
 soundboxRouter.put(
   `/${Collection.EXAMPLE_SUGGESTIONS}/translate/review`,
   validateRandomExampleSuggestionTranslationReviews,
+  injectSelfHostedDataSource,
   putRandomExampleSuggestionReviewsForTranslation,
 );
 
@@ -91,28 +106,33 @@ soundboxRouter.post(
   `/${Collection.EXAMPLE_SUGGESTIONS}/audio`,
   validateIsMonolingual,
   validateExampleSuggestionAudio,
+  injectSelfHostedDataSource,
   postExampleSuggestionAudio,
 );
 soundboxRouter.get(
   `/${Collection.EXAMPLE_SUGGESTIONS}/transcribe`,
   validateIsMonolingual,
+  injectSelfHostedDataSource,
   getRandomExampleSuggestionsToTranscribe,
 );
 soundboxRouter.put(
   `/${Collection.EXAMPLE_SUGGESTIONS}/transcribe`,
   validateIsMonolingual,
   validateExampleSuggestionTranscription,
+  injectSelfHostedDataSource,
   putExampleSuggestionTranscriptions,
 );
 soundboxRouter.get(
   `/${Collection.EXAMPLE_SUGGESTIONS}/transcribe/review`,
   validateIsMonolingual,
+  injectSelfHostedDataSource,
   getRandomExampleSuggestionForTranscriptionReview,
 );
 soundboxRouter.put(
   `/${Collection.EXAMPLE_SUGGESTIONS}/transcribe/review`,
   validateIsMonolingual,
   validateRandomExampleSuggestionTranscriptionReviews,
+  injectSelfHostedDataSource,
   putRandomExampleSuggestionReviewsForTranscription,
 );
 

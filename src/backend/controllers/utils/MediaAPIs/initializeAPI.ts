@@ -9,6 +9,8 @@ const baseParams = {
 };
 
 const s3 = (() => {
+  // TODO: add custom object storage
+  // if self hosted, use those values instead
   AWS.config.update({
     accessKeyId: AWS_ACCESS_KEY,
     secretAccessKey: AWS_SECRET_ACCESS_KEY,

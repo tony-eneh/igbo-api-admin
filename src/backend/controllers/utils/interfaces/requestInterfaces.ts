@@ -8,6 +8,8 @@ import { Word } from 'src/backend/controllers/utils/interfaces/wordInterfaces';
 import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
 import LeaderboardType from 'src/backend/shared/constants/LeaderboardType';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
+import { PrismaClient } from '@prisma/client';
+import { ObjectDataSource } from './objectDataSourceInterfaces';
 
 export interface HandleQueries {
   searchWord: string;
@@ -57,6 +59,8 @@ export interface EditorRequest extends Request {
   mongooseConnection: Connection;
   project: ProjectData;
   userProjectPermission: UserProjectPermission;
+  prismaClient: PrismaClient;
+  objectDataSource: ObjectDataSource;
 }
 
 export interface SearchRegExp {
