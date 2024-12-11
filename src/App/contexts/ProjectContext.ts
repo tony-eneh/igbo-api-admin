@@ -13,6 +13,7 @@ export const DEFAULT_PROJECT = {
   languages: [],
   types: [],
   triggerRefetch: (): null => null,
+  projects: [],
 };
 
 export const ProjectContext = React.createContext(DEFAULT_PROJECT);

@@ -11,6 +11,7 @@ const auth = getAuth();
 export const ProjectProvider = ({ children }: React.PropsWithChildren): React.ReactElement => {
   const [isLoading, setIsLoading] = useState(true);
   const [currentProject, setCurrentProject] = useState<ProjectData | null>(null);
+  const [projects, setProjects] = useState<ProjectData[] | null>(null);
 
   const refetch = async () => {
     // Gets all projects to get the default project
@@ -21,6 +22,7 @@ export const ProjectProvider = ({ children }: React.PropsWithChildren): React.Re
 
     const project = await getCurrentProject();
     setCurrentProject(project);
+    setProjects(userProjects);
   };
 
   useEffect(() => {
@@ -41,7 +43,9 @@ export const ProjectProvider = ({ children }: React.PropsWithChildren): React.Re
   }, []);
 
   return (
-    <ProjectContext.Provider value={{ ...(currentProject ?? DEFAULT_PROJECT), triggerRefetch: refetch }}>
+    <ProjectContext.Provider
+      value={{ ...(currentProject ?? DEFAULT_PROJECT), triggerRefetch: refetch, projects: projects ?? [] }}
+    >
       {isLoading ? <Loading /> : children}
     </ProjectContext.Provider>
   );

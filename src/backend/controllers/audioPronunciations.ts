@@ -150,9 +150,9 @@ export const putAudioPronunciationHelper = async ({
 };
 
 /**
- * Creates a brand new AudioPronunciation
+ * Delete an Audio Pronunciation
  * @param param0
- * @returns Newly created AudioPronunciation
+ * @returns Success message
  */
 export const deleteAudioPronunciationByObjectIdHelper = async ({
   mongooseConnection,
@@ -166,6 +166,27 @@ export const deleteAudioPronunciationByObjectIdHelper = async ({
     audioPronunciationSchema,
   );
   await AudioPronunciation.deleteOne({ objectId });
+
+  return { success: true };
+};
+
+/**
+ * Deletes multiple Audio Pronunciations
+ * @param param0
+ * @returns Success message
+ */
+export const deleteAudioPronunciationByProjectIdHelper = async ({
+  mongooseConnection,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  projectId: string;
+}): Promise<{ success: boolean }> => {
+  const AudioPronunciation = mongooseConnection.model<Interfaces.AudioPronunciation>(
+    'AudioPronunciation',
+    audioPronunciationSchema,
+  );
+  await AudioPronunciation.deleteMany({ projectId });
 
   return { success: true };
 };

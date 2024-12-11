@@ -4,7 +4,6 @@ import React, { ReactElement, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { LuArrowRight, LuExternalLink } from 'react-icons/lu';
 import Select from 'react-select';
-import { ProjectData } from 'src/backend/controllers/utils/interfaces';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
@@ -13,7 +12,7 @@ import ProjectLabels from 'src/backend/shared/constants/ProjectLabels';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 import VisibilityType from 'src/backend/shared/constants/VisibilityType';
 import { postProject } from 'src/shared/ProjectAPI';
-import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
+import navigateToProject from 'src/shared/utils/navigateToProject';
 import CreateProjectResolver from './CreateProjectResolver';
 
 const transformTypes = (data) => assign(data, { types: compact(data.types.map((type) => type.value)) });
@@ -44,18 +43,12 @@ const CreateProjectSteps = (): ReactElement => {
 
   const cleanedDataPipeline = flow([transformTypes, transformLanguage, injectDefaultValues]);
 
-  const handleNavigatingToProject = (project: ProjectData) => {
-    window.localStorage.setItem(LocalStorageKeys.PROJECT_ID, project.id.toString());
-    window.location.href = '#/';
-    window.location.reload();
-  };
-
   const onSubmit = async (data) => {
     setIsLoading(true);
     const cleanedData = cleanedDataPipeline(data);
     try {
       const project = await postProject(cleanedData);
-      handleNavigatingToProject(project);
+      navigateToProject(project.id.toString());
     } catch (err) {
       toast({
         title: 'Error',
