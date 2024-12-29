@@ -1,6 +1,7 @@
 import { Connection } from 'mongoose';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { PrismaClient } from '@prisma/client';
 
 /**
  * Finds a single Example Suggestion by its Id
@@ -24,5 +25,13 @@ export const findExampleSuggestionById = async ({
   const exampleSuggestion = await ExampleSuggestion.findOne({ _id: id, projectId });
   return exampleSuggestion;
 };
+
+export const prismaFindExampleSuggestionById = async (prismaClient: PrismaClient, id: string, projectId: string) =>
+  prismaClient.examplesuggestions.findFirst({
+    where: {
+      id,
+      projectId,
+    },
+  });
 
 export default findExampleSuggestionById;

@@ -1,7 +1,8 @@
 import { Connection } from 'mongoose';
-import createExample from 'src/backend/controllers/examples/helpers/createExample';
+import createExample, { prismaCreateExample } from 'src/backend/controllers/examples/helpers/createExample';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { updateDocumentMerge } from 'src/backend/controllers/utils';
+import { PrismaClient } from '@prisma/client';
 
 /**
  * Creates a new Example document from an existing Example Suggestion document
@@ -14,11 +15,31 @@ const createExampleFromSuggestion = async (
   exampleSuggestion: Interfaces.ExampleSuggestion,
   mergedBy: string,
   mongooseConnection: Connection,
+  prismaClient: PrismaClient | undefined,
+  projectId: string,
 ): Promise<Interfaces.Example> => {
-  const example = await createExample(exampleSuggestion.toObject() as Interfaces.ExampleClientData, mongooseConnection)
+  let exampleDB;
+  if (prismaClient) {
+    exampleDB = await prismaCreateExample(prismaClient, exampleSuggestion.toObject(), projectId);
+  } else {
+    exampleDB = await createExample(exampleSuggestion.toObject() as Interfaces.ExampleClientData, mongooseConnection);
+  }
+  const example = await exampleDB
     .then(async (example: Interfaces.Example) => {
       const updatedExampleSuggestion = await updateDocumentMerge(exampleSuggestion, example.id.toString(), mergedBy);
-      await updatedExampleSuggestion.save();
+      if (prismaClient) {
+        prismaClient.examplesuggestions.update({
+          where: {
+            id: exampleSuggestion.id,
+          },
+          data: {
+            merged: updatedExampleSuggestion.merged.toString(),
+            mergedBy: updatedExampleSuggestion.mergedBy,
+          },
+        });
+      } else {
+        await updatedExampleSuggestion.save();
+      }
       return example;
     })
     .catch((error) => {
