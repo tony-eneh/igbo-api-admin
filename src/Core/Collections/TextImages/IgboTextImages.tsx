@@ -3,10 +3,8 @@ import { compact, noop } from 'lodash';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { LuArrowLeft, LuArrowRight, LuExternalLink } from 'react-icons/lu';
 import { FileDataType } from 'src/Core/Collections/TextImages/types';
-import Completed from 'src/Core/Collections/components/Completed';
 import NavbarWrapper from 'src/Core/Collections/components/NavbarWrapper';
 import SubmitBatchButton from 'src/Core/Collections/components/SubmitBatchButton';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 import { postTextImages } from 'src/shared/DataCollectionAPI';
 import { ActivityButton, FilePicker, Textarea } from 'src/shared/primitives';
 
@@ -190,7 +188,7 @@ const IgboTextImages = (): ReactElement => {
       </Box>
     </Box>
   ) : (
-    <Completed type={CrowdsourcingType.UPLOAD_TEXT_IMAGE} setIsComplete={setIsComplete} setIsDirty={noop} />
+    <>completed</>
   );
 };
 

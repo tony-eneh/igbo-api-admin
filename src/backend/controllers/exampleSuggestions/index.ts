@@ -41,7 +41,6 @@ import {
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { wordSchema } from 'src/backend/models/Word';
 import { wordSuggestionSchema } from 'src/backend/models/WordSuggestion';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
@@ -1136,7 +1135,6 @@ export const putAudioForRandomExampleSuggestions = async (
           // Only add uid to userInteractions for recording audio
           userInteractions.add(user.uid);
           exampleSuggestion.userInteractions = Array.from(userInteractions);
-          exampleSuggestion.crowdsourcing[CrowdsourcingType.RECORD_EXAMPLE_AUDIO] = true;
         }
         if (prismaClient) {
           return prismaClient.examplesuggestions.update({
@@ -1207,9 +1205,6 @@ export const putReviewForRandomExampleSuggestions = async (
           const audioPronunciation = exampleSuggestion.source.pronunciations[pronunciationIndex];
 
           handleReviewingResources({ uid: user.uid, resource: audioPronunciation, review, documentId: id });
-          if (review === ReviewActions.APPROVE || review === ReviewActions.DENY) {
-            exampleSuggestion.crowdsourcing[CrowdsourcingType.VERIFY_EXAMPLE_AUDIO] = true;
-          }
 
           return null;
         });

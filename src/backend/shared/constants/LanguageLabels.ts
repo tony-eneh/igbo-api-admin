@@ -9,13 +9,29 @@ const LanguageLabels = {
     value: LanguageEnum.ENGLISH,
     label: 'English',
   },
+  [LanguageEnum.FRENCH]: {
+    value: LanguageEnum.FRENCH,
+    label: 'French',
+  },
   [LanguageEnum.HAUSA]: {
     value: LanguageEnum.HAUSA,
     label: 'Hausa',
   },
+  [LanguageEnum.IBIBIO]: {
+    value: LanguageEnum.IBIBIO,
+    label: 'Ibibio',
+  },
+  [LanguageEnum.IDOMA]: {
+    value: LanguageEnum.IDOMA,
+    label: 'Idoma',
+  },
   [LanguageEnum.IGBO]: {
     value: LanguageEnum.IGBO,
     label: 'Igbo',
+  },
+  [LanguageEnum.IGEDE]: {
+    value: LanguageEnum.IGEDE,
+    label: 'Igede',
   },
   [LanguageEnum.YORUBA]: {
     value: LanguageEnum.YORUBA,
@@ -24,7 +40,7 @@ const LanguageLabels = {
   [LanguageEnum.ZULU]: {
     value: LanguageEnum.ZULU,
     label: 'Zulu',
-  }
+  },
 };
 
 export default LanguageLabels;

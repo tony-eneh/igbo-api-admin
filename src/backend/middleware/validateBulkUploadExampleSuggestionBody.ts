@@ -1,4 +1,4 @@
-import { Response, NextFunction } from 'express';
+import { NextFunction, Response } from 'express';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { BULK_UPLOAD_LIMIT } from 'src/Core/constants';
 import { bulkSentencesSchema } from 'src/shared/schemas/buildSentencesSchema';
@@ -9,7 +9,7 @@ export default async (req: Interfaces.EditorRequest, res: Response, next: NextFu
   const { body: finalData } = req;
 
   try {
-    await randomExampleSuggestionSchema.validateAsync(finalData, { abortEarly: false });
+    await randomExampleSuggestionSchema.validateAsync(finalData, { abortEarly: true });
     return next();
   } catch (err) {
     res.status(400);

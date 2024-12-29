@@ -1,5 +1,5 @@
+import { assign } from 'lodash';
 import { Connection } from 'mongoose';
-import { assign, omit } from 'lodash';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { PrismaClient } from '@prisma/client';
@@ -20,8 +20,8 @@ const updateExampleSuggestion = ({
   projectId: string;
   data: Partial<Interfaces.ExampleClientData>;
   mongooseConnection: Connection;
-  prismaClient?: PrismaClient | undefined;
-}): Promise<(Interfaces.ExampleSuggestion & Omit<Partial<Interfaces.ExampleClientData>, 'crowdsourcing'>) | void> => {
+  prismaClient: PrismaClient | undefined;
+}): Promise<(Interfaces.ExampleSuggestion & Partial<Interfaces.ExampleClientData>) | void> => {
   const data = assign(clientData);
   delete data.authorId;
   const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
@@ -47,11 +47,7 @@ const updateExampleSuggestion = ({
       throw new Error('Unable to edit a merged example suggestion');
     }
 
-    // Properly handle merging
-    Object.entries(data?.crowdsourcing || {}).forEach(([key, value]) => {
-      exampleSuggestion.crowdsourcing[key] = value;
-    });
-    const updatedExampleSuggestion = assign(exampleSuggestion, omit(data, ['crowdsourcing']));
+    const updatedExampleSuggestion = assign(exampleSuggestion, data);
 
     // Updates the user interactions to include the current user
     const updatedUserInteractions = new Set(
@@ -67,7 +63,6 @@ const updateExampleSuggestion = ({
         data: { ...updatedExampleSuggestion },
       });
     }
-    exampleSuggestion.markModified('crowdsourcing');
     return updatedExampleSuggestion.save();
   });
 

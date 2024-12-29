@@ -1,8 +1,12 @@
-import { Badge } from '@chakra-ui/react';
+import { Badge, HStack, Tag, Tooltip } from '@chakra-ui/react';
+import { compact } from 'lodash';
 import React from 'react';
-import { List, Datagrid, TextField, Responsive, ListProps, FunctionField } from 'react-admin';
+import { Datagrid, FunctionField, List, ListProps, Responsive, TextField } from 'react-admin';
 import EntityStatusBadge from 'src/backend/shared/constants/EntityStatusBadge';
-import { Select, ListActions, Pagination } from 'src/shared/components';
+import ProjectLabels from 'src/backend/shared/constants/ProjectLabels';
+import ProjectType from 'src/backend/shared/constants/ProjectType';
+import { ListActions, Pagination, Select } from 'src/shared/components';
+import UserAvatar from 'src/shared/components/views/components/ShowDocumentStats/component/UserAvatar';
 import Collection from 'src/shared/constants/Collection';
 import Empty from '../../Empty';
 
@@ -44,8 +48,37 @@ const ProjectList = (props: ListProps): React.ReactElement => {
               )}
             />
             <TextField label="Description" source="description" />
+            <FunctionField
+              label="Owner"
+              source="ownerFirebaseId"
+              render={(record, source) => <UserAvatar uid={record[source]} />}
+            />
             <TextField label="Project Id" source="id" />
-            {/* <ArrayPreview label="Types" source="types" /> */}
+            <FunctionField
+              label="Project types"
+              source="types"
+              render={(record, source) => (
+                <HStack gap={2} flexWrap="wrap">
+                  {compact(
+                    (record[source] || []).map((type: ProjectType) =>
+                      ProjectLabels[type] ? (
+                        <Tooltip label={ProjectLabels[type]?.description || ''}>
+                          <Tag
+                            cursor="default"
+                            pointerEvents="none"
+                            width="fit-content"
+                            style={{ textWrap: 'nowrap' }}
+                            backgroundColor={ProjectLabels[type].color}
+                          >
+                            {ProjectLabels[type].label}
+                          </Tag>
+                        </Tooltip>
+                      ) : null,
+                    ),
+                  )}
+                </HStack>
+              )}
+            />
           </Datagrid>
         }
       />

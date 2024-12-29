@@ -1,0 +1,4 @@
+export const PROJECTS_LIMIT = 5;
+export const SENTENCES_LIMIT = 200;
+export const AUDIO_PRONUNCIATIONS_LIMIT = 100;
+export const BYTES_LIMIT = 107374182400;

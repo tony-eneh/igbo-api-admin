@@ -38,8 +38,8 @@ const createExampleSuggestion = async (
   }
 
   const newExampleSuggestion = new ExampleSuggestion(data) as Interfaces.ExampleSuggestion;
-  const savedExampleSuggestion = await newExampleSuggestion.save().catch(() => {
-    throw new Error('An error has occurred while saving sentence, double check your provided data');
+  const savedExampleSuggestion = await newExampleSuggestion.save().catch((err) => {
+    throw new Error(err.message || 'An error has occurred while saving sentence, double check your provided data.');
   });
   if (prismaClient) {
     // @ts-ignore

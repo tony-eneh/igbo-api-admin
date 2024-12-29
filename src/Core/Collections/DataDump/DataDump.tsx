@@ -16,6 +16,7 @@ import {
   Link,
   SlideFade,
   Text,
+  ToastId,
   Tooltip,
   useToast,
   VStack,
@@ -25,7 +26,6 @@ import React, { ReactElement, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { LuExternalLink, LuHardDriveUpload } from 'react-icons/lu';
 import Select from 'react-select';
-import { isProduction } from 'src/backend/config';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
@@ -55,9 +55,7 @@ type SentenceData = {
   type?: SentenceTypeEnum;
 };
 
-const isDataCollectionLink = isProduction
-  ? 'https://dashboard.sabbidata.com/#/exampleSuggestions'
-  : 'http://localhost:3030/#/exampleSuggestions';
+const isDataCollectionLink = `${window.location.origin}/#/exampleSuggestions`;
 
 const DataDump = (): ReactElement => {
   const [sentences, setSentences] = useState<Pick<ExampleClientData, 'source' | 'translations'>[]>([]);
@@ -70,6 +68,7 @@ const DataDump = (): ReactElement => {
   const [selectedDataSource, setSelectedDataSource] = useState<ImportOptions>(null);
   const [clearFilePickerSignal, setClearFilePickerSignal] = useState(false);
   const toast = useToast();
+  const toastIdRef = React.useRef<ToastId>();
   const isDataPresent = sentences.length;
   const action = {
     ...actionsMap.BulkUploadExamples,
@@ -176,13 +175,21 @@ const DataDump = (): ReactElement => {
     const updatedFailures = [...failures];
     updatedFailures.push(message);
     setFailures(updatedFailures);
-    toast({
-      title: 'An error occurred',
-      description: 'Bulk upload for a batch has failed.',
-      status: 'error',
+    const toastMessage = {
+      title: 'Batch upload failed',
+      description: message?.response?.data?.error || 'Bulk upload for a batch has failed.',
+      status: 'error' as const,
       duration: 4000,
       isClosable: true,
-    });
+    };
+
+    if (toastIdRef.current) {
+      toast.update(toastIdRef.current, toastMessage);
+    }
+
+    if (!toastIdRef.current) {
+      toastIdRef.current = toast(toastMessage);
+    }
   };
 
   const handleCloseConfirmation = () => {
@@ -214,6 +221,7 @@ const DataDump = (): ReactElement => {
     setSentences([]);
     setIsUploadingComplete(false);
     setClearFilePickerSignal(true);
+    toastIdRef.current = null;
   }, [selectedDataSource]);
 
   return (

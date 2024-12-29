@@ -8,6 +8,7 @@ const ProjectLabels = {
     title: 'Unspecified',
     description: 'Unspecified',
     isNew: false,
+    color: 'gray.50',
   },
   [ProjectType.AUDIO_TRANSCRIPTION]: {
     value: ProjectType.AUDIO_TRANSCRIPTION,
@@ -16,6 +17,7 @@ const ProjectLabels = {
     description:
       'Build audio-first datasets by allowing your teammates to record audio and later transcribe to build audio-text pairing datasets.',
     isNew: true,
+    color: 'blue.50',
   },
   [ProjectType.TEXT_AUDIO_ANNOTATION]: {
     value: ProjectType.TEXT_AUDIO_ANNOTATION,
@@ -24,6 +26,7 @@ const ProjectLabels = {
     description:
       'Build text-first datasets by allowing your teammates to record audio for pre-existing text prompts to build audio-text pairing datasets.',
     isNew: false,
+    color: 'green.50',
   },
   // [ProjectType.FREE_SPEECH]: {
   //   value: ProjectType.FREE_SPEECH,
@@ -36,6 +39,7 @@ const ProjectLabels = {
     description:
       'Build machine translation datasets by allowing your teammates to translate source text into any other language they speak.',
     isNew: false,
+    color: 'orange.50',
   },
   // [ProjectType.IMAGE_TRANSCRIPTION]: {
   //   value: ProjectType.IMAGE_TRANSCRIPTION,
@@ -59,6 +63,7 @@ const ProjectLabels = {
     title: 'Build Dictionaries',
     description: 'Build classic dictionary datasets with word-definition pairings.',
     isNew: false,
+    color: 'pink.50',
   },
 };
 

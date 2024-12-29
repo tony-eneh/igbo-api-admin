@@ -43,7 +43,7 @@ const createExampleFromSuggestion = async (
       return example;
     })
     .catch((error) => {
-      throw new Error(`An error occurred while saving the new example: ${error.message}`);
+      throw new Error(error.message || 'An error occurred while creating a new sentence.');
     });
   return example;
 };

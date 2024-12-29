@@ -1,6 +1,6 @@
 import express from 'express';
 import { deleteCorpusSuggestion } from 'src/backend/controllers/corpusSuggestions';
-import { mergeExample, putExample } from 'src/backend/controllers/examples';
+import { downgradeExample, downgradeExamples, mergeExample, putExample } from 'src/backend/controllers/examples';
 import {
   bulkDeleteExampleSuggestions,
   deleteExampleSuggestion,
@@ -32,6 +32,8 @@ mergerRouter.delete(`/${Collection.WORDS}/:id`, validId, deleteWord);
 
 mergerRouter.post(`/${Collection.EXAMPLES}`, validateExampleMerge, mergeExample);
 mergerRouter.put(`/${Collection.EXAMPLES}/:id`, validId, putExample);
+mergerRouter.delete(`/${Collection.EXAMPLES}/:id`, validId, downgradeExample);
+mergerRouter.delete(`/${Collection.EXAMPLES}`, downgradeExamples);
 
 mergerRouter.delete(`/${Collection.EXAMPLE_SUGGESTIONS}/:id`, validId, deleteExampleSuggestion);
 mergerRouter.delete(`/${Collection.EXAMPLE_SUGGESTIONS}`, validateBulkDeleteLimit, bulkDeleteExampleSuggestions);

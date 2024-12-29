@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { updateExamplePaywall } from 'src/backend/models/plugins/paywallHook';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
@@ -55,5 +56,6 @@ export const exampleSchema = new Schema(
 );
 
 toJSONPlugin(exampleSchema);
+updateExamplePaywall(exampleSchema);
 
 mongoose.model('Example', exampleSchema);

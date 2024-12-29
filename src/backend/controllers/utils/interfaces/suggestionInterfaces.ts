@@ -1,5 +1,4 @@
 import { Document, Types } from 'mongoose';
-import CrowdsourcingType from 'src/backend/shared/constants/CrowdsourcingType';
 
 export interface SuggestionData {
   userComments?: string;
@@ -12,9 +11,6 @@ export interface SuggestionData {
   userInteractions?: string[];
   twitterPollUrl?: string;
   editorsNotes?: string;
-  crowdsourcing: {
-    [key in CrowdsourcingType]: boolean;
-  };
   projectId: string;
 }
 
