@@ -14,6 +14,7 @@ import PubSubTopic from 'src/backend/shared/constants/PubSubTopic';
 import { exampleSchema } from 'src/backend/controllers/exports/schemas';
 import { CleanedExample, cleanExample } from 'src/backend/controllers/exports/utils';
 import { datasetExportSchema } from 'src/backend/models/DatasetExport';
+import { PrismaClient } from '@prisma/client';
 
 const { bucket, s3 } = initializeAPI('audio-pronunciations');
 
@@ -108,12 +109,14 @@ const streamFiles = async ({
   mongooseConnection,
   projectId,
   archiveStream,
+  prismaClient,
 }: {
   mongooseConnection: Connection;
   projectId: string;
   archiveStream: { append: (buffer: string, path: string) => void; finalize: () => void };
+  prismaClient: PrismaClient;
 }) => {
-  const examples = await getExamplesHelper({ mongooseConnection, projectId });
+  const examples = await getExamplesHelper({ mongooseConnection, projectId, prismaClient });
   const cleanedExamples = examples.map(cleanExample);
   const audioPronunciationIds = cleanedExamples.flatMap((cleanedExample) => {
     const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
@@ -167,6 +170,8 @@ export const onExportData = async ({
   adminEmail: string;
 }): Promise<void> => {
   const mongooseConnection = await connectDatabase();
+  // TODO: check if self hosted and get from client arg
+  const prismaClient = new PrismaClient();
   const archiveStream = archiver('zip');
   const passthrough = new stream.PassThrough();
 
@@ -178,7 +183,7 @@ export const onExportData = async ({
   });
 
   // Stream all files to archive stream, upload to AWS S3, and create DatasetExport
-  await streamFiles({ mongooseConnection, projectId, archiveStream });
+  await streamFiles({ mongooseConnection, projectId, archiveStream, prismaClient });
   const [destinationBucket, exportFileKey] = await uploadTask(passthrough, projectId);
   await postDatasetExportHelper({ mongooseConnection, projectId, fileName: exportFileKey });
 

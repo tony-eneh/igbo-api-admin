@@ -9,8 +9,6 @@ const baseParams = {
 };
 
 const s3 = (() => {
-  // TODO: add custom object storage
-  // if self hosted, use those values instead
   AWS.config.update({
     accessKeyId: AWS_ACCESS_KEY,
     secretAccessKey: AWS_SECRET_ACCESS_KEY,
@@ -25,6 +23,9 @@ const s3 = (() => {
 
 const initializeAPI = (
   mediaPath: string,
+  access_key?: string,
+  secret_key?: string,
+  region?: string,
 ): {
   bucket: string;
   uriPath: string;
@@ -36,6 +37,17 @@ const initializeAPI = (
   };
   s3: AWS.S3;
 } => {
+  if (access_key) {
+    // If self-hosted, re-initialize s3 with new config options
+    AWS.config.update({
+      accessKeyId: access_key,
+      secretAccessKey: secret_key,
+      region,
+      httpOptions: {
+        timeout: 60 * 10 * 1000, // 10 minutes
+      },
+    });
+  }
   if (!mediaPath) {
     throw new Error('Media Path is required');
   }

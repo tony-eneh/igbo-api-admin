@@ -10,6 +10,7 @@ import {
 import { audioPronunciationSchema } from 'src/backend/models/AudioPronunciation';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import { parseAWSFilePathFromUri } from 'src/utils/parseAWS';
+import { PrismaClient } from '@prisma/client';
 import { exampleSchema } from '../models/Example';
 import { exampleSuggestionSchema } from '../models/ExampleSuggestion';
 import { statSchema } from '../models/Stat';
@@ -176,9 +177,15 @@ const calculateTotalExampleAudioState = async (
   Example: Model<Interfaces.Example, any, any>,
   AudioPronunciation: Model<Interfaces.AudioPronunciation, any, any>,
   Stat: Model<Interfaces.Stat, any, any>,
+  prismaClient: PrismaClient | undefined,
 ): Promise<{ totalExampleAudio: number }> => {
-  // TODO: use prisma example
-  const examples = await Example.find({ 'pronunciations.audio': { $exists: true } });
+  let examples;
+  if (prismaClient) {
+    // Get all examples since pronunciation no longer exists in schema
+    examples = await prismaClient.examples.findMany();
+  } else {
+    examples = await Example.find({ 'pronunciations.audio': { $exists: true } });
+  }
   const audioPronunciationPaths = examples.reduce((finalAudioPronunciations, example) => {
     // Get audio-pronunciations/id from the URI
     const pronunciations = compact(example.pronunciations.map(({ audio }) => audio.split(/.com\//)[1]));
@@ -205,9 +212,21 @@ const calculateTotalExampleSuggestionAudioState = async (
   ExampleSuggestion: Model<Interfaces.ExampleSuggestion, any, any>,
   AudioPronunciation: Model<Interfaces.AudioPronunciation, any, any>,
   Stat: Model<Interfaces.Stat, any, any>,
+  prismaClient: PrismaClient | undefined,
 ): Promise<{ totalExampleSuggestionAudio: number }> => {
-  // TODO: add prisma
-  const exampleSuggestions = await ExampleSuggestion.find({ 'pronunciations.review': { $eq: true } });
+  let exampleSuggestions;
+  if (prismaClient) {
+    exampleSuggestions = await prismaClient.examplesuggestions.findMany({
+      where: {
+        pronunciations: {
+          path: ['review'],
+          equals: true,
+        },
+      },
+    });
+  } else {
+    exampleSuggestions = await ExampleSuggestion.find({ 'pronunciations.review': { $eq: true } });
+  }
 
   const audioPronunciationPaths = exampleSuggestions.reduce((finalAudioPronunciations, example) => {
     // Get audio-pronunciations/id from the URI that are still under review
@@ -257,11 +276,18 @@ const countExampleStats = async (examples: Interfaces.Example[]) => {
 const calculateExampleStats = async (
   Example,
   Stat,
+  prismaClient: PrismaClient | undefined,
 ): Promise<{ sufficientExamplesCount: number; completedExamplesCount: number } | void> => {
-  // TODO: add prisma client when necessary
-  const examples = await Example.find({
-    $and: [{ $expr: { $gt: [{ $strLenCP: '$igbo' }, 3] } }],
-  });
+  let examples;
+
+  if (prismaClient) {
+    // Return all examples
+    examples = await prismaClient.examples.findMany();
+  } else {
+    examples = await Example.find({
+      $and: [{ $expr: { $gt: [{ $strLenCP: '$igbo' }, 3] } }],
+    });
+  }
 
   const { sufficientExamplesCount, completedExamplesCount, proverbExamplesCount, biblicalExamplesCount } =
     await countExampleStats(examples);
@@ -283,6 +309,7 @@ export const getUserStats = async (
       user,
       params: { uid },
       mongooseConnection,
+      prismaClient,
     } = req;
     const { projectId } = req.query;
     const userId = uid || user.uid;
@@ -292,7 +319,6 @@ export const getUserStats = async (
       exampleSuggestionSchema,
     );
 
-    // TODO: eventually use Prisma for this once it manifests in UI
     const [wordSuggestions, exampleSuggestions] = await Promise.all([
       WordSuggestion.find({
         $or: [
@@ -304,16 +330,39 @@ export const getUserStats = async (
         ],
         projectId,
       }),
-      ExampleSuggestion.find({
-        $or: [
-          { author: userId },
-          { approvals: { $in: [userId] } },
-          { denials: { $in: [userId] } },
-          { mergedBy: userId },
-          { userInteractions: { $in: [userId] } },
-        ],
-        projectId,
-      }),
+      prismaClient
+        ? prismaClient.examplesuggestions.findMany({
+            where: {
+              OR: [
+                {
+                  authorId: userId,
+                },
+                {
+                  approvals: {
+                    has: userId,
+                  },
+                },
+                {
+                  denials: {
+                    has: userId,
+                  },
+                },
+                {
+                  mergedBy: userId,
+                },
+              ],
+            },
+          })
+        : ExampleSuggestion.find({
+            $or: [
+              { author: userId },
+              { approvals: { $in: [userId] } },
+              { denials: { $in: [userId] } },
+              { mergedBy: userId },
+              { userInteractions: { $in: [userId] } },
+            ],
+            projectId,
+          }),
     ]);
 
     // Approved documents
@@ -399,6 +448,8 @@ export const getStats = async (
  */
 export const onUpdateDashboardStats = async (): Promise<void> => {
   const connection = await connectDatabase();
+  // TODO: dynamically get prisma client from args
+  const prismaClient = new PrismaClient();
   try {
     const Word = connection.model<Interfaces.Word>('Word', wordSchema);
     const Example = connection.model<Interfaces.Example>('Example', exampleSchema);
@@ -406,7 +457,7 @@ export const onUpdateDashboardStats = async (): Promise<void> => {
     const Stat = connection.model<Interfaces.Stat>('Stat', statSchema);
 
     await Promise.all([
-      calculateExampleStats(Example, Stat),
+      calculateExampleStats(Example, Stat, prismaClient),
       calculateTotalWordSuggestionsWithNsibidi(WordSuggestion, Stat),
       calculateTotalWordsWithNsibidi(Word, Stat),
       calculateTotalWordsInStandardIgbo(Word, Stat),
@@ -437,12 +488,14 @@ export const onUpdateTotalAudioDashboardStats = async (): Promise<
       audioPronunciationSchema,
     );
     const Stat = connection.model<Interfaces.Stat>('Stat', statSchema);
-    // TODO: this function should update the prisma DBs as well
+    // TODO: this function should dynamically get Prisma client from args
+    const prismaClient = new PrismaClient();
     const result = await Promise.all([
-      calculateTotalExampleAudioState(Example, AudioPronunciation, Stat),
-      calculateTotalExampleSuggestionAudioState(ExampleSuggestion, AudioPronunciation, Stat),
+      calculateTotalExampleAudioState(Example, AudioPronunciation, Stat, prismaClient),
+      calculateTotalExampleSuggestionAudioState(ExampleSuggestion, AudioPronunciation, Stat, prismaClient),
     ]);
     await disconnectDatabase();
+    await prismaClient.$disconnect();
     return result;
   } catch (err) {
     await disconnectDatabase();
@@ -559,7 +612,6 @@ export const onMigrateAudioPronunciations = functions.https.onCall(async (): Pro
     console.log('what is the config', skip, limit);
 
     await Promise.all([
-      // TODO: ensure that this is a migration and not something needed to be rewritten in Prisma
       Example.find(...config)
         .cursor()
         .eachAsync(async (example) => {
