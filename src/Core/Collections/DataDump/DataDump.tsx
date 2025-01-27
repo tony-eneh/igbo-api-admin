@@ -115,10 +115,12 @@ const DataDump = (): ReactElement => {
           source: {
             text: source.text || '',
             language: source.language || null,
+            pronunciations: source.pronunciations || [],
           },
           translations: translations.map((translation) => ({
             text: translation.text || '',
             language: translation.language || null,
+            pronunciations: translation.pronunciations || [],
           })),
         })),
       );

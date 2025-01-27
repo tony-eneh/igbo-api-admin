@@ -93,7 +93,7 @@ export const TWITTER_ACCESS_TOKEN = config?.twitter?.access_token;
 export const TWITTER_ACCESS_TOKEN_SECRET = config?.twitter?.access_token_secret;
 
 // Stripe
-export const STRIPE_SECRET_KEY = config?.stripe?.secret_key;
+export const STRIPE_SECRET_KEY = config?.stripe?.secret_key || 'sk_test_hpwuITjteocLizB8Afq7H3cV00FEEViC1s';
 
 // Audio
 // export const BYTES_TO_SECONDS = 43800;

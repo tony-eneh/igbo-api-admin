@@ -64,16 +64,31 @@ Click on the file picker to select a JSON file that includes sentence data.
   {
     "source": {
       "text": "source text",
-      "language": "ibo" // Valid ISO 639 language code
+      "language": "ibo", // Valid ISO 639 language code
+      "pronunciations": [
+        {
+          "audio": "https://uri-to-audio"
+        }
+      ]
     },
     "translations": [
       {
         "text": "english translation text",
-        "language": "eng"
+        "language": "eng",
+        "pronunciations": [
+          {
+            "audio": "https://uri-to-audio"
+          }
+        ]
       },
       {
         "text": "yoruba translation text",
         "language": "yor",
+        "pronunciations": [
+          {
+            "audio": "https://uri-to-audio"
+          }
+        ]
       }
       // ...
     ]
@@ -83,10 +98,14 @@ Click on the file picker to select a JSON file that includes sentence data.
 
 With a JSON file you can specify the following fields:
 
-* \`source\`: an object that contains it's source \`text\` and \`language\`. 
+* \`source\`: an object that contains it's source \`text\`, \`language\`, and \`pronunciations\`. 
 Please ensure the language you select is supported on Sabbi.
 * \`translations\`: an array of objects that contain \`source\`-shaped 
-objects containing \`text\` and \`language\`
+objects containing \`text\`, \`language\`, and \`pronunciations\`.
+
+The \`pronunciations\` field is an array that contains objects with a single key \`audio\`. The 
+value of \`audio\` is a URI that points to a publicly hosted and available audio file. Typically, 
+this audio file can be hosted on AWS or GCP.
 
 **Note**: Ensure that you have specified your sentence language. Otherwise, 
 you will not be able to import your sentence data into your project.

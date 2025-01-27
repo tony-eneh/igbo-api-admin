@@ -235,7 +235,7 @@ export const postBulkUploadExampleSuggestions = async (
       'ExampleSuggestion',
       exampleSuggestionSchema,
     );
-    const data: Pick<Interfaces.ExampleClientData, 'source' | 'translations'>[] = body;
+    const data: Pick<Interfaces.ExampleClientData, 'source' | 'translations' | 'pronunciations'>[] = body;
 
     const rawClientSentences = data.map(({ source }) => source.text);
     const existingExampleSuggestions = await ExampleSuggestion.find({

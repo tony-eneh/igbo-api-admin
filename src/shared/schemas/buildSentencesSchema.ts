@@ -10,6 +10,16 @@ export const bulkSentencesSchema = Joi.array().items(
         'string.empty':
           '"text" cannot be an empty field. Either provide a value or remove the object containing the "text" field.',
       }),
+      pronunciations: Joi.array()
+        .items(
+          Joi.object({
+            audio: Joi.string().required().messages({
+              'string.empty':
+                '"audio" cannot be an empty field. Either provide a value or remove the object containing the "audio" field.',
+            }),
+          }),
+        )
+        .optional(),
     },
     translations: Joi.array()
       .min(0)
@@ -20,6 +30,16 @@ export const bulkSentencesSchema = Joi.array().items(
             'string.empty':
               '"text" cannot be an empty field. Either provide a value or remove the object containing the "text" field.',
           }),
+          pronunciations: Joi.array()
+            .items(
+              Joi.object({
+                audio: Joi.string().required().messages({
+                  'string.empty':
+                    '"audio" cannot be an empty field. Either provide a value or remove the object containing the "audio" field.',
+                }),
+              }),
+            )
+            .optional(),
         }),
       )
       .optional(),

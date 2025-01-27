@@ -59,11 +59,6 @@ main,
   @apply p-0 !important;
 }
 
-::selection {
-  @apply bg-black;
-  @apply text-white;
-}
-
 .chakra-collapse[style*='height: auto'] {
   overflow: initial !important;
 }

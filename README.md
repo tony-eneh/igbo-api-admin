@@ -91,7 +91,7 @@ Once you save those files in `/functions`, you're own Sabbi is ready to go!
 
 The backend server responsible for data business logic relies on the Igbo API to be running locally.
 
-In a separate terminal, run the following:
+Within the Igbo API repo project, run:
 
 ```
 yarn start:database
