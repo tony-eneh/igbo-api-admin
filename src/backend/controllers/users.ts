@@ -290,8 +290,8 @@ export const getUserProfile = async (
     const firebaseUser = await findUser(firebaseId);
 
     if (
-      rrole === UserRoles.EDITOR ||
-      ole === UserRoles.MERGER ||
+      role === UserRoles.EDITOR ||
+      role === UserRoles.MERGER ||
       role === UserRoles.ADMIN ||
       PlatformAdminUids.includes(uid)
     ) {
