@@ -11,13 +11,10 @@ import { adminRoles } from 'src/backend/shared/constants/RolePermissions';
 import Collection from 'src/shared/constants/Collection';
 import { onSubmitConstructedTermPoll } from '../controllers/polls';
 import { deleteProject, deleteProjectData, putProject } from '../controllers/projects';
-import { getUsers, testGetUsers } from '../controllers/users';
 
 const adminRouter = express.Router();
 adminRouter.use(authorization(adminRoles));
 
-const userController = process.env.NODE_ENV === 'test' ? testGetUsers : getUsers;
-adminRouter.get('/users', userController);
 adminRouter.put('/users/:uid/roles', validatePutUserRoleBody, putUserProjectPermissionAsAdmin);
 adminRouter.post('/twitter_poll', onSubmitConstructedTermPoll);
 

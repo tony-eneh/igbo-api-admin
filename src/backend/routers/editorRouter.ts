@@ -41,9 +41,13 @@ import validateWordBody from 'src/backend/middleware/validateWordBody';
 import validId from 'src/backend/middleware/validId';
 import { adminRoles, editorRoles, nsibidiMergerRoles } from 'src/backend/shared/constants/RolePermissions';
 import Collection from 'src/shared/constants/Collection';
+import { getUsers, testGetUsers } from '../controllers/users';
 
 const editorRouter = express.Router();
 editorRouter.use(authorization(editorRoles));
+
+const userController = process.env.NODE_ENV === 'test' ? testGetUsers : getUsers;
+editorRouter.get('/users', userController);
 
 /* These routes are used to allow users to suggest new words and examples */
 editorRouter.get(`/${Collection.WORDS}/:id/wordSuggestions`, validId, getAssociatedWordSuggestions);
