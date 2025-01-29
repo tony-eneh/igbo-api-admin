@@ -289,7 +289,7 @@ export const getUserProfile = async (
     let userProfile = {};
     const firebaseUser = await findUser(firebaseId);
 
-    if (role === UserRoles.ADMIN || PlatformAdminUids.includes(uid)) {
+    if (role === UserRoles.MERGER || role === UserRoles.ADMIN || PlatformAdminUids.includes(uid)) {
       const nonAdminUserProjectPermission = await UserProjectPermission.findOne({ firebaseId, projectId });
 
       if (!userProjectPermission) {
