@@ -1,7 +1,18 @@
 import { HStack, Tag, Text, TextProps, Tooltip, VStack } from '@chakra-ui/react';
 import { compact, map } from 'lodash';
 import React, { ReactElement } from 'react';
-import { LuCalendarClock, LuCheck, LuFile, LuFileClock, LuShovel, LuX } from 'react-icons/lu';
+import {
+  LuCalendarClock,
+  LuCheck,
+  LuFile,
+  LuFileArchive,
+  LuFileClock,
+  LuMerge,
+  LuShovel,
+  LuTags,
+  LuUser,
+  LuX,
+} from 'react-icons/lu';
 import OriginField from 'src/shared/components/OriginField';
 import { renderUserDisplayName } from 'src/shared/components/views/components/utils';
 import { determineDate } from 'src/shared/components/views/shows/utils';

@@ -1,6 +1,6 @@
 import { compact } from 'lodash';
 import React from 'react';
-import { LuBookOpenCheck, LuCheckCircle2, LuMessageCircle, LuMic, LuPencilLine } from 'react-icons/lu';
+import { LuBookOpenCheck, LuCheck, LuMessageCircle, LuMic, LuPencilLine } from 'react-icons/lu';
 import { RiTranslate } from 'react-icons/ri';
 import ProjectLabels from 'src/backend/shared/constants/ProjectLabels';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
@@ -49,7 +49,7 @@ const ProjectTypeCardMap: { [key in ProjectType]: DataEntryFlowOption[] } = {
     },
     {
       key: Collection.EXAMPLE_SUGGESTIONS,
-      icon: (props) => <LuCheckCircle2 {...props} />,
+      icon: (props) => <LuCheck {...props} />,
       title: 'Verify translations',
       subtitle: 'Approve or deny sentence translations for machine translation',
       hash: '#/soundbox',
@@ -81,7 +81,7 @@ const ProjectTypeCardMap: { [key in ProjectType]: DataEntryFlowOption[] } = {
     },
     {
       key: Collection.EXAMPLE_SUGGESTIONS,
-      icon: (props) => <LuCheckCircle2 {...props} />,
+      icon: (props) => <LuCheck {...props} />,
       title: 'Verify transcriptions',
       subtitle: 'Approve or deny audio transcriptions',
       hash: '#/soundbox',

@@ -5,6 +5,7 @@ import {
   getUserProjectPermissionByFirebaseId,
   putUserProjectPermissionAsAdmin,
 } from 'src/backend/controllers/userProjectPermissions';
+import { getUsers, testGetUsers } from 'src/backend/controllers/users';
 import { putViewableSectionsUserProjectPermissions } from 'src/backend/controllers/viewableSections';
 import authorization from 'src/backend/middleware/authorization';
 import validId from 'src/backend/middleware/validId';

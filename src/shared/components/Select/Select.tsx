@@ -21,14 +21,13 @@ import {
   LuArrowDownFromLine,
   LuAtSign,
   LuBan,
-  LuCheckCircle2,
+  LuCheck,
+  LuEllipsis,
   LuEye,
   LuKeyRound,
   LuLink,
   LuMerge,
   LuMicroscope,
-  LuMoreHorizontal,
-  LuMoreVertical,
   LuPlus,
   LuTrash2,
 } from 'react-icons/lu';
@@ -198,7 +197,7 @@ const Select = ({
               value: 'approve',
               label: (() => (
                 <chakra.span display="flex" alignItems="center" className="text-green-500">
-                  <LuCheckCircle2 className="mr-2 inline" />
+                  <LuCheck className="mr-2 inline" />
                   {record?.approvals?.includes(uid) ? 'Approved' : 'Approve'}
                 </chakra.span>
               ))(),
@@ -444,7 +443,7 @@ const Select = ({
               variant={showButtonLabels ? '' : 'ghost'}
               maxWidth="160px"
               aria-label="Actions menu"
-              icon={isLoading ? <Spinner size="xs" /> : showButtonLabels ? <LuMoreHorizontal /> : <LuMoreVertical />}
+              icon={isLoading ? <Spinner size="xs" /> : showButtonLabels ? <LuEllipsis /> : <LuEllipsis />}
               data-test="actions-menu"
               role="button"
               fontFamily="system-ui"

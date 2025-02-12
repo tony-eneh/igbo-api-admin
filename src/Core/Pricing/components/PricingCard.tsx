@@ -1,7 +1,7 @@
 import { Badge, Button, HStack, Heading, Text, VStack, chakra } from '@chakra-ui/react';
 import moment from 'moment';
 import React, { ReactElement } from 'react';
-import { LuCheckCircle2 } from 'react-icons/lu';
+import { LuCheck } from 'react-icons/lu';
 import StripeProductEnum from 'src/backend/shared/constants/StripeProductEnum';
 import useBillingAccount from 'src/hooks/useBillingAccount';
 import { createCheckoutSession, createPortalSession } from 'src/shared/UserAPI';
@@ -82,7 +82,7 @@ const PricingCard = ({
         {features.map(({ text }) => (
           <Text textAlign="left">
             <chakra.span mr={2}>
-              <LuCheckCircle2 style={{ display: 'inline' }} color="var(--chakra-colors-green-300)" />
+              <LuCheck style={{ display: 'inline' }} color="var(--chakra-colors-green-300)" />
             </chakra.span>
             {text}
           </Text>

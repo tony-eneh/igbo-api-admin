@@ -2,7 +2,7 @@ import React from 'react';
 import { FiBarChart, FiBook, FiBookOpen, FiFolder, FiHome } from 'react-icons/fi';
 import {
   LuCamera,
-  LuFileEdit,
+  LuFilePen,
   LuFileStack,
   LuHardDriveUpload,
   LuSettings,
@@ -173,7 +173,7 @@ const editorRoutes = (permissions: { role?: UserRoles }) =>
       edit: withLastRoute(WordSuggestionEdit),
       create: withLastRoute(WordSuggestionCreate),
       show: withLastRoute(WordSuggestionShow),
-      icon: () => <LuFileEdit />,
+      icon: () => <LuFilePen />,
       group: ResourceGroup.DATA_COLLECTION,
       generalProject: true,
       projectTypes: [ProjectType.LEXICAL],
@@ -186,7 +186,7 @@ const editorRoutes = (permissions: { role?: UserRoles }) =>
       edit: withLastRoute(ExampleSuggestionEdit),
       create: withLastRoute(ExampleSuggestionCreate),
       show: withLastRoute(ExampleSuggestionShow),
-      icon: () => <LuFileEdit />,
+      icon: () => <LuFilePen />,
       group: ResourceGroup.DATA_COLLECTION,
       generalProject: true,
       projectTypes: [ProjectType.AUDIO_TRANSCRIPTION, ProjectType.TEXT_AUDIO_ANNOTATION, ProjectType.TRANSLATION],
@@ -199,7 +199,7 @@ const editorRoutes = (permissions: { role?: UserRoles }) =>
       edit: withLastRoute(CorpusSuggestionEdit),
       create: withLastRoute(CorpusSuggestionCreate),
       show: withLastRoute(CorpusSuggestionShow),
-      icon: () => <LuFileEdit />,
+      icon: () => <LuFilePen />,
       group: ResourceGroup.DATA_COLLECTION,
     },
     {

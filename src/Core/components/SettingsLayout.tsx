@@ -1,7 +1,7 @@
 import { Button, Divider, Heading, HStack, Input, Text, VStack } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { LuFileEdit } from 'react-icons/lu';
+import { LuFilePen } from 'react-icons/lu';
 
 interface FormOption {
   name: string;
@@ -34,7 +34,7 @@ const SettingsLayout = ({
             <Heading fontSize="2xl">{title}</Heading>
             <Text fontWeight="medium">{subtitle}</Text>
           </VStack>
-          <Button type="submit" leftIcon={<LuFileEdit />} isLoading={isLoading}>
+          <Button type="submit" leftIcon={<LuFilePen />} isLoading={isLoading}>
             Save
           </Button>
         </HStack>

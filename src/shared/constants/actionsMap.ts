@@ -1,6 +1,4 @@
-import compact from 'lodash/compact';
 import { Record } from 'react-admin';
-import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { useCallable } from 'src/hooks/useCallable';
@@ -207,34 +205,30 @@ export default {
       onProgressFailure,
     }: {
       data: {
-        file: ExampleClientData[];
-        text: string;
-        language: LanguageEnum;
+        sentences: {
+          source: { text: string; language: LanguageEnum; pronunciations?: { audio: string }[] };
+          translations: { text: string; language: LanguageEnum; pronunciations?: { audio: string }[] }[];
+        }[];
         viewableSectionIds: string[];
         isExample: boolean;
       };
       onProgressSuccess: (value: any) => any;
       onProgressFailure: (value: any) => any;
     }): Promise<any> => {
-      const { text, language, viewableSectionIds, isExample } = data;
-      const trimmedTextareaValue = text.trim();
-      const separatedSentences = compact(trimmedTextareaValue.split(/\n/));
+      const { sentences, viewableSectionIds, isExample } = data;
 
-      if (!language) {
-        throw new Error('A language is required.');
+      if (
+        !sentences.every(
+          ({ source, translations }) =>
+            Boolean(source.language) && translations.every(({ language }) => Boolean(language)),
+        )
+      ) {
+        throw new Error('Language is required for each sentence');
       }
 
-      // Combines the data from both the uploaded file and text area input
-      const payload = separatedSentences.map((sentenceText) => ({
-        source: {
-          language,
-          text: sentenceText.trim(),
-        },
-      }));
-
-      bulkSentencesSchema.validate(payload);
+      bulkSentencesSchema.validate(sentences);
       await bulkUploadExampleSuggestions(
-        { sentences: payload, viewableSectionIds, isExample },
+        { sentences, viewableSectionIds, isExample },
         onProgressSuccess,
         onProgressFailure,
       );
