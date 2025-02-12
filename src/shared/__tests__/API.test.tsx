@@ -6,8 +6,8 @@ import {
   getExampleSuggestions,
   getExampleTranscriptionFeedback,
 } from 'src/shared/API';
-import * as requestModule from 'src/shared/utils/request';
 import Collection from 'src/shared/constants/Collection';
+import * as requestModule from 'src/shared/utils/request';
 
 describe('API', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -68,7 +68,7 @@ describe('API', () => {
       await getExampleTranscriptionFeedback('exampleSuggestionId');
       expect(requestSpy).toHaveBeenCalledWith({
         method: 'GET',
-        url: `${Collection.EXAMPLE_TRANSCRIPTION_FEEDBACK}/exampleSuggestionId`,
+        url: `${Collection.EXAMPLE_TRANSCRIPTION_FEEDBACKS}/exampleSuggestionId`,
       });
     });
   });

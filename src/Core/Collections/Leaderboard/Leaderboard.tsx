@@ -1,27 +1,15 @@
-import { Box, Button, chakra, Grid, Heading, IconButton, Text, Tooltip, useToast } from '@chakra-ui/react';
-import { cloneDeep, get } from 'lodash';
+import { Box, Button, chakra, Grid, Heading, IconButton, Text, Tooltip } from '@chakra-ui/react';
 import moment from 'moment';
-import React, { ReactElement, useEffect, useState } from 'react';
-import { act } from 'react-dom/test-utils';
+import React, { ReactElement, useState } from 'react';
 import { LuArrowLeft } from 'react-icons/lu';
 import { UserRanking } from 'src/backend/controllers/utils/interfaces';
 import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
 import LeaderboardType from 'src/backend/shared/constants/LeaderboardType';
 import BottomCardRanking from 'src/Core/Collections/Leaderboard/BottomCardRanking';
 import LeaderboardUser from 'src/Core/Collections/Leaderboard/LeaderboardUser';
-import { getLeaderboardStats } from 'src/shared/DataCollectionAPI';
 import { Spinner } from 'src/shared/primitives';
 import { LeaderboardRenderer } from './components/LeaderboardRenderer';
 import { leaderboardItems } from './config/leaderboardItems';
-
-type CachedRankings = {
-  [timeRange in LeaderboardTimeRange]: {
-    [leaderboard in LeaderboardType]: {
-      userRanking: UserRanking;
-      rankings: UserRanking[];
-    };
-  };
-};
 
 const LeaderboardTimeRangesMap = {
   [LeaderboardTimeRange.ALL_TIME]: {
@@ -49,11 +37,9 @@ const LeaderboardTimeRangesMap = {
 const Leaderboard = (): ReactElement => {
   const [selectedLeaderboardType, setSelectedLeaderboardType] = useState<LeaderboardType | null>(null);
   const [leaderboardTimeRange, setLeaderboardTimeRange] = useState<LeaderboardTimeRange>(LeaderboardTimeRange.ALL_TIME);
-  const [isLoading, setIsLoading] = useState(false);
-  const [userRanking, setUserRanking] = useState<UserRanking>({} as UserRanking);
+  const [isLoading] = useState(false);
+  const [userRanking] = useState<UserRanking>({} as UserRanking);
   const [rankings, setRankings] = useState([]);
-  const [cachedFetchedData, setCachedFetchedData] = useState<CachedRankings>({} as CachedRankings);
-  const toast = useToast();
   const selectedLeaderboard = leaderboardItems.find(({ id }) => id === selectedLeaderboardType);
   const igboVoiceathonStartDate = moment('2023-07-24');
   const igboVoiceathonEndDate = moment('2023-10-24');
@@ -73,57 +59,6 @@ const Leaderboard = (): ReactElement => {
   const handleSelectTimeRange = (timeRange: LeaderboardTimeRange) => {
     setLeaderboardTimeRange(timeRange);
   };
-
-  const handleRequestingLeaderboard = async () => {
-    setIsLoading(true);
-    try {
-      if (get(cachedFetchedData, `${leaderboardTimeRange}.${selectedLeaderboardType}`)) {
-        setUserRanking(cachedFetchedData[leaderboardTimeRange][selectedLeaderboardType].userRanking);
-        setRankings(cachedFetchedData[leaderboardTimeRange][selectedLeaderboardType].rankings);
-        return;
-      }
-
-      const result = await getLeaderboardStats({
-        leaderboard: selectedLeaderboardType,
-        timeRange: leaderboardTimeRange,
-      });
-      if (!cachedFetchedData[selectedLeaderboardType]) {
-        const filteredRankings = (result.rankings || []).filter(({ position }) => typeof position === 'number');
-        act(() => {
-          setUserRanking(result.userRanking);
-          setRankings(filteredRankings);
-        });
-        const updatedCachedData = {
-          ...cloneDeep(cachedFetchedData),
-          [leaderboardTimeRange]: {
-            ...cloneDeep(get(cachedFetchedData, leaderboardTimeRange)),
-            [selectedLeaderboardType]: { userRanking: result.userRanking, rankings: filteredRankings },
-          },
-        };
-        act(() => {
-          setCachedFetchedData(updatedCachedData);
-        });
-      }
-    } catch (err) {
-      toast({
-        title: 'An error occurred',
-        description: 'Unable to load leaderboard.',
-        status: 'error',
-        duration: 4000,
-        isClosable: true,
-      });
-    } finally {
-      act(() => {
-        setIsLoading(false);
-      });
-    }
-  };
-
-  useEffect(() => {
-    if (selectedLeaderboardType) {
-      handleRequestingLeaderboard();
-    }
-  }, [selectedLeaderboardType, leaderboardTimeRange]);
 
   return !isLoading ? (
     <Box className="p-6">

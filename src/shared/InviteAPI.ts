@@ -7,14 +7,16 @@ import { request } from 'src/shared/utils/request';
 export const postMemberInvites = async ({
   emails,
   role = UserRoles.CROWDSOURCER,
+  viewableSectionIds = [],
 }: {
   emails: string[];
   role: UserRoles;
+  viewableSectionIds: string[];
 }): Promise<{ success: boolean }> => {
   const { data: result } = await request<{ success: boolean }>({
     method: 'POST',
     url: `${Collection.INVITES}/`,
-    data: { emails, role },
+    data: { emails, role, viewableSectionIds },
   });
   return result;
 };
@@ -23,7 +25,7 @@ export const deleteMemberInvite = async ({ email }: { email: string }): Promise<
   const { data: result } = await request<{ success: boolean }>({
     method: 'DELETE',
     url: `${Collection.INVITES}/cancel`,
-    data: { emails: [email], role: UserRoles.USER },
+    data: { emails: [email], role: UserRoles.USER, viewableSectionIds: [] },
   });
   return result;
 };

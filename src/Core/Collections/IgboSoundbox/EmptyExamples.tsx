@@ -1,7 +1,7 @@
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import { noop } from 'lodash';
 import React, { ReactElement, useEffect } from 'react';
-import { LuHome } from 'react-icons/lu';
+import { LuHouse } from 'react-icons/lu';
 
 const EmptyExamples = ({
   recording = false,
@@ -31,7 +31,7 @@ const EmptyExamples = ({
         <Text textAlign="center">Please check back later for more sentences to be added</Text>
       </Box>
       <Box className="space-x-3">
-        <Button colorScheme="gray" fontFamily="Silka" fontWeight="bold" onClick={goHome} leftIcon={<LuHome />}>
+        <Button colorScheme="gray" fontFamily="Silka" fontWeight="bold" onClick={goHome} leftIcon={<LuHouse />}>
           Go back home
         </Button>
       </Box>

@@ -21,12 +21,13 @@ import {
   LuArrowDownFromLine,
   LuAtSign,
   LuBan,
-  LuCheckCircle2,
+  LuCheck,
+  LuEllipsis,
   LuEye,
+  LuKeyRound,
   LuLink,
   LuMerge,
-  LuMoreHorizontal,
-  LuMoreVertical,
+  LuMicroscope,
   LuPlus,
   LuTrash2,
 } from 'react-icons/lu';
@@ -38,6 +39,7 @@ import Requirements from 'src/backend/shared/constants/Requirements';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { TWITTER_APP_URL } from 'src/Core/constants';
 import useFirebaseUid from 'src/hooks/useFirebaseUid';
+import AssignedGroupsModal from 'src/shared/components/Select/components/AssignedGroupsModal';
 import RolesDrawer from 'src/shared/components/Select/components/RolesDrawer';
 import actionsMap from 'src/shared/constants/actionsMap';
 import ActionTypes from 'src/shared/constants/ActionTypes';
@@ -66,7 +68,12 @@ const Select = ({
   /* Required to determine when to render the confirmation model */
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const toast = useToast();
-  const { isOpen, onClose, onOpen } = useDisclosure();
+  const { isOpen: isChangeRoleOpen, onClose: onCloseChangeRole, onOpen: onOpenChangeRole } = useDisclosure();
+  const {
+    isOpen: isAssignedGroupsOpen,
+    onClose: onCloseAssignedGroups,
+    onOpen: onOpenAssignedGroups,
+  } = useDisclosure();
   const refresh = useRefresh();
   useFirebaseUid(setUid);
   const hasEnoughApprovals =
@@ -111,6 +118,7 @@ const Select = ({
         duration: 4000,
         isClosable: true,
       });
+      refresh();
     } catch (err) {
       toast({
         title: 'An error occurred',
@@ -123,7 +131,30 @@ const Select = ({
   };
 
   const userCollectionOptions = [
-    !isPendingResource && record?.uid !== uid ? { value: 'roles', label: 'Change role', onSelect: onOpen } : null,
+    !isPendingResource && record?.uid !== uid
+      ? {
+          value: 'roles',
+          label: (() => (
+            <chakra.span display="flex" alignItems="center">
+              <LuKeyRound className="mr-2 inline" />
+              Change role
+            </chakra.span>
+          ))(),
+          onSelect: onOpenChangeRole,
+        }
+      : null,
+    !isPendingResource && record?.uid !== uid
+      ? {
+          value: 'viewableSections',
+          label: (() => (
+            <chakra.span display="flex" alignItems="center">
+              <LuMicroscope className="mr-2 inline" />
+              Edit assigned groups
+            </chakra.span>
+          ))(),
+          onSelect: onOpenAssignedGroups,
+        }
+      : null,
     isPendingResource
       ? {
           value: 'delete invite',
@@ -166,7 +197,7 @@ const Select = ({
               value: 'approve',
               label: (() => (
                 <chakra.span display="flex" alignItems="center" className="text-green-500">
-                  <LuCheckCircle2 className="mr-2 inline" />
+                  <LuCheck className="mr-2 inline" />
                   {record?.approvals?.includes(uid) ? 'Approved' : 'Approve'}
                 </chakra.span>
               ))(),
@@ -368,7 +399,13 @@ const Select = ({
   const onSaveUserRole = ({ value }: { value: UserRoles; label: string }) => {
     setValue(value);
     withConfirm(setAction(actionsMap.Convert));
-    onClose();
+    onCloseChangeRole();
+  };
+
+  const onSaveAssignedGroups = ({ value }: { value: string[] }) => {
+    setValue(value);
+    withConfirm(setAction(actionsMap.AssignedGroups));
+    onCloseAssignedGroups();
   };
 
   return (
@@ -385,7 +422,18 @@ const Select = ({
         setIsLoading={setIsLoading}
         isOpen={isConfirmOpen}
       />
-      <RolesDrawer isOpen={isOpen} onSave={onSaveUserRole} onClose={onClose} defaultRole={record?.role} />
+      <RolesDrawer
+        isOpen={isChangeRoleOpen}
+        onSave={onSaveUserRole}
+        onClose={onCloseChangeRole}
+        defaultRole={record?.role}
+      />
+      <AssignedGroupsModal
+        isOpen={isAssignedGroupsOpen}
+        onSave={onSaveAssignedGroups}
+        onClose={onCloseAssignedGroups}
+        uid={record.uid}
+      />
       <Box display="flex" flexDirection="row" alignItems="center" className="space-x-1">
         {/* @ts-expect-error label */}
         <Menu data-test="test-select-options" label="Editor's Action">
@@ -395,7 +443,7 @@ const Select = ({
               variant={showButtonLabels ? '' : 'ghost'}
               maxWidth="160px"
               aria-label="Actions menu"
-              icon={isLoading ? <Spinner size="xs" /> : showButtonLabels ? <LuMoreHorizontal /> : <LuMoreVertical />}
+              icon={isLoading ? <Spinner size="xs" /> : showButtonLabels ? <LuEllipsis /> : <LuEllipsis />}
               data-test="actions-menu"
               role="button"
               fontFamily="system-ui"

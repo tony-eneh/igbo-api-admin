@@ -5,5 +5,5 @@ export const determineDate = (date: string | number | Date): string | Date => {
   if (!date) {
     return 'N/A';
   }
-  return moment(date).format('MMMM DD, YYYY @ H:mm a');
+  return moment(date).format('MMMM D, YYYY @ H:mm a');
 };

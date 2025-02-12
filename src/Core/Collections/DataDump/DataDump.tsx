@@ -36,6 +36,7 @@ import SideInstructions from 'src/Core/Collections/DataDump/components/SideInstr
 import { FileDataType } from 'src/Core/Collections/TextImages/types';
 import { JOIN_SLACK_URL } from 'src/Core/constants';
 import { Confirmation } from 'src/shared/components';
+import ViewableSectionsDropdown from 'src/shared/components/ViewableSectionsDropdown';
 import actionsMap from 'src/shared/constants/actionsMap';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
@@ -67,8 +68,9 @@ const DataDump = (): ReactElement => {
   const [isUploadingComplete, setIsUploadingComplete] = useState(false);
   const [selectedDataSource, setSelectedDataSource] = useState<ImportOptions>(null);
   const [clearFilePickerSignal, setClearFilePickerSignal] = useState(false);
+  const [viewableSectionIds, setViewableSectionIds] = useState([]);
   const toast = useToast();
-  const toastIdRef = React.useRef<ToastId>();
+  const toastIdRef = React.useRef<ToastId | undefined>(undefined);
   const isDataPresent = sentences.length;
   const action = {
     ...actionsMap.BulkUploadExamples,
@@ -103,7 +105,7 @@ const DataDump = (): ReactElement => {
       updatedSentences = compact(
         e.fileContent.split('\n').map((line) => ({
           source: {
-            text: line || '',
+            text: (line || '').trim(),
             language: null,
           },
           translations: [],
@@ -113,12 +115,12 @@ const DataDump = (): ReactElement => {
       updatedSentences = compact(
         (JSON.parse(e.fileContent) as any[]).map(({ source, translations }) => ({
           source: {
-            text: source.text || '',
+            text: (source.text || '').trim(),
             language: source.language || null,
             pronunciations: source.pronunciations || [],
           },
           translations: translations.map((translation) => ({
-            text: translation.text || '',
+            text: (translation.text || '').trim(),
             language: translation.language || null,
             pronunciations: translation.pronunciations || [],
           })),
@@ -133,12 +135,12 @@ const DataDump = (): ReactElement => {
           const [sourceText, sourceLanguage, translationText, translationLanguage] = line.split(',');
           return {
             source: {
-              text: sourceText || '',
+              text: (sourceText || '').trim(),
               language: sourceLanguage || null,
             },
             translations: [
               {
-                text: translationText || '',
+                text: (translationText || '').trim(),
                 language: translationLanguage || null,
               },
             ],
@@ -236,7 +238,7 @@ const DataDump = (): ReactElement => {
         isOpen={isConfirmationOpen}
         view={Views.SHOW}
         actionHelpers={{
-          data: { sentences },
+          data: { sentences, viewableSectionIds },
           onProgressFailure,
           onProgressSuccess,
         }}
@@ -328,13 +330,16 @@ const DataDump = (): ReactElement => {
                         {errors.language && <Text className="error">Language is required.</Text>}
                       </VStack>
                     </Collapse>
+                    <VStack alignItems="start" gap={2} width="full">
+                      <ViewableSectionsDropdown isDisabled={!isDataPresent} onChange={setViewableSectionIds} />
+                    </VStack>
                     <Button
                       type="submit"
                       variant="primary"
                       _hover={{ backgroundColor: 'black' }}
                       _active={{ backgroundColor: 'black' }}
                       _focus={{ backgroundColor: 'black' }}
-                      isDisabled={!isDataPresent || isUploadingComplete}
+                      isDisabled={!isDataPresent}
                       isLoading={isUploading}
                       rightIcon={<LuHardDriveUpload />}
                     >

@@ -53,5 +53,7 @@ export interface WordData {
   hyponyms: string[];
   updatedAt: Date;
   examples?: ExampleData[];
+  viewableSectionIds: string[];
+  viewableSections: ViewableSection[];
   projectId: string;
 }

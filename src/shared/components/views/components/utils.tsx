@@ -1,4 +1,6 @@
-import { get, compact, trim } from 'lodash';
+import { Avatar, Link } from '@chakra-ui/react';
+import { compact, get, trim } from 'lodash';
+import React, { ReactElement } from 'react';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import View from 'src/shared/constants/Views';
@@ -55,3 +57,10 @@ export const sanitizeExamples = (examples = []): ExampleClientData[] => {
     })
     .filter((example) => get(example, 'source.text') && get(example, 'translations.0.text'));
 };
+
+export const renderUserDisplayName = (user = { displayName: '', email: '', photoURL: '' }): ReactElement => (
+  <Link href={`mailto:${user?.email || ''}`}>
+    <Avatar size="xs" src={user?.photoURL} name="" mr={2} />
+    {user?.displayName || 'Unavailable name'}
+  </Link>
+);

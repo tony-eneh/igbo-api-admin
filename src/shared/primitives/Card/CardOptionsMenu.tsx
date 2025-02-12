@@ -1,7 +1,7 @@
 import { Button, Link, Menu, MenuButton, MenuItem, MenuList, useDisclosure, useToast } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
 import { usePermissions } from 'react-admin';
-import { LuCopy, LuExternalLink, LuFlag, LuMoreVertical } from 'react-icons/lu';
+import { LuChevronLeft, LuCopy, LuExternalLink, LuFlag } from 'react-icons/lu';
 import ReportDocumentModal from 'src/shared/components/ReportDocumentModal';
 import { postDocumentReport } from 'src/shared/UserAPI';
 import copyToClipboard from 'src/shared/utils/copyToClipboard';
@@ -44,7 +44,7 @@ const CardOptionsMenu = ({ href }: { href?: string }): ReactElement => {
       <Menu>
         <MenuButton
           as={Button}
-          leftIcon={<LuMoreVertical />}
+          leftIcon={<LuChevronLeft />}
           alignSelf="start"
           backgroundColor="transparent"
           variant="ghost"

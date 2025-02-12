@@ -4,12 +4,9 @@ import {
   ExampleSuggestion,
   ExampleSuggestionData,
   Translation,
-  UserRanking,
 } from 'src/backend/controllers/utils/interfaces';
 import { DataPayload } from 'src/backend/controllers/utils/types/mediaTypes';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
-import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
-import LeaderboardType from 'src/backend/shared/constants/LeaderboardType';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import {
   SentenceTranscriptionVerification,
@@ -166,18 +163,22 @@ export const putExampleSuggestionTranscriptions = async (
 };
 
 export const bulkUploadExampleSuggestions = async (
-  payload: { sentences: { source: Pick<Translation, 'text' | 'language'> }[]; isExample: boolean },
+  payload: {
+    sentences: { source: Pick<Translation, 'text' | 'language'> }[];
+    viewableSectionIds: string[];
+    isExample: boolean;
+  },
   onProgressSuccess: (value: any) => void,
   onProgressFailure: (err: Error) => void,
 ): Promise<any> => {
-  const { sentences, isExample } = payload;
+  const { sentences, viewableSectionIds, isExample } = payload;
   let chunkIndex = 0;
   const groupSize = BULK_UPLOAD_LIMIT;
   const dataChunks = [];
   while (chunkIndex < sentences.length) {
     const chunkStart = chunkIndex;
     const chunkEnd = chunkIndex + groupSize >= sentences.length ? sentences.length : chunkIndex + groupSize;
-    const dataChunk = sentences.slice(chunkStart, chunkEnd);
+    const dataChunk = { sentences: sentences.slice(chunkStart, chunkEnd), viewableSectionIds };
     dataChunks.push(dataChunk);
     chunkIndex += groupSize;
   }
@@ -207,24 +208,6 @@ export const getTotalReviewedExampleSuggestions = async (
       method: 'GET',
       url: `${Collections.EXAMPLE_SUGGESTIONS}/random/stats/reviewed`,
       params: uid ? { uid } : {},
-    })
-  ).data;
-
-export const getLeaderboardStats = async ({
-  leaderboard,
-  timeRange,
-}: {
-  leaderboard: LeaderboardType;
-  timeRange: LeaderboardTimeRange;
-}): Promise<{
-  userRanking: UserRanking;
-  rankings: UserRanking[];
-}> =>
-  (
-    await request({
-      method: 'GET',
-      url: 'leaderboard',
-      params: { leaderboard, timeRange },
     })
   ).data;
 

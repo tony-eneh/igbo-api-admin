@@ -1,11 +1,12 @@
 import { compact } from 'lodash';
 import React from 'react';
-import { LuFocus, LuScrollText } from 'react-icons/lu';
+import { LuFocus, LuScrollText, LuTags } from 'react-icons/lu';
 import FilterConfigType from 'src/backend/shared/constants/FilterConfigType';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import SuggestionSourceLabels from 'src/backend/shared/constants/SuggestionSourceLabels';
 import { FilterConfig } from 'src/shared/components/FiltersModal/configs/filterConfigInterfaces';
+import { getViewableSection, getViewableSectionsByTitle } from 'src/shared/ProjectAPI';
 import { getUserProfile, getUsersByName } from 'src/shared/UserAPI';
 
 const fetchUsers = async (displayName: string): Promise<{ value: string; label: string }[]> => {
@@ -15,8 +16,38 @@ const fetchUsers = async (displayName: string): Promise<{ value: string; label: 
     .filter(({ value, label }) => value && label);
 };
 
+const fetchViewableSections = async (viewableSectionTitle: string): Promise<{ value: string; label: string }[]> => {
+  const viewableSections = await getViewableSectionsByTitle(viewableSectionTitle);
+  return viewableSections
+    .map(({ id, title }) => ({ value: id, label: title }))
+    .filter(({ value, label }) => value && label);
+};
+
 const ExampleSuggestionFilterConfig = (isIgboAPIProject: boolean): FilterConfig[] =>
   compact([
+    {
+      title: 'Assigned groups',
+      subtitle: 'Groups that are assigned to collection documents.',
+      icon: <LuTags />,
+      sections: [
+        {
+          title: 'Assigned groups',
+          key: 'viewableSectionIds',
+          type: FilterConfigType.ASYNC_MULTI_SELECT,
+          fetch: fetchViewableSections,
+          optionsFormatter: (rawValues) =>
+            Promise.all(
+              rawValues.map(async (value) => {
+                if (value?.value) return value;
+
+                const viewableSection = await getViewableSection(value);
+                return { value: viewableSection.id.toString(), label: viewableSection.title };
+              }),
+            ),
+          emptyMessage: 'No assigned group found',
+        },
+      ],
+    },
     {
       title: 'Source',
       subtitle: 'Original source for sentence text',

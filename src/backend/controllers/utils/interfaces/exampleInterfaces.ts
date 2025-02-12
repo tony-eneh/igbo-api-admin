@@ -3,6 +3,7 @@ import {
   PronunciationData,
   PronunciationSchema,
 } from 'src/backend/controllers/utils/interfaces/pronunciationInterfaces';
+import { ViewableSection } from 'src/backend/controllers/utils/interfaces/viewableSectionInterfaces';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
@@ -25,6 +26,8 @@ export interface ExampleClientData {
   originalExampleId: string;
   userInteractions: string[];
   updatedAt: Date;
+  viewableSectionIds: string[];
+  projectId: string;
 }
 
 export interface Example extends Document, ExampleData {}
@@ -60,5 +63,7 @@ export interface ExampleData {
   style: ExampleStyleEnum;
   origin: SuggestionSourceEnum;
   updatedAt: Date;
+  viewableSectionIds: string[];
+  viewableSections: ViewableSection[];
   projectId: string;
 }

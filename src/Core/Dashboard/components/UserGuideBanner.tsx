@@ -1,6 +1,6 @@
 import { Button, chakra, Heading, HStack, Link, ListItem, UnorderedList, VStack } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
-import { LuPlayCircle, LuSlack } from 'react-icons/lu';
+import { LuPlay, LuSlack } from 'react-icons/lu';
 import { DEMO_VIDEO, JOIN_SLACK_URL } from 'src/Core/constants';
 import useProject from 'src/hooks/useProject';
 
@@ -11,7 +11,7 @@ const UserGuideBanner = ({ isIgboAPIProject }: { isIgboAPIProject: boolean }): R
       <HStack justifyContent="space-between" width="full">
         <Heading fontSize="lg">User Guide</Heading>
         <Link href={DEMO_VIDEO} target="_blank">
-          <Button fontSize="sm" leftIcon={<LuPlayCircle />}>
+          <Button fontSize="sm" leftIcon={<LuPlay />}>
             Watch Demo Video
           </Button>
         </Link>

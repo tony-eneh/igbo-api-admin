@@ -6,6 +6,7 @@ import UserRoles from 'src/backend/shared/constants/UserRoles';
 export const memberInviteSchema = Joi.object().keys({
   emails: Joi.array().min(1).items(Joi.string().required()),
   role: Joi.alternatives().try(...Object.values(UserRoles)),
+  viewableSectionIds: Joi.array().min(0).items(Joi.string()),
 });
 
 export default async (req: Interfaces.EditorRequest, res: Response, next: NextFunction): Promise<Response | void> => {

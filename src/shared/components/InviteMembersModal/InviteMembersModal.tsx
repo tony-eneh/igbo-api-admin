@@ -17,6 +17,7 @@ import {
   TagCloseButton,
   Text,
   Tooltip,
+  VStack,
 } from '@chakra-ui/react';
 import { last } from 'lodash';
 import React, { ReactElement, useState } from 'react';
@@ -25,6 +26,8 @@ import ProjectUserRoles from 'src/backend/shared/constants/ProjectUserRoles';
 import UserRoleLabels from 'src/backend/shared/constants/UserRoleLabels';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
+import ViewableSectionsDropdown from 'src/shared/components/ViewableSectionsDropdown';
+import InfoTooltipLabel from 'src/shared/primitives/InfoTooltipLabel';
 
 const validateEmail = (email) =>
   email.match(
@@ -39,13 +42,14 @@ const InviteMembersModal = ({
   isLoading,
 }: {
   isOpen: boolean;
-  onInviteMember: (data: { emails: string[]; role: UserRoles }) => void;
+  onInviteMember: (data: { emails: string[]; role: UserRoles; viewableSectionIds: string[] }) => void;
   onClose: () => void;
   isLoading: boolean;
 }): ReactElement => {
   const [emails, setEmails] = useState<string[]>([]);
   const [email, setEmail] = useState<string>('');
   const [role, setRole] = useState<UserRoles>(UserRoles.CROWDSOURCER);
+  const [viewableSectionIds, setViewableSectionIds] = useState<string[]>([]);
   const isIgboAPIProject = useIsIgboAPIProject();
 
   const roleOptions = Object.values(UserRoleLabels).filter(({ value }) =>
@@ -72,7 +76,7 @@ const InviteMembersModal = ({
     e.preventDefault();
     e.stopPropagation();
     resetValues();
-    onInviteMember({ emails: emails.concat(email).filter((e) => Boolean(e)), role });
+    onInviteMember({ emails: emails.concat(email).filter((e) => Boolean(e)), role, viewableSectionIds });
   };
 
   const handleClose = () => {
@@ -160,25 +164,35 @@ const InviteMembersModal = ({
             </HStack>
           </ModalBody>
 
-          <ModalFooter>
-            <HStack width="full" justifyContent="space-between">
-              <Menu>
-                <MenuButton as={Button} rightIcon={<LuChevronDown />}>
-                  {UserRoleLabels[role].label}
-                </MenuButton>
-                <MenuList>
-                  {roleOptions.map(({ label, value }) => (
-                    <MenuItem key={value} value={value} gap={2} onClick={() => setRole(value)}>
-                      {label}
-                      {role === value ? <LuCheck /> : null}
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              </Menu>
+          <ModalFooter mt={2}>
+            <VStack alignItems="end" width="full" gap={4}>
+              <HStack width="full" justifyContent="space-between" alignItems="end">
+                <VStack alignItems="start">
+                  <InfoTooltipLabel
+                    label="Role"
+                    tooltipLabel="Grant user access to specific 
+                    tasks and data subsets through role-based permissions."
+                  />
+                  <Menu>
+                    <MenuButton as={Button} rightIcon={<LuChevronDown />}>
+                      {UserRoleLabels[role].label}
+                    </MenuButton>
+                    <MenuList>
+                      {roleOptions.map(({ label, value }) => (
+                        <MenuItem key={value} value={value} gap={2} onClick={() => setRole(value)}>
+                          {label}
+                          {role === value ? <LuCheck /> : null}
+                        </MenuItem>
+                      ))}
+                    </MenuList>
+                  </Menu>
+                </VStack>
+                <ViewableSectionsDropdown disableAddViewableSection onChange={setViewableSectionIds} />
+              </HStack>
               <Button type="submit" isDisabled={isInviteButtonDisabled} isLoading={isLoading} variant="primary">
                 Invite Members
               </Button>
-            </HStack>
+            </VStack>
           </ModalFooter>
         </form>
       </ModalContent>

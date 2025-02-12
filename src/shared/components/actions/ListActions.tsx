@@ -1,7 +1,7 @@
 import { Box, Button, HStack, Input, Tooltip, useDisclosure, useToast } from '@chakra-ui/react';
 import queryString from 'query-string';
 import React, { ReactElement, useEffect, useState } from 'react';
-import { sanitizeListRestProps, TopToolbar, useListContext, usePermissions } from 'react-admin';
+import { sanitizeListRestProps, TopToolbar, useListContext, usePermissions, useRefresh } from 'react-admin';
 import { FiFilter } from 'react-icons/fi';
 import { LuPlus } from 'react-icons/lu';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
@@ -33,6 +33,7 @@ const ListActions = (props: CustomListActionProps): ReactElement => {
   const isAdminOrMerger = hasAdminOrMergerPermissions(permissions?.permissions, true);
   const isAdmin = hasAdminPermissions(permissions?.permissions, true);
   const toast = useToast();
+  const refresh = useRefresh();
 
   const ResourceToFilterConfig = {
     [Collection.WORDS]: WordSuggestionFilterConfig,
@@ -70,10 +71,18 @@ const ListActions = (props: CustomListActionProps): ReactElement => {
     setJumpToPage(target.value);
   };
 
-  const onInviteMember = async ({ emails, role }: { emails: string[]; role: UserRoles }) => {
+  const onInviteMember = async ({
+    emails,
+    role,
+    viewableSectionIds,
+  }: {
+    emails: string[];
+    role: UserRoles;
+    viewableSectionIds: string[];
+  }) => {
     setIsLoading(true);
     try {
-      await postMemberInvites({ emails, role });
+      await postMemberInvites({ emails, role, viewableSectionIds });
       toast({
         title: 'Success',
         description: 'Project invitations have been sent to your teammates.',
@@ -82,6 +91,7 @@ const ListActions = (props: CustomListActionProps): ReactElement => {
         isClosable: true,
       });
       onCloseInviteMembersModal();
+      refresh();
     } catch (err) {
       toast({
         title: 'Error',

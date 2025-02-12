@@ -2,6 +2,7 @@ import { NextFunction, Response } from 'express';
 import { Connection, Document, Types } from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces';
+import { getViewableSectionByIdHelper } from 'src/backend/controllers/viewableSections';
 import { userProjectPermissionSchema } from 'src/backend/models/UserProjectPermissions';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
@@ -78,7 +79,7 @@ export const getUserProjectPermissionHelper = async ({
   uid: string;
   projectId: string;
   status?: EntityStatus;
-}): Promise<Document<UserProjectPermission, any, UserProjectPermission>> => {
+}): Promise<Document<UserProjectPermission, any, any>> => {
   const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
     'UserProjectPermission',
     userProjectPermissionSchema,
@@ -89,6 +90,46 @@ export const getUserProjectPermissionHelper = async ({
     firebaseId: uid,
     ...(status === EntityStatus.UNSPECIFIED ? {} : { status }),
   });
+};
+
+/**
+ *
+ * @param param0
+ * @returns Gets all UserProjectPermissions associated with specified user that
+ * includes extra information i.e. ViewableSectionIds
+ *
+ * The returned object is a POJO and not a Mongoose document
+ */
+export const getResolvedUserProjectPermissionsHelper = async ({
+  mongooseConnection,
+  uid,
+  status = EntityStatus.ACTIVE,
+  projectId,
+}: {
+  mongooseConnection: Connection;
+  uid: string;
+  status?: EntityStatus;
+  projectId: string;
+}): Promise<UserProjectPermission> => {
+  const dbUserProjectPermission = await getUserProjectPermissionHelper({ mongooseConnection, uid, status, projectId });
+
+  if (!dbUserProjectPermission) {
+    throw new Error('User project permission not found.');
+  }
+
+  const viewableSections = await Promise.all(
+    dbUserProjectPermission
+      .toJSON()
+      .viewableSectionIds.map(async (viewableSectionId) =>
+        (await getViewableSectionByIdHelper({ mongooseConnection, id: viewableSectionId })).toJSON(),
+      ),
+  );
+
+  // Injects extra fields
+  const userProjectPermission = dbUserProjectPermission.toJSON();
+  userProjectPermission.viewableSections = viewableSections;
+
+  return userProjectPermission;
 };
 
 /**
@@ -135,17 +176,42 @@ export const getUserProjectPermission = async (
     const { mongooseConnection, query, user } = req;
     const { projectId } = query;
 
-    const userProjectPermission = await getUserProjectPermissionHelper({
+    const userProjectPermission = await getResolvedUserProjectPermissionsHelper({
       mongooseConnection,
       uid: user.uid,
       projectId,
     });
 
-    if (!userProjectPermission) {
-      throw new Error('User project permission not found.');
-    }
+    return res.send({ userProjectPermission });
+  } catch (err) {
+    return next(err);
+  }
+};
 
-    return res.send({ userProjectPermission: await userProjectPermission.save() });
+/**
+ *
+ * @param req
+ * @param res
+ * @param next
+ * @returns Gets a UserProjectPermission object for the user in the params
+ */
+export const getUserProjectPermissionByFirebaseId = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response<Interfaces.UserProjectPermission> | void> => {
+  try {
+    const { mongooseConnection, query, params } = req;
+    const { uid } = params;
+    const { projectId } = query;
+
+    const userProjectPermission = await getResolvedUserProjectPermissionsHelper({
+      mongooseConnection,
+      uid,
+      projectId,
+    });
+
+    return res.send({ userProjectPermission });
   } catch (err) {
     return next(err);
   }
@@ -228,13 +294,16 @@ export const postUserProjectPermissionHelper = ({
 }: {
   mongooseConnection: Connection;
   projectId: string;
-  body: Pick<UserProjectPermission, 'email' | 'role' | 'firebaseId' | 'grantingAdmin' | 'status'>;
+  body: Pick<
+    UserProjectPermission,
+    'email' | 'role' | 'firebaseId' | 'grantingAdmin' | 'status' | 'viewableSectionIds'
+  >;
 }): Promise<Document<UserProjectPermission>> => {
   const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
     'UserProjectPermission',
     userProjectPermissionSchema,
   );
-  const { email, role, firebaseId, grantingAdmin, status } = body;
+  const { email, role, firebaseId, grantingAdmin, viewableSectionIds, status } = body;
 
   const userProjectPermission = new UserProjectPermission({
     status: status || EntityStatus.ACTIVE,
@@ -243,6 +312,7 @@ export const postUserProjectPermissionHelper = ({
     email,
     role,
     grantingAdmin,
+    viewableSectionIds,
   });
 
   return userProjectPermission.save();

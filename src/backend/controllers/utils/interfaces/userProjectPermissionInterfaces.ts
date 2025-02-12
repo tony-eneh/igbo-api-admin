@@ -1,4 +1,5 @@
 import { Types } from 'mongoose';
+import { ViewableSection } from 'src/backend/controllers/utils/interfaces/viewableSectionInterfaces';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
 import GenderEnum from 'src/backend/shared/constants/GenderEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
@@ -17,6 +18,8 @@ export interface UserProjectPermission {
   languages: LanguageEnum[];
   gender: GenderEnum;
   age: Date;
+  viewableSectionIds: string[];
+  viewableSections: ViewableSection[];
 }
 
 export interface ContextUserProjectPermission extends UserProjectPermission {

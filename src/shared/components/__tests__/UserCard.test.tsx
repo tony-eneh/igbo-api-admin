@@ -1,9 +1,11 @@
-import React from 'react';
-import moment from 'moment';
 import { render } from '@testing-library/react';
+import moment from 'moment';
+import React from 'react';
 import TestContext from 'src/__tests__/components/TestContext';
 import DialectEnum from 'src/backend/shared/constants/DialectEnum';
 import GenderEnum from 'src/backend/shared/constants/GenderEnum';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 import UserCard from '../UserCard';
 
 jest.mock('src/shared/DataCollectionAPI');
@@ -18,38 +20,42 @@ describe('UserCard', () => {
       age: moment().toDate(),
       dialects: [DialectEnum.ABI],
       gender: GenderEnum.FEMALE,
+      languages: [LanguageEnum.IGBO],
+      role: UserRoles.ADMIN,
     };
     const { findByText } = render(
       <TestContext>
-        <UserCard {...user} />
+        <UserCard user={user} />
       </TestContext>,
     );
 
-    await findByText(moment().format('MMMM D, YYYY'));
-    await findByText('Abịrịba');
+    await findByText('Languages:');
+    await findByText('Igbo');
+    await findByText('Gender:');
     await findByText('Female');
+    await findByText('Role:');
+    await findByText('Admin');
+    await findByText('Assigned groups:');
+    await findByText('Email:');
+    await findByText('email@email.com');
   });
 
-  it('renders the input field for name when editing', async () => {
+  it('renders empty not selected fields', async () => {
     const user = {
       displayName: 'First name',
       email: 'email@email.com',
       photoURL: '',
       age: 18,
       dialects: [DialectEnum.ABI],
-      gender: GenderEnum.FEMALE,
+      gender: GenderEnum.UNSPECIFIED,
+      languages: [],
     };
-    const { findByTestId, findByText } = render(
+    const { findAllByText } = render(
       <TestContext>
-        <UserCard isEditing {...user} />
+        <UserCard user={user} />
       </TestContext>,
     );
 
-    await findByTestId('user-profile-display-name-input');
-    await findByText('Birthday');
-    await findByText('Native dialect');
-    await findByText('Gender');
-    const inputElement = (await findByTestId('user-profile-display-name-input')) as HTMLInputElement;
-    expect(inputElement.value).toEqual(user.displayName);
+    await findAllByText('Not selected');
   });
 });
