@@ -1,28 +1,11 @@
 -- CreateTable
-CREATE TABLE "audiopronunciations" (
-    "_id" TEXT NOT NULL,
-    "__v" INTEGER,
-    "createdAt" DATE,
-    "objectId" TEXT NOT NULL,
-    "prevSize" INTEGER,
-    "projectId" TEXT,
-    "size" TEXT NOT NULL,
-    "speakerId" TEXT,
-    "updatedAt" DATE,
-
-    CONSTRAINT "audiopronunciations_pkey" PRIMARY KEY ("_id")
-);
-
--- CreateTable
 CREATE TABLE "examples" (
     "_id" TEXT NOT NULL,
-    "__v" INTEGER,
     "archived" BOOLEAN,
     "associatedDefinitionsSchemas" TEXT[],
     "associatedWords" TEXT[],
     "createdAt" DATE,
     "english" JSONB,
-    "igbo" JSONB,
     "meaning" TEXT,
     "nsibidi" TEXT,
     "nsibidiCharacters" JSONB,
@@ -47,9 +30,7 @@ CREATE TABLE "examplesuggestions" (
     "createdAt" DATE,
     "denials" TEXT[],
     "editorsNotes" TEXT NOT NULL,
-    "english" TEXT,
     "exampleForSuggestion" BOOLEAN NOT NULL,
-    "igbo" TEXT,
     "meaning" TEXT NOT NULL,
     "merged" TEXT,
     "mergedBy" TEXT,
@@ -57,8 +38,7 @@ CREATE TABLE "examplesuggestions" (
     "nsibidiCharacters" JSONB,
     "origin" TEXT,
     "originalExampleId" TEXT,
-    "projectId" TEXT,
-    "pronunciations" JSONB NOT NULL,
+    "projectId" TEXT NOT NULL,
     "source" JSONB NOT NULL,
     "style" TEXT NOT NULL,
     "translations" JSONB[],
@@ -71,19 +51,10 @@ CREATE TABLE "examplesuggestions" (
 );
 
 -- CreateIndex
-CREATE INDEX "objectId_1" ON "audiopronunciations"("objectId");
+CREATE INDEX "examples_english_idx" ON "examples"("english");
 
 -- CreateIndex
-CREATE INDEX "speakerId_1" ON "audiopronunciations"("speakerId");
-
--- CreateIndex
-CREATE INDEX "projectId_1" ON "audiopronunciations"("projectId");
-
--- CreateIndex
-CREATE INDEX "english_1" ON "examples"("english");
-
--- CreateIndex
-CREATE INDEX "igbo_1" ON "examples"("igbo");
+CREATE INDEX "examples_projectId_idx" ON "examples"("projectId");
 
 -- CreateIndex
 CREATE INDEX "originalExampleId_1" ON "examplesuggestions"("originalExampleId");
@@ -93,4 +64,7 @@ CREATE INDEX "associatedWords_1" ON "examplesuggestions"("associatedWords");
 
 -- CreateIndex
 CREATE INDEX "authorId_1_mergedBy_1_updatedAt_-1" ON "examplesuggestions"("authorId", "mergedBy", "updatedAt" DESC);
+
+-- CreateIndex
+CREATE INDEX "examplesuggestions_projectId_idx" ON "examplesuggestions"("projectId");
 
