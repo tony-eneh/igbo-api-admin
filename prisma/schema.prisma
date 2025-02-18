@@ -8,178 +8,55 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
-// type ExamplesSource {
-//   language       String
-//   pronunciations ExamplesSourcePronunciations[]
-//   text           String
-// }
-
-// type ExamplesSourcePronunciations {
-//   id        String   @map("_id") @db.ObjectId
-//   archived  Boolean
-//   audio     String
-//   createdAt DateTime @db.Date
-//   speaker   String
-//   updatedAt DateTime @db.Date
-// }
-
-// type ExamplesTranslations {
-//   language       String
-//   /// Nested objects had no data in the sample dataset to introspect a nested type.
-//   pronunciations Json?
-//   text           String
-// }
-
-// type ExamplesTranslationsPronunciations {
-//   /// Field referred in an index, but found no data to define the type.
-//   speaker Json?
-// }
-
-// type ExamplesuggestionsPronunciations {
-//   id        String   @map("_id") @db.ObjectId
-//   /// Could not determine type: the field only had null or empty values in the sample set.
-//   approvals Json?
-//   archived  Boolean
-//   audio     String
-//   createdAt DateTime @db.Date
-//   /// Could not determine type: the field only had null or empty values in the sample set.
-//   denials   Json?
-//   review    Boolean
-//   speaker   String
-//   updatedAt DateTime @db.Date
-// }
-
-// type ExamplesuggestionsSource {
-//   id             String                                   @map("_id") @db.ObjectId
-//   /// Could not determine type: the field only had null or empty values in the sample set.
-//   approvals      Json?
-//   authorId       String
-//   createdAt      DateTime                                 @db.Date
-//   /// Could not determine type: the field only had null or empty values in the sample set.
-//   denials        Json?
-//   language       String
-//   // pronunciations ExamplesuggestionsSourcePronunciations[]
-//   pronunciations Json
-//   text           String
-//   updatedAt      DateTime                                 @db.Date
-// }
-
-// type ExamplesuggestionsSourcePronunciations {
-//   id        String   @map("_id") @db.ObjectId
-//   approvals String[]
-//   archived  Boolean
-//   audio     String
-//   createdAt DateTime @db.Date
-//   denials   String[]
-//   review    Boolean
-//   speaker   String
-//   updatedAt DateTime @db.Date
-// }
-
-// type ExamplesuggestionsTranslations {
-//   id             String                                         @map("_id") @db.ObjectId
-//   /// Could not determine type: the field only had null or empty values in the sample set.
-//   approvals      String[]
-//   authorId       String
-//   createdAt      DateTime                                       @db.Date
-//   /// Could not determine type: the field only had null or empty values in the sample set.
-//   denials        String[]
-//   language       String
-//   pronunciations Json[]
-//   text           String
-//   updatedAt      DateTime                                       @db.Date
-// }
-
-// type ExamplesuggestionsTranslationsPronunciations {
-//   id        String   @map("_id") @db.ObjectId
-//   approvals String[]
-//   archived  Boolean
-//   audio     String
-//   createdAt DateTime @db.Date
-//   denials   String[]
-//   review    Boolean
-//   speaker   String
-//   updatedAt DateTime @db.Date
-// }
-
-
 model examples {
-  // id                           String                 @id @default(auto()) @map("_id") @db.ObjectId
-  id                           String                 @id @map("_id")
+  id                           String                 @id
   archived                     Boolean?
-  /// Multiple data types found: Array(String (ObjectId)): 57.1%, Array(Unknown): 42.9% out of 998 sampled entries
   associatedDefinitionsSchemas String[] 
   associatedWords              String[]
   createdAt                    DateTime?              @db.Date
-  /// Field referred in an index, but found no data to define the type.
   english                      Json?
-  /// Field referred in an index, but found no data to define the type.
-  igbo                         Json?
   meaning                      String?
   nsibidi                      String?
-  /// Could not determine type: the field only had null or empty values in the sample set.
   nsibidiCharacters            Json?
   projectId                    String                 
-  // source                       ExamplesSource
   source                       Json
   style                        String
-  // translations                 ExamplesTranslations[]
   translations                 Json[]
   type                         String?
   updatedAt                    DateTime
 
-  @@index([english], map: "english_1")
-  // @@index([associatedWords], map: "associatedWords_1")
-  @@index([igbo], map: "igbo_1")
   @@index([projectId])
-  // @@index([source.pronunciations.speaker], map: "source.pronunciations.speaker_1")
-  // @@index([translations.pronunciations.speaker], map: "translations.pronunciations.speaker_1")
 }
 
 model examplesuggestions {
-  // id                           String                             @id @default(auto()) @map("_id") @db.ObjectId
-  id                           String                             @id @map("_id") 
-  // v                            Int                                @map("__v")
+  id                           String                             @id
   approvals                    String[]
-  /// Multiple data types found: Array(String (ObjectId)): 80%, Array(Unknown): 20% out of 1000 sampled entries
-  associatedDefinitionsSchemas String[] // I think
+  associatedDefinitionsSchemas String[]
   associatedWords              String[]
   authorEmail                  String?
   authorId                     String?
   createdAt                    DateTime?                          @db.Date
   denials                      String[]
   editorsNotes                 String
-  english                      String?
   exampleForSuggestion         Boolean
-  igbo                         String?
   meaning                      String
-  // merged                       String?                            @db.ObjectId
   merged                       String?                            
   mergedBy                     String?
   nsibidi                      String?
   nsibidiCharacters            Json?
   origin                       String?
-  // originalExampleId            String?                            @db.ObjectId
-  // projectId                    String?                            @db.ObjectId
   originalExampleId            String?                            
   projectId                    String                            
-  // pronunciations               ExamplesuggestionsPronunciations[]
-  pronunciations               Json
-  // source                       ExamplesuggestionsSource
   source                       Json
   style                        String
-  // translations                 ExamplesuggestionsTranslations[]
   translations                 Json[]
   type                         String?
   updatedAt                    DateTime
   userComments                 String
   userInteractions             String[]
 
-  @@index([originalExampleId], map: "originalExampleId_1")
-  @@index([associatedWords], map: "associatedWords_1")
-  @@index([authorId, mergedBy, updatedAt(sort: Desc)], map: "authorId_1_mergedBy_1_updatedAt_-1")
+  @@index([originalExampleId])
+  @@index([associatedWords])
+  @@index([authorId, mergedBy, updatedAt(sort: Desc)])
   @@index([projectId])
-  // @@index([source.pronunciations.speaker], map: "source.pronunciations.speaker_1")
-  // @@index([translations.pronunciations.speaker], map: "translations.pronunciations.speaker_1")
 }
