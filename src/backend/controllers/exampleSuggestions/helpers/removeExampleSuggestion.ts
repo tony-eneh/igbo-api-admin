@@ -4,6 +4,7 @@ import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { sendRejectedEmail } from 'src/backend/controllers/email';
 import { findUser } from 'src/backend/controllers/users';
 import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
+import { PrismaClient } from '@prisma/client';
 
 /**
  * Deletes the current Example Suggestion
@@ -15,18 +16,33 @@ export const removeExampleSuggestion = ({
   id,
   projectId,
   mongooseConnection,
+  prismaClient,
 }: {
   id: string;
   projectId: string;
   mongooseConnection: Connection;
+  prismaClient: PrismaClient | undefined;
 }): Promise<Interfaces.ExampleSuggestion> => {
-  const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
-    'ExampleSuggestion',
-    exampleSuggestionSchema,
-  );
+  let deletePromise;
 
-  return ExampleSuggestion.findOneAndDelete({ _id: id, projectId })
+  if (prismaClient) {
+    deletePromise = prismaClient.examplesuggestions.delete({
+      where: {
+        projectId,
+        id,
+      },
+    });
+  } else {
+    const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
+      'ExampleSuggestion',
+      exampleSuggestionSchema,
+    );
+    deletePromise = ExampleSuggestion.findOneAndDelete({ _id: id, projectId });
+  }
+
+  return deletePromise
     .then(async (exampleSuggestion: Interfaces.ExampleSuggestion) => {
+      console.log(`deleted example! ${JSON.stringify(exampleSuggestion)}`);
       if (!exampleSuggestion) {
         throw new Error('No example suggestion exists with the provided id.');
       }
@@ -39,7 +55,7 @@ export const removeExampleSuggestion = ({
         sendRejectedEmail({
           to: [userEmail],
           suggestionType: SuggestionTypeEnum.WORD,
-          ...exampleSuggestion.toObject(),
+          ...(prismaClient ? exampleSuggestion : exampleSuggestion.toObject()),
         });
       }
       return exampleSuggestion;
