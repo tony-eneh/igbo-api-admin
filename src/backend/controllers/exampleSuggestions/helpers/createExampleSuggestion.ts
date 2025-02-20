@@ -1,4 +1,4 @@
-import { Connection } from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import {
   prismaSearchPreExistingExampleSuggestions,
@@ -6,7 +6,7 @@ import {
 } from 'src/backend/controllers/utils/queries';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { PrismaClient } from '@prisma/client';
-import { v4 as uuid } from 'uuid';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 
 /**
  * Creates and saves a new Example Suggestion in the database
@@ -37,70 +37,74 @@ const createExampleSuggestion = async (
     }
   }
 
-  const newExampleSuggestion = new ExampleSuggestion(data) as Interfaces.ExampleSuggestion;
-  const savedExampleSuggestion = await newExampleSuggestion.save().catch((err) => {
-    throw new Error(err.message || 'An error has occurred while saving sentence, double check your provided data.');
-  });
-  if (prismaClient) {
-    // @ts-ignore
-    return prismaClient.examplesuggestions.create({
-      data: {
-        id: uuid(),
-        projectId,
-        // @ts-ignore
-        v: '',
-        // TODO: complete these fields
-        style: data.style || '',
-        // pronunciations: [],
-        userComments: '',
-        editorsNotes: '',
-        exampleForSuggestion: data.exampleForSuggestion || false,
-        meaning: data.meaning || '',
-        updatedAt: new Date(),
-        source: {
-          id: data.source._id,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          approvals: data.source.approvals,
-          authorId: data.source.authorId,
-          denials: data.source.denials,
-          language: data.source.language,
-          pronunciations: data.source.pronunciations.map((p: Interfaces.PronunciationSchema) => ({
-            approvals: p.approvals,
-            audio: p.audio,
-            speaker: p.speaker,
-            review: p.review,
-            denials: p.denials,
-            archived: p.archived,
-          })),
-          text: data.source.text,
-        },
-        translations: data.translations.map((t) => ({
-          id: t._id,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          approvals: t.approvals,
-          authorId: t.authorId,
-          denials: t.denials,
-          language: t.language,
-          pronunciations: t.pronunciations.map((tp) => ({
-            id: tp._id,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-            approvals: tp.approvals,
-            archived: tp.archived,
-            audio: tp.audio,
-            denials: tp.denials,
-            review: tp.review,
-            speaker: tp.speaker,
-          })),
-          text: t.text,
-        })),
-      },
+  if (!prismaClient) {
+    const newExampleSuggestion = new ExampleSuggestion(data) as Interfaces.ExampleSuggestion;
+    const savedExampleSuggestion = await newExampleSuggestion.save().catch((err) => {
+      throw new Error(err.message || 'An error has occurred while saving sentence, double check your provided data.');
     });
+    return savedExampleSuggestion;
   }
 
-  return savedExampleSuggestion;
+  console.log('creating example suggestion with Prisma');
+  const now = new Date();
+  // @ts-expect-error
+  return prismaClient.examplesuggestions.create({
+    data: {
+      id: new mongoose.Types.ObjectId().toString(),
+      projectId,
+      authorEmail: '',
+      authorId: data.authorId,
+      style: data.style || 'no_style',
+      userComments: '',
+      editorsNotes: '',
+      nsibidi: '',
+      nsibidiCharacters: [],
+      origin: SuggestionSourceEnum.INTERNAL,
+      exampleForSuggestion: data.exampleForSuggestion || false,
+      meaning: data.meaning || '',
+      createdAt: now,
+      updatedAt: now,
+      source: {
+        _id: new mongoose.Types.ObjectId().toString(),
+        text: data.source.text,
+        createdAt: now,
+        updatedAt: now,
+        approvals: [],
+        authorId: data.source.authorId,
+        denials: [],
+        language: data.source.language,
+        pronunciations: data.source.pronunciations.map((p: Interfaces.PronunciationSchema) => ({
+          approvals: [],
+          audio: p.audio,
+          speaker: p.speaker,
+          review: false,
+          denials: [],
+          archived: false,
+        })),
+      },
+      translations: data.translations.map((t) => ({
+        _id: new mongoose.Types.ObjectId().toString(),
+        createdAt: now,
+        updatedAt: now,
+        text: t.text,
+        language: t.language,
+        authorId: t.authorId,
+        approvals: [],
+        denials: [],
+        pronunciations: t.pronunciations.map((tp) => ({
+          _id: new mongoose.Types.ObjectId().toString(),
+          createdAt: now,
+          updatedAt: now,
+          audio: tp.audio,
+          speaker: tp.speaker,
+          archived: false,
+          approvals: [],
+          denials: [],
+          review: false,
+        })),
+      })),
+    },
+  });
 };
 
 export default createExampleSuggestion;
