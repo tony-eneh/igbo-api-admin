@@ -39,15 +39,14 @@ export const prismaFindExampleSuggestions = ({
   projectId: string;
   skip?: number;
   limit?: number;
-}) => 
-  // TODO: add filters, regex, sort
-   prismaClient.examplesuggestions.findMany({
+}) =>
+  prismaClient.examplesuggestions.findMany({
     where: {
       projectId,
+      merged: null,
     },
     skip,
     take: limit,
-  })
-;
+  });
 
 export default findExampleSuggestions;
