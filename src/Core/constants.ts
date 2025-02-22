@@ -6,6 +6,10 @@ export const SABBI_DASHBOARD = 'https://dashboard.sabbidata.com';
 export const NKOWAOKWU_EMAIL = 'kedu@nkowaokwu.com';
 export const TWITTER_APP_URL = 'https://twitter.com/nkowaokwu/status';
 export const REQUEST_DEMO_URL = 'https://forms.gle/mkt1NQDRfpWdVU2B8';
+export const FEEDBACK_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSdVg9gjomnEnsf4UZsvfRiY-A-8CcdMQAplTqmhxqrWKXGsDA/viewform?usp=sharing';
+export const REQUEST_LANGUAGE_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSflPTlnaT_GgQLnEQSFZFdmor6tmw7HclpVlBT0P11ZKzq8Pg/viewform?usp=sharing';
 export const SABBI_HOME = 'https://sabbidata.com';
 export const JOIN_SLACK_URL = 'https://join.slack.com/t/igboapi/shared_invite/zt-p33cwdpw-LgoFkgIqV_~CwF64oQG5Hw';
 export const DEMO_VIDEO = 'https://youtu.be/dTTspqpMRNQ?si=O-JMRince9dh-7j4';

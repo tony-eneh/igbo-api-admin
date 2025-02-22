@@ -5,6 +5,7 @@ import {
   AccordionItem,
   AccordionPanel,
   Box,
+  Flex,
   HStack,
   Image,
   Text,
@@ -15,6 +16,7 @@ import React, { createElement, useMemo, useRef } from 'react';
 import { MenuItemLink, MenuProps, usePermissions, useToggleSidebar } from 'react-admin';
 import { withRouter } from 'react-router-dom';
 import { getResourceRoutes } from 'src/App/IgboAPIAdmin';
+import ShareFeedbackButton from 'src/App/Menu/components/ShareFeedbackButton';
 import { ResourceGroup, ResourceGroupLabels, SidebarResource } from 'src/App/Resources';
 import UserSection from 'src/Core/Layout/components/Sidebar/components/UserSection';
 import useIsIgboAPIProject from 'src/hooks/useIsIgboAPIProject';
@@ -115,7 +117,10 @@ const Menu = ({ onMenuClick }: MenuProps) => {
               </AccordionItem>
             ))}
           </Accordion>
-          <UserSection ref={ref} />
+          <Flex direction="column" gap="2" position="absolute" height="184px" bottom="0" width="full">
+            <ShareFeedbackButton />
+            <UserSection ref={ref} />
+          </Flex>
         </>
       )}
     </motion.div>
