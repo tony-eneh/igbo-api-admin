@@ -3,20 +3,26 @@ import { assign, map, some, trim, uniq } from 'lodash';
 import mongoose, { Connection, Document } from 'mongoose';
 import { DICTIONARY_APP_URL } from 'src/backend/config';
 import { isPronunciationMp3, getPronunciationId } from 'src/backend/shared/utils/splitAudioUrl';
-import findExampleSuggestionById from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
+import findExampleSuggestionById, {
+  prismaFindExampleSuggestionById,
+} from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import searchExamples from 'src/backend/controllers/examples/helpers/searchExamples';
 import findExampleById, { prismaFindExampleById } from 'src/backend/controllers/examples/helpers/findExampleById';
 import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import {
+  prismaSearchExamplesRegexQuery,
   prismaSearchForAssociatedExampleSuggestions,
   searchExamplesRegexQuery,
   searchForAssociatedExampleSuggestions,
 } from 'src/backend/controllers/utils/queries';
 import createExampleFromSuggestion from 'src/backend/controllers/examples/helpers/createExampleFromSuggestion';
+import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/unmergeLatestMergedExampleSuggestionByExampleIdHelper';
+import { exampleSchema } from 'src/backend/models/Example';
+import { wordSchema } from 'src/backend/models/Word';
 import { PrismaClient } from '@prisma/client';
-import { packageResponse, handleQueries, updateDocumentMerge } from '../utils';
+import { packageResponse, handleQueries, updateDocumentMerge, addContentRange } from '../utils';
 import { sendMergedEmail } from '../email';
 
 /**
@@ -51,14 +57,26 @@ export const getExamplesHelper = ({
  * @returns Delete result
  */
 export const deleteExampleByIdHelper = async ({
+  prismaClient,
   mongooseConnection,
   exampleId,
   projectId,
 }: {
+  prismaClient: PrismaClient | undefined;
   mongooseConnection: Connection;
   exampleId: string;
   projectId: string;
 }): Promise<mongoose.mongo.DeleteResult> => {
+  if (prismaClient) {
+    const deleted = await prismaClient.examples.delete({
+      where: {
+        id: exampleId,
+        projectId,
+      },
+    });
+    // @ts-expect-error
+    return deleted;
+  }
   const Example = mongooseConnection.model('Example', exampleSchema);
 
   const deleteResult = await Example.deleteOne({ _id: exampleId, projectId });
@@ -72,14 +90,28 @@ export const deleteExampleByIdHelper = async ({
  * @returns Delete result
  */
 export const deleteExamplesByIdsHelper = async ({
+  prismaClient,
   mongooseConnection,
   exampleIds,
   projectId,
 }: {
+  prismaClient: PrismaClient | undefined;
   mongooseConnection: Connection;
   exampleIds: string[];
   projectId: string;
 }): Promise<mongoose.mongo.DeleteResult> => {
+  if (prismaClient) {
+    const deleted = await prismaClient.examples.deleteMany({
+      where: {
+        projectId,
+        id: {
+          in: exampleIds,
+        },
+      },
+    });
+    // @ts-expect-error
+    return deleted;
+  }
   const Example = mongooseConnection.model('Example', exampleSchema);
 
   const deleteResult = await Example.deleteMany({ _id: exampleIds, projectId });
@@ -114,9 +146,15 @@ export const getExamples = async (
 ): Promise<Response | void> => {
   try {
     const { regexKeyword, skip, limit, filters, user, mongooseConnection, ...rest } = handleQueries(req);
-    const { query } = req;
+    const { query, prismaClient } = req;
     const { projectId } = query;
+    if (prismaClient) {
+      const allAvailableExamples = await prismaSearchExamplesRegexQuery(prismaClient, regexKeyword, filters, projectId);
+      const examples = await prismaSearchExamplesRegexQuery(prismaClient, regexKeyword, filters, projectId, limit);
+      return addContentRange(res, examples, allAvailableExamples);
+    }
     const Example = mongooseConnection.model('Example', exampleSchema);
+
     const regexMatch = searchExamplesRegexQuery(regexKeyword, filters, projectId);
     const examples = await searchExamples({
       query: regexMatch,
@@ -288,11 +326,19 @@ export const mergeExample = async (
   next: NextFunction,
 ): Promise<Response | void> => {
   try {
-    const { body: data, user, mongooseConnection } = req;
+    const { body: data, user, mongooseConnection, prismaClient } = req;
     const { projectId } = req.query;
 
-    const exampleSuggestion = await findExampleSuggestionById({ id: data.id, projectId, mongooseConnection });
-    const result: Interfaces.Example = await executeMergeExample(exampleSuggestion, user.uid, mongooseConnection);
+    const exampleSuggestion = prismaClient
+      ? await prismaFindExampleSuggestionById(prismaClient, data.id, projectId)
+      : await findExampleSuggestionById({ id: data.id, projectId, mongooseConnection });
+    const result: Interfaces.Example = await executeMergeExample(
+      // @ts-expect-error
+      exampleSuggestion,
+      user.uid,
+      mongooseConnection,
+      prismaClient,
+    );
     await handleSendingMergedEmail(
       {
         ...(result.toObject ? result.toObject() : result),
@@ -381,14 +427,16 @@ export const downgradeExample = async (
       params: { id },
       query: { projectId },
       mongooseConnection,
+      prismaClient,
     } = req;
 
     const unmergedExampleSuggestion = await unmergeLatestMergedExampleSuggestionByExampleIdHelper({
+      prismaClient,
       mongooseConnection,
       exampleId: id,
       projectId,
     });
-    await deleteExampleByIdHelper({ mongooseConnection, exampleId: id, projectId });
+    await deleteExampleByIdHelper({ prismaClient, mongooseConnection, exampleId: id, projectId });
 
     return res.send({ unmergedExampleSuggestion });
   } catch (err) {
@@ -412,12 +460,14 @@ export const downgradeExamples = async (
       body: ids,
       query: { projectId },
       mongooseConnection,
+      prismaClient,
     } = req;
 
     await ids.reduce(
       (promise, id) =>
         promise.then(async () => {
           const res = await unmergeLatestMergedExampleSuggestionByExampleIdHelper({
+            prismaClient,
             mongooseConnection,
             exampleId: id,
             projectId,
@@ -426,7 +476,7 @@ export const downgradeExamples = async (
         }),
       Promise.resolve(),
     );
-    await deleteExamplesByIdsHelper({ mongooseConnection, exampleIds: ids, projectId });
+    await deleteExamplesByIdsHelper({ prismaClient, mongooseConnection, exampleIds: ids, projectId });
 
     return res.send({ success: ids.length });
   } catch (err) {
