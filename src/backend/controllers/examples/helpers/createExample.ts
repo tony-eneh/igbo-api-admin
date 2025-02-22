@@ -1,8 +1,7 @@
-import { Connection } from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import { exampleSchema } from 'src/backend/models/Example';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { PrismaClient } from '@prisma/client';
-import { v4 as uuid } from 'uuid';
 
 /**
  * Create a new Example object in MongoDB
@@ -23,17 +22,28 @@ export const prismaCreateExample = (
   prismaClient: PrismaClient,
   data: Interfaces.ExampleClientData,
   projectId: string,
-) =>
-  prismaClient.examples.create({
+) => {
+  const now = new Date();
+  return prismaClient.examples.create({
     data: {
-      id: uuid(),
+      id: new mongoose.Types.ObjectId().toString(),
       projectId,
       style: data.style || '',
-      updatedAt: new Date(),
+      nsibidi: '',
+      nsibidiCharacters: [],
+      meaning: data.meaning || '',
+      createdAt: now,
+      updatedAt: now,
+      archived: false,
       source: {
         id: data.source._id,
         text: data.source.text,
+        createdAt: now,
+        updatedAt: now,
         language: data.source.language,
+        approvals: data.source.approvals,
+        denials: data.source.denials,
+        authorId: data.source.authorId,
         pronunciations: data.source.pronunciations.map((p: Interfaces.PronunciationSchema) => ({
           approvals: p.approvals,
           audio: p.audio,
@@ -43,17 +53,18 @@ export const prismaCreateExample = (
           archived: p.archived,
         })),
         translations: data.translations.map((t) => ({
-          id: t._id,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          _id: t._id,
+          createdAt: now,
+          updatedAt: now,
           approvals: t.approvals,
-          authorId: t.authorId,
+          authorId: '',
           denials: t.denials,
           language: t.language,
+          text: t.text,
           pronunciations: t.pronunciations.map((tp) => ({
-            id: tp._id,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            _id: tp._id,
+            createdAt: now,
+            updatedAt: now,
             approvals: tp.approvals,
             archived: tp.archived,
             audio: tp.audio,
@@ -61,13 +72,10 @@ export const prismaCreateExample = (
             review: tp.review,
             speaker: tp.speaker,
           })),
-          text: t.text,
         })),
-        approvals: data.source.approvals,
-        denials: data.source.denials,
-        authorId: data.source.authorId,
       },
     },
   });
+};
 
 export default createExample;
