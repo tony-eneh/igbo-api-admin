@@ -18,6 +18,7 @@ export const createAudioPronunciation = (
   access_key?: string,
   secret_key?: string,
   region?: string,
+  bucket?: string,
 ): Promise<string> =>
   new Promise((resolve) => {
     console.log(`Attempting to create audio pronunciation for ${id}`);
@@ -31,6 +32,7 @@ export const createAudioPronunciation = (
       access_key,
       secret_key,
       region,
+      bucket,
     );
     const audioId = removeAccents.remove(id);
     if (!isAWSProduction) {
@@ -53,10 +55,15 @@ export const createAudioPronunciation = (
       ContentType: 'audio/mp3',
     };
 
+    if (bucket) {
+      params.Bucket = bucket;
+    }
+
     return s3
       .upload(params)
       .promise()
       .then(async ({ Location }) => {
+        console.log(`uploaded audio is here: ${Location}`);
         const data = await s3
           .headObject(pick(params, ['Bucket', 'Key']))
           .promise()
@@ -83,6 +90,7 @@ export const deleteAudioPronunciation = (
   access_key?: string,
   secret_key?: string,
   region?: string,
+  bucket?: string,
 ): Promise<any> =>
   new Promise((resolve) => {
     const { dummyUriPath, mediaPath, s3, baseParams } = initializeAPI(
@@ -90,8 +98,8 @@ export const deleteAudioPronunciation = (
       access_key,
       secret_key,
       region,
+      bucket,
     );
-    console.log(`Attempting to delete audio pronunciation for ${id}`, { isMp3 });
     if (!id) {
       throw new Error('No pronunciation id provided');
     }
@@ -140,6 +148,7 @@ export const copyAudioPronunciation = (
   access_key?: string,
   secret_key?: string,
   region?: string,
+  awsBucket?: string,
 ): Promise<string> =>
   new Promise((resolve) => {
     const { bucket, uriPath, dummyUriPath, mediaPath, s3, baseParams } = initializeAPI(
@@ -147,6 +156,7 @@ export const copyAudioPronunciation = (
       access_key,
       secret_key,
       region,
+      awsBucket,
     );
     const oldAudioId = removeAccents.remove(oldDocId);
     const newAudioId = removeAccents.remove(newDocId);
@@ -220,8 +230,9 @@ export const renameAudioPronunciation = async (
   access_key?: string,
   secret_key?: string,
   region?: string,
+  bucket?: string,
 ): Promise<string> => {
-  const { dummyUriPath } = initializeAPI('audio-pronunciations', access_key, secret_key, region);
+  const { dummyUriPath } = initializeAPI('audio-pronunciations', access_key, secret_key, region, bucket);
 
   if (!isAWSProduction) {
     if (!oldDocId) {
