@@ -8,7 +8,7 @@ const baseParams = {
   Bucket: bucket,
 };
 
-const s3 = (() => {
+let s3 = (() => {
   AWS.config.update({
     accessKeyId: AWS_ACCESS_KEY,
     secretAccessKey: AWS_SECRET_ACCESS_KEY,
@@ -26,6 +26,7 @@ const initializeAPI = (
   access_key?: string,
   secret_key?: string,
   region?: string,
+  awsBucket?: string,
 ): {
   bucket: string;
   uriPath: string;
@@ -39,6 +40,7 @@ const initializeAPI = (
 } => {
   if (access_key) {
     // If self-hosted, re-initialize s3 with new config options
+    baseParams.Bucket = awsBucket;
     AWS.config.update({
       accessKeyId: access_key,
       secretAccessKey: secret_key,
@@ -47,12 +49,14 @@ const initializeAPI = (
         timeout: 60 * 10 * 1000, // 10 minutes
       },
     });
+    s3 = new AWS.S3();
   }
   if (!mediaPath) {
     throw new Error('Media Path is required');
   }
-  const uriPath = `https://${bucket}.s3.${region}.amazonaws.com/${mediaPath}`;
+  const uriPath = `https://${awsBucket || bucket}.s3.${region}.amazonaws.com/${mediaPath}`;
   const dummyUriPath = `https://igbo-api-test-local.com/${mediaPath}/`;
+
   return {
     bucket,
     uriPath,
