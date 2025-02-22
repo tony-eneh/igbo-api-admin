@@ -133,17 +133,16 @@ export const packageResponse = async <T>({
   query: Query<T | any | Document<T, any, any>[], Document<T, any, any>>;
   sort: { key: string; direction: boolean | 'asc' | 'desc' };
 }): Promise<Response> => {
-  // TODO: do we actually need countDocuments here when docs.length would suffice?
   // Not handling sorting to preserve alphabetical order
   const count = await model.countDocuments(query);
   res.setHeader('Content-Range', count);
   return res.send(docs);
 };
 
-export const addContentRange = (res: Response, docs: any[]): Response<any> => {
-  const count = docs.length;
+export const addContentRange = (res: Response, docsToReturn: any[], docsToCount: any[]): Response<any> => {
+  const count = docsToCount.length;
   res.setHeader('Content-Range', count);
-  return res.send(docs);
+  return res.send(docsToReturn);
 };
 
 /* Converts the filter query into a word to be used as the keyword query */
