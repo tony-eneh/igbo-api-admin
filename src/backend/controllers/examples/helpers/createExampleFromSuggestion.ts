@@ -20,17 +20,19 @@ const createExampleFromSuggestion = async (
 ): Promise<Interfaces.Example> => {
   let exampleDB;
   if (prismaClient) {
-    exampleDB = await prismaCreateExample(prismaClient, exampleSuggestion.toObject(), projectId);
+    // @ts-expect-error
+    exampleDB = prismaCreateExample(prismaClient, exampleSuggestion, projectId);
   } else {
-    exampleDB = await createExample(exampleSuggestion.toObject() as Interfaces.ExampleClientData, mongooseConnection);
+    exampleDB = createExample(exampleSuggestion.toObject() as Interfaces.ExampleClientData, mongooseConnection);
   }
-  const example = await exampleDB
+  const example = exampleDB
     .then(async (example: Interfaces.Example) => {
-      const updatedExampleSuggestion = await updateDocumentMerge(exampleSuggestion, example.id.toString(), mergedBy);
+      const updatedExampleSuggestion = updateDocumentMerge(exampleSuggestion, example.id.toString(), mergedBy);
       if (prismaClient) {
-        prismaClient.examplesuggestions.update({
+        await prismaClient.examplesuggestions.update({
           where: {
-            id: exampleSuggestion.id,
+            id: updatedExampleSuggestion.id,
+            projectId,
           },
           data: {
             merged: updatedExampleSuggestion.merged.toString(),
