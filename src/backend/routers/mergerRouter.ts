@@ -21,7 +21,6 @@ import validateWordMerge from 'src/backend/middleware/validateWordMerge';
 import validId from 'src/backend/middleware/validId';
 import { mergerRoles } from 'src/backend/shared/constants/RolePermissions';
 import Collection from 'src/shared/constants/Collection';
-import injectSelfHostedDataSource from '../middleware/injectSelfHostedDataSource';
 
 const mergerRouter = express.Router();
 mergerRouter.use(authorization(mergerRoles));
@@ -48,7 +47,6 @@ mergerRouter.delete(`/${Collection.CORPUS_SUGGESTIONS}/:id`, validId, deleteCorp
 mergerRouter.post(
   `/${Collection.EXAMPLE_SUGGESTIONS}/upload`,
   validateBulkUploadExampleSuggestionBody,
-  injectSelfHostedDataSource,
   postBulkUploadExampleSuggestions,
 );
 

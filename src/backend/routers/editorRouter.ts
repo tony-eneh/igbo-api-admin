@@ -41,7 +41,6 @@ import validateWordBody from 'src/backend/middleware/validateWordBody';
 import validId from 'src/backend/middleware/validId';
 import { adminRoles, editorRoles, nsibidiMergerRoles } from 'src/backend/shared/constants/RolePermissions';
 import Collection from 'src/shared/constants/Collection';
-import injectSelfHostedDataSource from '../middleware/injectSelfHostedDataSource';
 
 const editorRouter = express.Router();
 editorRouter.use(authorization(editorRoles));
@@ -77,13 +76,12 @@ editorRouter.put(`/${Collection.WORD_SUGGESTIONS}/:id/approve`, validId, approve
 editorRouter.put(`/${Collection.WORD_SUGGESTIONS}/:id/deny`, validId, denyWordSuggestion);
 editorRouter.delete(`/${Collection.WORD_SUGGESTIONS}/old`, authorization(adminRoles), deleteOldWordSuggestions);
 
-editorRouter.get(`/${Collection.EXAMPLE_SUGGESTIONS}`, injectSelfHostedDataSource, getExampleSuggestions);
+editorRouter.get(`/${Collection.EXAMPLE_SUGGESTIONS}`, getExampleSuggestions);
 
 editorRouter.post(
   `/${Collection.EXAMPLE_SUGGESTIONS}`,
   validateExampleBody,
   interactWithSuggestion,
-  injectSelfHostedDataSource,
   postExampleSuggestion,
 );
 editorRouter.put(
@@ -91,7 +89,6 @@ editorRouter.put(
   validId,
   validateExampleBody,
   interactWithSuggestion,
-  injectSelfHostedDataSource,
   putExampleSuggestion,
 );
 editorRouter.get(`/${Collection.EXAMPLE_SUGGESTIONS}/:id`, validId, getExampleSuggestion);
