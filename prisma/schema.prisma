@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["fullTextSearchPostgres"]
 }
 
@@ -9,44 +9,45 @@ datasource db {
 }
 
 model examples {
-  id                           String                 @id
+  id                           String    @id
   archived                     Boolean?
-  associatedDefinitionsSchemas String[] 
+  associatedDefinitionsSchemas String[]
   associatedWords              String[]
-  createdAt                    DateTime?              @db.Date
+  createdAt                    DateTime? @db.Date
   english                      Json?
   meaning                      String?
   nsibidi                      String?
   nsibidiCharacters            Json?
-  projectId                    String                 
+  projectId                    String
   source                       Json
   style                        String
   translations                 Json[]
   type                         String?
   updatedAt                    DateTime
+  viewableSectionIds           String[]
 
   @@index([projectId])
 }
 
 model examplesuggestions {
-  id                           String                             @id
+  id                           String    @id
   approvals                    String[]
   associatedDefinitionsSchemas String[]
   associatedWords              String[]
   authorEmail                  String?
   authorId                     String?
-  createdAt                    DateTime?                          @db.Date
+  createdAt                    DateTime? @db.Date
   denials                      String[]
   editorsNotes                 String
   exampleForSuggestion         Boolean
   meaning                      String
-  merged                       String?                            
+  merged                       String?
   mergedBy                     String?
   nsibidi                      String?
   nsibidiCharacters            Json?
   origin                       String?
-  originalExampleId            String?                            
-  projectId                    String                            
+  originalExampleId            String?
+  projectId                    String
   source                       Json
   style                        String
   translations                 Json[]
@@ -54,6 +55,7 @@ model examplesuggestions {
   updatedAt                    DateTime
   userComments                 String
   userInteractions             String[]
+  viewableSectionIds           String[]
 
   @@index([originalExampleId])
   @@index([associatedWords])

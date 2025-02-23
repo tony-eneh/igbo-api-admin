@@ -1,6 +1,6 @@
 -- CreateTable
 CREATE TABLE "examples" (
-    "_id" TEXT NOT NULL,
+    "id" TEXT NOT NULL,
     "archived" BOOLEAN,
     "associatedDefinitionsSchemas" TEXT[],
     "associatedWords" TEXT[],
@@ -15,13 +15,14 @@ CREATE TABLE "examples" (
     "translations" JSONB[],
     "type" TEXT,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "viewableSectionIds" TEXT[],
 
-    CONSTRAINT "examples_pkey" PRIMARY KEY ("_id")
+    CONSTRAINT "examples_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "examplesuggestions" (
-    "_id" TEXT NOT NULL,
+    "id" TEXT NOT NULL,
     "approvals" TEXT[],
     "associatedDefinitionsSchemas" TEXT[],
     "associatedWords" TEXT[],
@@ -46,24 +47,22 @@ CREATE TABLE "examplesuggestions" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "userComments" TEXT NOT NULL,
     "userInteractions" TEXT[],
+    "viewableSectionIds" TEXT[],
 
-    CONSTRAINT "examplesuggestions_pkey" PRIMARY KEY ("_id")
+    CONSTRAINT "examplesuggestions_pkey" PRIMARY KEY ("id")
 );
-
--- CreateIndex
-CREATE INDEX "examples_english_idx" ON "examples"("english");
 
 -- CreateIndex
 CREATE INDEX "examples_projectId_idx" ON "examples"("projectId");
 
 -- CreateIndex
-CREATE INDEX "originalExampleId_1" ON "examplesuggestions"("originalExampleId");
+CREATE INDEX "examplesuggestions_originalExampleId_idx" ON "examplesuggestions"("originalExampleId");
 
 -- CreateIndex
-CREATE INDEX "associatedWords_1" ON "examplesuggestions"("associatedWords");
+CREATE INDEX "examplesuggestions_associatedWords_idx" ON "examplesuggestions"("associatedWords");
 
 -- CreateIndex
-CREATE INDEX "authorId_1_mergedBy_1_updatedAt_-1" ON "examplesuggestions"("authorId", "mergedBy", "updatedAt" DESC);
+CREATE INDEX "examplesuggestions_authorId_mergedBy_updatedAt_idx" ON "examplesuggestions"("authorId", "mergedBy", "updatedAt" DESC);
 
 -- CreateIndex
 CREATE INDEX "examplesuggestions_projectId_idx" ON "examplesuggestions"("projectId");
