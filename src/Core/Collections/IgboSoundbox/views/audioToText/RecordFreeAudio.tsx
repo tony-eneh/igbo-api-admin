@@ -1,14 +1,15 @@
-import { Box, Button, Heading, HStack, Text, Tooltip, useToast, VStack } from '@chakra-ui/react';
+import { Box, Button, Heading, HStack, Link, Text, Tooltip, useToast, VStack } from '@chakra-ui/react';
 import { compact, noop } from 'lodash';
 import pluralize from 'pluralize';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
-import { LuPlus, LuTrash2 } from 'react-icons/lu';
+import { LuExternalLink, LuPlus, LuTrash2 } from 'react-icons/lu';
 import Select from 'react-select';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 import ResourceNavigationController from 'src/Core/Collections/components/ResourceNavigationController';
+import { REQUEST_LANGUAGE_FORM_URL } from 'src/Core/constants';
 import useProject from 'src/hooks/useProject';
 import RecorderBase from 'src/shared/components/views/components/AudioRecorder/RecorderBase';
 import { postExampleSuggestionAudio } from 'src/shared/DataCollectionAPI';
@@ -159,6 +160,13 @@ const RecordFreeAudio = ({
                         />
                       )}
                     />
+                    <Text fontSize="xs">
+                      Don&apos;t see a language?{' '}
+                      <Link href={REQUEST_LANGUAGE_FORM_URL} target="_blank" textDecoration="underline" gap={2}>
+                        Click here to request adding a new language to this list.
+                        <LuExternalLink style={{ display: 'inline-block' }} />
+                      </Link>
+                    </Text>
                     <Button
                       leftIcon={<LuTrash2 />}
                       onClick={() => remove(exampleIndex)}

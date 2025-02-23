@@ -92,6 +92,7 @@ export const wordSchema = new Schema(
     relatedTerms: { type: [{ type: Types.ObjectId, ref: 'Word' }], default: [] },
     hypernyms: { type: [{ type: Types.ObjectId, ref: 'Word' }], default: [] },
     hyponyms: { type: [{ type: Types.ObjectId, ref: 'Word' }], default: [] },
+    viewableSectionIds: { type: [{ type: Types.ObjectId, ref: 'ViewableSection' }], default: [] },
     projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },

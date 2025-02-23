@@ -5,6 +5,7 @@ import OnboardingManager from 'src/App/managers/OnboardingManager';
 import { BillingAccountProvider } from 'src/App/providers/BillingAccountProvider';
 import { ProjectProvider } from 'src/App/providers/ProjectProvider';
 import { UserProjectPermissionProvider } from 'src/App/providers/UserProjectPermissionProvider';
+import { ViewableSectionProvider } from 'src/App/providers/ViewableSectionsProvider';
 import { getCustomRouteObjects, getResourceObjects, SidebarResource } from 'src/App/Resources';
 import { ProjectData } from 'src/backend/controllers/utils/interfaces';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
@@ -73,7 +74,9 @@ const IgboAPIAdmin = (): ReactElement => (
     <ProjectProvider>
       <UserProjectPermissionProvider>
         <OnboardingManager>
-          <Resources />
+          <ViewableSectionProvider>
+            <Resources />
+          </ViewableSectionProvider>
         </OnboardingManager>
       </UserProjectPermissionProvider>
     </ProjectProvider>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { FiBook, FiBookOpen } from 'react-icons/fi';
-import { LuFileEdit, LuHardDriveUpload } from 'react-icons/lu';
+import { LuFilePen, LuHardDriveUpload } from 'react-icons/lu';
 import {
   DataEntryFlowGroup,
   DataEntryFlowOption,
@@ -51,7 +51,7 @@ export const getEditingOptions = ({ isIgboAPIProject }: { isIgboAPIProject: bool
     },
     {
       key: Collection.WORDS,
-      icon: (props) => <LuFileEdit {...props} />,
+      icon: (props) => <LuFilePen {...props} />,
       title: 'Edit an Existing Word',
       subtitle: 'See a typo in a definition? Want to add a new dialect? Search for a word and edit it.',
       hash: `#/words/${Views.LIST}`,
@@ -60,7 +60,7 @@ export const getEditingOptions = ({ isIgboAPIProject }: { isIgboAPIProject: bool
     },
     {
       key: Collection.EXAMPLES,
-      icon: (props) => <LuFileEdit {...props} />,
+      icon: (props) => <LuFilePen {...props} />,
       title: 'Edit an Existing Sentence',
       subtitle: 'See a mistake in a translation? Want to add more metadata? Search for a sentence and edit it.',
       hash: `#/examples/${Views.LIST}`,
@@ -69,7 +69,7 @@ export const getEditingOptions = ({ isIgboAPIProject }: { isIgboAPIProject: bool
     },
     {
       key: Collection.NSIBIDI_CHARACTERS,
-      icon: (props) => <LuFileEdit {...props} />,
+      icon: (props) => <LuFilePen {...props} />,
       title: 'Edit an Existing Nsịbịdị Character',
       subtitle: 'Want to add more information to an existing character? Search for an Nsịbịdị character and edit it.',
       hash: `#/nsibidiCharacters/${Views.LIST}`,

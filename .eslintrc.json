@@ -24,6 +24,7 @@
     "no-nested-ternary": "off",
     "no-param-reassign": "off",
     "no-underscore-dangle": "off",
+    "object-shorthand": "off",
     "react/jsx-props-no-spreading": "off",
     "react/self-closing-comp": "warn",
     "react/no-children-prop": "off",

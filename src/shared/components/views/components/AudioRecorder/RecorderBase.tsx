@@ -40,7 +40,7 @@ const RecorderBase = ({
   const showAudioPlayer = pronunciationValue && !isRecording;
   const audioPlayerWidth = useBreakpointValue({
     base: '150px',
-    md: 'var(--chakra-sizes-md)',
+    md: 'var(--chakra-sizes-sm)',
     lg: 'var(--chakra-sizes-lg)',
     xl: 'var(--chakra-sizes-xl)',
   });
@@ -48,7 +48,7 @@ const RecorderBase = ({
   const shouldRenderNewPronunciationLabel = () => pronunciationValue && pronunciationValue.startsWith('data');
 
   const renderStatusLabel = () => (
-    <Box className="text-center flex flex-row justify-center" data-test={`${path}-audio-playback-container`}>
+    <Box className="text-center flex flex-row justify-center w-full" data-test={`${path}-audio-playback-container`}>
       {showAudioPlayer ? (
         <>
           <HStack alignItems="center" justifyContent="start" data-test={`${path}-audio-playback`}>
@@ -63,7 +63,8 @@ const RecorderBase = ({
       ) : !pronunciationValue && !isRecording ? (
         <HStack
           height="40px"
-          width={audioPlayerWidth}
+          width="full"
+          maxWidth={audioPlayerWidth}
           backgroundColor="white"
           justifyContent="center"
           alignItems="center"
@@ -129,10 +130,10 @@ const RecorderBase = ({
         borderRadius="md"
         p={3}
       >
-        <HStack alignItems="center" justifyContent="start" gap={4}>
+        <HStack alignItems="center" justifyContent="start" gap={4} width="full">
           {!isRecording ? (
-            <Box className="flex flex-col justify-center items-center space-y-1">
-              <HStack alignItems="center" gap={4}>
+            <Box className="flex flex-col justify-center items-center space-y-1 w-full">
+              <HStack alignItems="center" gap={4} width="full">
                 <RecordButton onClick={handleOnStartRecording} path={path} />
                 {renderStatusLabel()}
                 <ResetButton onClick={onResetRecording} path={path} />

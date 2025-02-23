@@ -41,9 +41,13 @@ import validateWordBody from 'src/backend/middleware/validateWordBody';
 import validId from 'src/backend/middleware/validId';
 import { adminRoles, editorRoles, nsibidiMergerRoles } from 'src/backend/shared/constants/RolePermissions';
 import Collection from 'src/shared/constants/Collection';
+import { getUsers, testGetUsers } from '../controllers/users';
 
 const editorRouter = express.Router();
 editorRouter.use(authorization(editorRoles));
+
+const userController = process.env.NODE_ENV === 'test' ? testGetUsers : getUsers;
+editorRouter.get('/users', userController);
 
 /* These routes are used to allow users to suggest new words and examples */
 editorRouter.get(`/${Collection.WORDS}/:id/wordSuggestions`, validId, getAssociatedWordSuggestions);
@@ -95,7 +99,7 @@ editorRouter.get(`/${Collection.EXAMPLE_SUGGESTIONS}/:id`, validId, getExampleSu
 editorRouter.put(`/${Collection.EXAMPLE_SUGGESTIONS}/:id/approve`, validId, approveExampleSuggestion);
 editorRouter.put(`/${Collection.EXAMPLE_SUGGESTIONS}/:id/deny`, validId, denyExampleSuggestion);
 
-editorRouter.get(`/${Collection.EXAMPLE_TRANSCRIPTION_FEEDBACK}/:id`, validId, getExampleTranscriptionFeedback);
+editorRouter.get(`/${Collection.EXAMPLE_TRANSCRIPTION_FEEDBACKS}/:id`, validId, getExampleTranscriptionFeedback);
 
 editorRouter.get(`/${Collection.NSIBIDI_CHARACTERS}`, getNsibidiCharacters);
 editorRouter.get(`/${Collection.NSIBIDI_CHARACTERS}/:id`, validId, getNsibidiCharacter);

@@ -1,23 +1,27 @@
 import { noop } from 'lodash';
-import * as requestModule from 'src/shared/utils/request';
-import * as uploadToS3 from 'src/shared/utils/uploadToS3';
-import { v4 as uuidv4 } from 'uuid';
 import ReviewActions from 'src/backend/shared/constants/ReviewActions';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import Collections from 'src/shared/constants/Collection';
+import * as requestModule from 'src/shared/utils/request';
+import * as uploadToS3 from 'src/shared/utils/uploadToS3';
+import { v4 as uuidv4 } from 'uuid';
 import {
-  putAudioForRandomExampleSuggestions,
-  putReviewForRandomExampleSuggestions,
-  getRandomExampleSuggestionsToTranslate,
-  putRandomExampleSuggestionsToTranslate,
-  bulkUploadExampleSuggestions,
-  postWordSuggestionsForIgboDefinitions,
-  postTextImages,
   attachTextImages,
+  bulkUploadExampleSuggestions,
+  getRandomExampleSuggestionsToTranslate,
+  postTextImages,
+  postWordSuggestionsForIgboDefinitions,
+  putAudioForRandomExampleSuggestions,
+  putRandomExampleSuggestionsToTranslate,
+  putReviewForRandomExampleSuggestions,
 } from '../DataCollectionAPI';
 
 describe('DataCollectionAPI', () => {
   const response = new Promise((resolve) => resolve({ data: 'success' }));
+  afterEach(() => {
+    jest.resetAllMocks();
+    jest.clearAllMocks();
+  });
   it('sends a PUT request with putAudioForRandomExampleSuggestions with all pronunciations present', () => {
     const requestSpy = jest.spyOn(requestModule, 'request').mockReturnValue(response);
     const data = [
@@ -99,7 +103,7 @@ describe('DataCollectionAPI', () => {
   });
 
   it('sends a GET request with getRandomExampleSuggestionsToTranslate', async () => {
-    const requestSpy = jest.spyOn(requestModule, 'request');
+    const requestSpy = jest.spyOn(requestModule, 'request').mockResolvedValue({ data: [] });
     await getRandomExampleSuggestionsToTranslate();
     expect(requestSpy).toHaveBeenCalledWith({
       method: 'GET',
@@ -111,7 +115,7 @@ describe('DataCollectionAPI', () => {
   });
 
   it('sends a PUT request with putRandomExampleSuggestionsToTranslate', async () => {
-    const requestSpy = jest.spyOn(requestModule, 'request');
+    const requestSpy = jest.spyOn(requestModule, 'request').mockResolvedValue([]);
     await putRandomExampleSuggestionsToTranslate([]);
     expect(requestSpy).toHaveBeenCalledWith({
       method: 'PUT',
@@ -129,13 +133,14 @@ describe('DataCollectionAPI', () => {
         { igbo: `igbo-${uuidv4()}`, origin: SuggestionSourceEnum.IGBO_SPEECH },
         { igbo: `igbo-${uuidv4()}`, origin: SuggestionSourceEnum.IGBO_SPEECH },
       ],
+      viewableSectionIds: ['viewable-section-id'],
     };
     // @ts-expect-error
     await bulkUploadExampleSuggestions(payload, noop, noop);
     expect(requestSpy).toHaveBeenCalledWith({
       method: 'POST',
       url: 'exampleSuggestions/upload',
-      data: payload.sentences,
+      data: payload,
     });
   });
 

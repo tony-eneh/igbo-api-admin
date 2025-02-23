@@ -1,7 +1,7 @@
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import { get, noop } from 'lodash';
 import React, { ReactElement, useEffect } from 'react';
-import { LuHome, LuRefreshCcw } from 'react-icons/lu';
+import { LuHouse, LuRefreshCcw } from 'react-icons/lu';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 
 interface NextStep {
@@ -93,7 +93,7 @@ const Completed = ({
         <Button variant="primary" fontFamily="Silka" fontWeight="bold" onClick={handleMore} leftIcon={<LuRefreshCcw />}>
           {get(ProjectTypeNextStep[type], `${projectTypeKey}.title`)}
         </Button>
-        <Button colorScheme="gray" fontFamily="Silka" fontWeight="bold" onClick={goHome} leftIcon={<LuHome />}>
+        <Button colorScheme="gray" fontFamily="Silka" fontWeight="bold" onClick={goHome} leftIcon={<LuHouse />}>
           Go back home
         </Button>
       </Box>

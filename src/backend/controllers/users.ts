@@ -6,10 +6,11 @@ import { assign, compact, filter, merge } from 'lodash';
 import { Connection } from 'mongoose';
 import {
   deleteUserProjectPermissionHelper,
+  getResolvedUserProjectPermissionsHelper,
   getUserProjectPermissionsByProjectHelper,
 } from 'src/backend/controllers/userProjectPermissions';
-import { userProjectPermissionSchema } from 'src/backend/models/UserProjectPermissions';
 import EntityStatus from 'src/backend/shared/constants/EntityStatus';
+import PlatformAdminUids from 'src/backend/shared/constants/PlatformAdminUids';
 import UserRoles from '../shared/constants/UserRoles';
 import { handleQueries } from './utils';
 import * as Interfaces from './utils/interfaces';
@@ -280,28 +281,42 @@ export const getUserProfile = async (
       mongooseConnection,
     } = await handleQueries(req);
     const { projectId } = req.query;
-    const { userProjectPermission } = req;
-    const UserProjectPermission = mongooseConnection.model<Interfaces.UserProjectPermission>(
-      'UserProjectPermission',
-      userProjectPermissionSchema,
-    );
     let userProfile = {};
     const firebaseUser = await findUser(firebaseId);
 
-    if (role === UserRoles.ADMIN) {
-      const nonAdminUserProjectPermission = await UserProjectPermission.findOne({ firebaseId, projectId });
+    if (
+      role === UserRoles.EDITOR ||
+      role === UserRoles.MERGER ||
+      role === UserRoles.ADMIN ||
+      PlatformAdminUids.includes(uid)
+    ) {
+      const nonAdminUserProjectPermission = await getResolvedUserProjectPermissionsHelper({
+        mongooseConnection,
+        uid: firebaseId,
+        projectId,
+      });
 
-      if (!userProjectPermission) {
+      if (!nonAdminUserProjectPermission) {
         throw new Error('No user exists with this project');
       }
       userProfile = merge({
         ...firebaseUser,
-        ...nonAdminUserProjectPermission.toJSON(),
+        ...nonAdminUserProjectPermission,
         id: firebaseId,
-        _id: userProjectPermission.id,
+        _id: nonAdminUserProjectPermission.id,
       });
     } else {
       const firebaseUser = await findUser(uid);
+      const userProjectPermission = await getResolvedUserProjectPermissionsHelper({
+        mongooseConnection,
+        uid,
+        projectId,
+      });
+
+      if (!userProjectPermission) {
+        throw new Error('No user exists with this project');
+      }
+
       userProfile = merge({
         ...firebaseUser,
         ...userProjectPermission,

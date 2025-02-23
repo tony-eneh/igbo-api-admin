@@ -4,16 +4,7 @@ import { get } from 'lodash';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { ShowProps, useShowController } from 'react-admin';
 import ReactAudioPlayer from 'react-audio-player';
-import {
-  LuArchive,
-  LuBrain,
-  LuCheckCircle2,
-  LuFileAudio,
-  LuLink,
-  LuPaintbrush,
-  LuScrollText,
-  LuXCircle,
-} from 'react-icons/lu';
+import { LuArchive, LuBrain, LuCheck, LuFileAudio, LuLink, LuPaintbrush, LuScrollText, LuX } from 'react-icons/lu';
 import { PronunciationData, Translation } from 'src/backend/controllers/utils/interfaces';
 import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
@@ -94,7 +85,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
               alignItems="center"
               gap={1}
             >
-              <LuXCircle />
+              <LuX />
               {approvals.length}
             </chakra.span>
           </Tooltip>
@@ -107,7 +98,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
               alignItems="center"
               gap={1}
             >
-              <LuCheckCircle2 />
+              <LuCheck />
               {denials.length}
             </chakra.span>
           </Tooltip>

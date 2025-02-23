@@ -106,7 +106,12 @@ describe('queries', () => {
   });
 
   it('searchRandomExampleSuggestionsToRecordRegexQuery', () => {
-    const query = searchRandomExampleSuggestionsToRecordRegexQuery(uid, projectId, [LanguageEnum.IGBO]);
+    const query = searchRandomExampleSuggestionsToRecordRegexQuery({
+      uid,
+      languages: [LanguageEnum.IGBO],
+      viewableSectionIds: [],
+      projectId,
+    });
     expect(query).toStrictEqual({
       merged: null,
       exampleForSuggestion: { $ne: true },
@@ -116,6 +121,7 @@ describe('queries', () => {
       'source.pronunciations.speaker': { $nin: [uid] },
       'source.pronunciations.3.audio': { $exists: false },
       updatedAt: { $gte: moment('2023-01-01').toDate() },
+      viewableSectionIds: { $in: [] },
       projectId: { $eq: projectId },
     });
   });
@@ -123,8 +129,9 @@ describe('queries', () => {
   it('searchRandomExampleSuggestionsToTranslateRegexQuery', () => {
     const query = searchRandomExampleSuggestionsToTranslateRegexQuery({
       uid,
-      projectId,
       languages: [LanguageEnum.IGBO, LanguageEnum.ENGLISH],
+      viewableSectionIds: [],
+      projectId,
     });
     expect(query).toStrictEqual({
       $or: [
@@ -154,6 +161,7 @@ describe('queries', () => {
       exampleForSuggestion: { $ne: true },
       merged: null,
       origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH },
+      viewableSectionIds: { $in: [] },
       projectId: { $eq: projectId },
     });
   });

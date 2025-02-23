@@ -11,6 +11,7 @@ import LicenseType from 'src/backend/shared/constants/LicenseType';
 import ProjectLabels from 'src/backend/shared/constants/ProjectLabels';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
 import VisibilityType from 'src/backend/shared/constants/VisibilityType';
+import { REQUEST_LANGUAGE_FORM_URL } from 'src/Core/constants';
 import { postProject } from 'src/shared/ProjectAPI';
 import navigateToProject from 'src/shared/utils/navigateToProject';
 import CreateProjectResolver from './CreateProjectResolver';
@@ -122,11 +123,20 @@ const CreateProjectSteps = (): ReactElement => {
                   className="w-full"
                   placeholder="Select a language"
                   options={compact(
-                    Object.values(LanguageLabels).map((value) => value.value !== LanguageEnum.UNSPECIFIED && value),
+                    [{ value: 'request_language', label: 'Request a new language' }].concat(
+                      Object.values(LanguageLabels).map((value) => value.value !== LanguageEnum.UNSPECIFIED && value),
+                    ),
                   )}
                 />
               )}
             />
+            <Text fontSize="xs">
+              Don&apos;t see a language?{' '}
+              <Link href={REQUEST_LANGUAGE_FORM_URL} target="_blank" textDecoration="underline" gap={2}>
+                Click here to request adding a new language to this list.
+                <LuExternalLink style={{ display: 'inline-block' }} />
+              </Link>
+            </Text>
           </VStack>
           {errors.languages && <Text className="error">At least one language type is required</Text>}
           <VStack alignItems="start" width="full" gap={2}>

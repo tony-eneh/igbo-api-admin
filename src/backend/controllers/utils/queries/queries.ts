@@ -1,5 +1,4 @@
 import { PrismaClient } from '@prisma/client';
-import { has, omit } from 'lodash';
 import moment from 'moment';
 import { Types } from 'mongoose';
 import { SearchRegExp } from 'src/backend/controllers/utils/interfaces';
@@ -28,14 +27,13 @@ type Filters = {
   approvals?: any;
   denials?: any;
   pronunciation?: any;
-  merged?: boolean;
+  merged?: any;
+  viewableSectionIds?: any;
 };
 
 export const generateSearchFilters = (filters: { [key: string]: string }): { [key: string]: any } => {
-  let searchFilters: Filters = filters
+  const searchFilters: Filters = filters
     ? Object.entries(filters).reduce((allFilters: Filters, [key, value]) => {
-        allFilters.$or = allFilters.$or || [];
-
         switch (key) {
           // Examples
           case 'source.text':
@@ -85,15 +83,20 @@ export const generateSearchFilters = (filters: { [key: string]: string }): { [ke
           case 'merged':
             allFilters.merged = value === 'true' ? { $ne: null } : { $eq: null };
             break;
+
+          // Entities
+          case 'viewableSectionIds':
+            allFilters.viewableSectionIds = { $in: value.map((v) => new Types.ObjectId(v)) };
+            break;
           default:
             return allFilters;
         }
         return allFilters;
       }, {})
     : {};
-  if (has(searchFilters, '$or') && !searchFilters.$or.length) {
-    searchFilters = omit(searchFilters, '$or');
-  }
+
+  console.log('what are they search', searchFilters);
+
   return searchFilters;
 };
 export const titleQuery = (regex: SearchRegExp): { title: { $regex: RegExp } } => ({
@@ -198,11 +201,17 @@ export const searchExamplesWithoutEnoughAudioRegexQuery = (
  * @param uid
  * @returns
  */
-export const searchRandomExampleSuggestionsToRecordRegexQuery = (
-  uid: string,
-  projectId: string,
-  languages: string[],
-): {
+export const searchRandomExampleSuggestionsToRecordRegexQuery = ({
+  uid,
+  languages,
+  viewableSectionIds,
+  projectId,
+}: {
+  uid: string;
+  languages: string[];
+  viewableSectionIds: string[];
+  projectId: string;
+}): {
   merged: null;
   exampleForSuggestion: { $ne: true };
   'source.text': { $exists: boolean; $type: string };
@@ -212,6 +221,14 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = (
   // @ts-expect-error
   [`source.pronunciations.${EXAMPLE_PRONUNCIATION_LIMIT}.audio`]: { $exists: false };
   'source.pronunciations.speaker': { $nin: [string] };
+  $or: [
+    {
+      viewableSectionIds: { $in: Types.ObjectId[] };
+    },
+    {
+      'viewableSectionIds.0': { $exists: boolean };
+    },
+  ];
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -219,10 +236,19 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = (
   'source.text': { $exists: true, $type: 'string' },
   'source.language': { $in: languages },
   origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH },
+  // @ts-expect-error
   [`source.pronunciations.${EXAMPLE_PRONUNCIATION_LIMIT}.audio`]: { $exists: false },
   updatedAt: { $gte: moment('2023-01-01').toDate() },
   // Returns an example where the user hasn't approved or denied an audio pronunciation
   'source.pronunciations.speaker': { $nin: [uid] },
+  $or: [
+    {
+      viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+    },
+    {
+      'viewableSectionIds.0': { $exists: false },
+    },
+  ],
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
@@ -276,12 +302,14 @@ export const prismaSearchRandomExampleSuggestionsToRecord = async (
  */
 export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
   uid,
-  projectId,
   languages,
+  viewableSectionIds,
+  projectId,
 }: {
   uid: string;
-  projectId: string;
   languages: string[];
+  viewableSectionIds: string[];
+  projectId: string;
 }): {
   merged: null;
   exampleForSuggestion: { $ne: true };
@@ -290,6 +318,14 @@ export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
   updatedAt: { $gte: Date };
   'source.language': { $in: string[] };
   'source.pronunciations': { $elemMatch: { $and: { [key: string]: { $nin: [string] } }[] } };
+  $or: [
+    {
+      viewableSectionIds: { $in: Types.ObjectId[] };
+    },
+    {
+      'viewableSectionIds.0': { $exists: boolean };
+    },
+  ];
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -305,6 +341,14 @@ export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
       $and: [{ approvals: { $nin: [uid] } }, { denials: { $nin: [uid] } }],
     },
   },
+  $or: [
+    {
+      viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+    },
+    {
+      'viewableSectionIds.0': { $exists: false },
+    },
+  ],
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
@@ -355,23 +399,19 @@ export const prismaSearchRandomExampleSuggestionsToReview = async (
  */
 export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
   uid,
-  projectId,
   languages,
+  viewableSectionIds,
+  projectId,
 }: {
   uid: string;
-  projectId: string;
   languages: LanguageEnum[];
+  viewableSectionIds: string[];
+  projectId: string;
 }): {
   merged: null;
   exampleForSuggestion: { $ne: true };
   origin: { $ne: SuggestionSourceEnum.IGBO_SPEECH };
-  $or: {
-    [key: string]:
-      | { $in: LanguageEnum[] }
-      | { $exists: false }
-      | { $eq: LanguageEnum }
-      | { 'translations.language': { $ne: LanguageEnum } }[];
-  }[];
+  $or: any[];
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -382,6 +422,16 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
     {
       'source.language': { $in: languages },
       'translations.0': { $exists: false },
+      $or: [
+        {
+          viewableSectionIds: {
+            $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)),
+          },
+        },
+        {
+          viewableSectionIds: { $exists: false },
+        },
+      ],
     },
     // If there are translations then we want to match when there
     // is no existing translation for a language the user can translate
@@ -389,10 +439,26 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
       const otherLanguages = languages.filter((currentLanguage) => currentLanguage !== language);
       return {
         'source.language': { $eq: language },
-        $or: otherLanguages.map((otherLanguage) => ({
-          'translations.language': { $ne: otherLanguage },
-          'translations.authorId': { $ne: uid },
-        })),
+        $and: [
+          {
+            $or: otherLanguages.map((otherLanguage) => ({
+              'translations.language': { $ne: otherLanguage },
+              'translations.authorId': { $ne: uid },
+            })),
+          },
+          {
+            $or: [
+              {
+                viewableSectionIds: {
+                  $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)),
+                },
+              },
+              {
+                viewableSectionIds: { $exists: false },
+              },
+            ],
+          },
+        ],
       };
     }),
   ],
@@ -626,12 +692,14 @@ export const prismaSearchRandomExampleSuggestionsToReviewTranscriptions = (
  */
 export const searchRandomExampleSuggestionsToReviewTranslationsRegexQuery = ({
   uid,
-  projectId,
   languages,
+  viewableSectionIds,
+  projectId,
 }: {
   uid: string;
-  projectId: string;
   languages: LanguageEnum[];
+  viewableSectionIds: string[];
+  projectId: string;
 }): {
   merged: null;
   exampleForSuggestion: { $ne: true };
@@ -643,6 +711,14 @@ export const searchRandomExampleSuggestionsToReviewTranslationsRegexQuery = ({
       $and: { [key: string]: { $nin: [string] } }[];
     };
   };
+  $or: [
+    {
+      viewableSectionIds: { $in: Types.ObjectId[] };
+    },
+    {
+      'viewableSectionIds.0': { $exists: boolean };
+    },
+  ];
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -655,6 +731,14 @@ export const searchRandomExampleSuggestionsToReviewTranslationsRegexQuery = ({
       $and: [{ approvals: { $nin: [uid] } }, { denials: { $nin: [uid] } }],
     },
   },
+  $or: [
+    {
+      viewableSectionIds: { $in: viewableSectionIds.map((viewableSectionId) => new Types.ObjectId(viewableSectionId)) },
+    },
+    {
+      'viewableSectionIds.0': { $exists: false },
+    },
+  ],
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 

@@ -22,5 +22,6 @@ export * from './suggestionInterfaces';
 export * from './textImageInterfaces';
 export * from './userInterfaces';
 export * from './userProjectPermissionInterfaces';
+export * from './viewableSectionInterfaces';
 export * from './wordInterfaces';
 export * from './wordSuggestionInterfaces';

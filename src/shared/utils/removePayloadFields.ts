@@ -33,6 +33,8 @@ const OMIT_KEYS = [
   'duration',
   'origin',
   'twitterPollId',
+  'viewableSectionIds',
+  'viewableSections',
   'projectId',
 ];
 

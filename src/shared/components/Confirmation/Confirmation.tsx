@@ -121,7 +121,9 @@ const Confirmation = ({
           isClosable: true,
         });
         setIsLoading(false);
-        handleRedirect(res?.data?.id);
+        if (res?.data?.id) {
+          handleRedirect(res.data.id);
+        }
         refresh();
       })
       .catch((error) => {

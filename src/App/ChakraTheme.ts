@@ -236,6 +236,11 @@ export default extendTheme({
         '&:disabled': {
           pointerEvents: 'none',
         },
+        '& span:first-child': {
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        },
       },
       variants: {
         ghost: {
@@ -245,7 +250,7 @@ export default extendTheme({
         primary: {
           backgroundColor: 'black',
           color: 'white',
-          borderColor: 'gray.900',
+          borderColor: 'black',
         },
       },
     },
@@ -290,6 +295,9 @@ export default extendTheme({
       },
     },
     Tag: {
+      baseStyle: {
+        cursor: 'default',
+      },
       sizes: {
         lg: {
           container: {

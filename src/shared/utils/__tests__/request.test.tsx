@@ -1,7 +1,11 @@
 import axios from 'axios';
+import LocalStorageKeys from 'src/shared/constants/LocalStorageKeys';
 import { createAuthorizationHeader, request } from '../request';
 
 describe('request', () => {
+  beforeAll(() => {
+    window.localStorage.setItem(LocalStorageKeys.PROJECT_ID, 'project-id');
+  });
   it('creates a new authorizationHeader with createAuthorizationHeader', async () => {
     const response = await createAuthorizationHeader();
 
@@ -16,7 +20,7 @@ describe('request', () => {
 
     expect(requestSpy).toHaveBeenCalledWith({
       data: 'test data',
-      url: 'https://localhost/test',
+      url: 'https://localhost/test?&projectId=project-id',
       headers: {
         Authorization: 'Bearer user-access',
       },
@@ -31,7 +35,7 @@ describe('request', () => {
 
     expect(requestSpy).toHaveBeenCalledWith({
       data: 'test data',
-      url: 'https://localhost/undefined',
+      url: 'https://localhost/undefined?&projectId=project-id',
       headers: {
         Authorization: 'Bearer user-access',
       },

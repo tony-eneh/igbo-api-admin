@@ -73,6 +73,7 @@ export const exampleSuggestionSchema = new Schema(
     merged: { type: Types.ObjectId, ref: 'Example', default: null },
     mergedBy: { type: String, default: null },
     userInteractions: { type: [{ type: String }], default: [] },
+    viewableSectionIds: { type: [{ type: Types.ObjectId, ref: 'ViewableSection' }], default: [] },
     projectId: { type: Types.ObjectId, ref: 'Project', required: true, index: true },
   },
   { toObject: toObjectPlugin, timestamps: true },

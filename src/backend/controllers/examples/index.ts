@@ -3,24 +3,25 @@ import { assign, map, some, trim, uniq } from 'lodash';
 import mongoose, { Connection, Document } from 'mongoose';
 import { DICTIONARY_APP_URL } from 'src/backend/config';
 import { isPronunciationMp3, getPronunciationId } from 'src/backend/shared/utils/splitAudioUrl';
-import findExampleSuggestionById, {
-  prismaFindExampleSuggestionById,
-} from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
+import { prismaFindExampleSuggestionById } from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
-import searchExamples from 'src/backend/controllers/examples/helpers/searchExamples';
 import findExampleById, { prismaFindExampleById } from 'src/backend/controllers/examples/helpers/findExampleById';
-import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
+import createExampleFromSuggestion from 'src/backend/controllers/examples/helpers/createExampleFromSuggestion';
+import getExampleSuggestionByIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/getExampleSuggestionByIdHelper';
+import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/unmergeLatestMergedExampleSuggestionByExampleIdHelper';
+import { deleteAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
+import { searchEntitiesPipeline } from 'src/backend/controllers/utils/queries/pipelines';
+import { exampleSchema } from 'src/backend/models/Example';
+import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
+import { wordSchema } from 'src/backend/models/Word';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
 import {
   prismaSearchExamplesRegexQuery,
   prismaSearchForAssociatedExampleSuggestions,
   searchExamplesRegexQuery,
   searchForAssociatedExampleSuggestions,
 } from 'src/backend/controllers/utils/queries';
-import createExampleFromSuggestion from 'src/backend/controllers/examples/helpers/createExampleFromSuggestion';
-import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/unmergeLatestMergedExampleSuggestionByExampleIdHelper';
-import { exampleSchema } from 'src/backend/models/Example';
-import { wordSchema } from 'src/backend/models/Word';
 import { PrismaClient } from '@prisma/client';
 import { packageResponse, handleQueries, updateDocumentMerge, addContentRange } from '../utils';
 import { sendMergedEmail } from '../email';
@@ -156,11 +157,12 @@ export const getExamples = async (
     const Example = mongooseConnection.model('Example', exampleSchema);
 
     const regexMatch = searchExamplesRegexQuery(regexKeyword, filters, projectId);
-    const examples = await searchExamples({
-      query: regexMatch,
+
+    const { docs: examples, count } = await searchEntitiesPipeline<Interfaces.Example>({
+      model: Example,
+      query: searchExamplesRegexQuery(regexKeyword, filters, projectId),
       skip,
       limit,
-      mongooseConnection,
     });
 
     return await packageResponse({
@@ -168,6 +170,7 @@ export const getExamples = async (
       docs: examples,
       model: Example,
       query: regexMatch,
+      count,
       ...rest,
     });
   } catch (err) {
@@ -331,9 +334,8 @@ export const mergeExample = async (
 
     const exampleSuggestion = prismaClient
       ? await prismaFindExampleSuggestionById(prismaClient, data.id, projectId)
-      : await findExampleSuggestionById({ id: data.id, projectId, mongooseConnection });
+      : await getExampleSuggestionByIdHelper({ mongooseConnection, id: data.id, projectId });
     const result: Interfaces.Example = await executeMergeExample(
-      // @ts-expect-error
       exampleSuggestion,
       user.uid,
       mongooseConnection,
@@ -540,13 +542,15 @@ export const postBulkUploadExamples = async (
   next: NextFunction,
 ): Promise<any | void> => {
   try {
-    const { body: data, mongooseConnection } = req;
+    const { body, mongooseConnection } = req;
     const { projectId } = req.query;
+
+    const { sentences, viewableSectionIds } = body;
 
     const Example = mongooseConnection.model('Example', exampleSchema);
 
     const result = await Promise.all(
-      data.map(async (sentenceData: Interfaces.ExampleClientData) => {
+      sentences.map(async (sentenceData: Interfaces.ExampleClientData) => {
         const existingExample = await Example.findOne({ igbo: sentenceData.igbo, projectId });
         if (existingExample) {
           return {
@@ -558,9 +562,11 @@ export const postBulkUploadExamples = async (
         const example = new Example({
           ...sentenceData,
           type: sentenceData?.type || SentenceTypeEnum.DATA_COLLECTION,
+          viewableSectionIds,
           projectId,
         });
         const savedExample = await example.save();
+
         return {
           success: true,
           message: 'Success',

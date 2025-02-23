@@ -1,7 +1,7 @@
 import { NextFunction, Response } from 'express';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { BULK_UPLOAD_LIMIT } from 'src/Core/constants';
-import { bulkSentencesSchema } from 'src/shared/schemas/buildSentencesSchema';
+import { bulkSentencesSchema } from 'src/shared/schemas/bulkSentencesSchema';
 
 export const randomExampleSuggestionSchema = bulkSentencesSchema.max(BULK_UPLOAD_LIMIT);
 

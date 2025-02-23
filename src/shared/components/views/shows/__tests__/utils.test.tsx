@@ -4,7 +4,7 @@ describe('Utils for shows', () => {
   it('determines the date', () => {
     const date = '2023-02-02';
 
-    expect(determineDate(date)).toEqual(new Date(date).toLocaleString());
+    expect(determineDate(date)).toEqual('February 2, 2023 @ 0:00 am');
   });
 
   it('returns N/A with falsy date', () => {
