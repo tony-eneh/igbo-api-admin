@@ -45,6 +45,7 @@ export const handleUploadingAudio = async (
   access_key?: string,
   secret_key?: string,
   region?: string,
+  bucket?: string,
 ) => {
   const deletedAudioPronunciations = currentPronunciations.length > incomingPronunciations.length;
   // Handle deleting audio pronunciations
@@ -81,6 +82,7 @@ export const handleUploadingAudio = async (
         access_key,
         secret_key,
         region,
+        bucket,
       );
     } else if (
       incomingPronunciations[index].audio?.startsWith('data:audio/mp3') &&
@@ -97,6 +99,7 @@ export const handleUploadingAudio = async (
         access_key,
         secret_key,
         region,
+        bucket,
       );
     } else if (
       incomingPronunciations[index].audio.startsWith('https://') &&
