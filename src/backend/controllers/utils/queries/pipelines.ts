@@ -39,6 +39,9 @@ export const searchEntitiesPipeline = async <T>({
     },
   ];
 
+  const countAggregationPipeline = [...queryAggregationPipeline, { $count: 'count' }];
+  const res = await model.aggregate(countAggregationPipeline).exec();
+
   if (skip !== undefined && limit !== undefined) {
     queryAggregationPipeline.push({ $skip: skip });
     queryAggregationPipeline.push({ $limit: limit });
@@ -46,10 +49,7 @@ export const searchEntitiesPipeline = async <T>({
     queryAggregationPipeline.push({ $sample: { size: limit } });
   }
 
-  const countAggregationPipeline = [...queryAggregationPipeline, { $count: 'count' }];
-
   const docs = await model.aggregate(queryAggregationPipeline).exec();
-  const res = await model.aggregate(countAggregationPipeline).exec();
 
   return { docs, count: res[0]?.count || 0 };
 };

@@ -24,16 +24,7 @@ const UserSection = forwardRef<HTMLDivElement>(
     };
 
     return (
-      <VStack
-        ref={ref}
-        alignItems="start"
-        px={4}
-        width="full"
-        position="absolute"
-        bottom={0}
-        backgroundColor="white"
-        borderTopRadius="sm"
-      >
+      <VStack ref={ref} alignItems="start" px={4} width="full" bottom={0} backgroundColor="white" borderTopRadius="sm">
         {showSelfIdentify ? (
           <Alert status="warning" onClick={handleNavigateToProfile} cursor="pointer">
             <AlertIcon />{' '}

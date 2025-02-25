@@ -1,11 +1,11 @@
 import { Box, Button, IconButton, Menu, MenuButton, MenuItem, MenuList, Text } from '@chakra-ui/react';
 import React, { ReactElement } from 'react';
-import { useListContext } from 'react-admin';
+import { useListPaginationContext } from 'react-admin';
 import { LuChevronDown, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import numberWithCommas from 'src/utils/numberWithCommas';
 
 const Pagination = (): ReactElement => {
-  const { page, perPage, total, setPage, setPerPage } = useListContext();
+  const { page, perPage, total, setPage, setPerPage } = useListPaginationContext();
   const nbPages = Math.ceil(total / perPage) || 1;
   return (
     nbPages > 1 && (

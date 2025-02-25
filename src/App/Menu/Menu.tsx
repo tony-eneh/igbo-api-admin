@@ -117,7 +117,7 @@ const Menu = ({ onMenuClick }: MenuProps) => {
               </AccordionItem>
             ))}
           </Accordion>
-          <Flex direction="column" gap="2" position="absolute" height="184px" bottom="0" width="full">
+          <Flex direction="column" gap="2" position="absolute" height="184px" bottom="0" width="full" justify="end">
             <ShareFeedbackButton />
             <UserSection ref={ref} />
           </Flex>
