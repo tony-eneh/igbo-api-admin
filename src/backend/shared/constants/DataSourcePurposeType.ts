@@ -1,7 +1,7 @@
-enum PurposeType {
+enum DataSourcePurposeType {
   IMPORT = 'import',
   EXPORT = 'export',
   HOSTING = 'hosting',
 }
 
-export default PurposeType;
+export default DataSourcePurposeType;
