@@ -1,13 +1,13 @@
 import { Types } from 'mongoose';
 import DataSourceProductType from 'src/backend/shared/constants/DataSourceProductType';
-import PurposeType from 'src/backend/shared/constants/PurposeType';
+import DataSourcePurposeType from 'src/backend/shared/constants/DataSourcePurposeType';
 
 export interface RelationalDataSource {
   _id: Types.ObjectId;
   id: Types.ObjectId | string;
   title: string;
   product: DataSourceProductType;
-  purpose: PurposeType;
+  purpose: DataSourcePurposeType;
   uri: string;
   projectId: string;
 }
