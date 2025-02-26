@@ -129,9 +129,6 @@ const injectSelfHostedDataSource = async (req: EditorRequest, res: Response, nex
         req.objectDataSource = objectDataSource;
       }
     }
-
-    // @ts-expect-error
-    req.prismaClient = prisma;
   } catch (err) {
     throw new Error('Unable to inject Prisma client and object data source.');
   }
