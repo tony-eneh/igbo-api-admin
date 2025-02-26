@@ -1,0 +1,64 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
+}
+
+datasource db {
+  provider = "postgres"
+  url      = env("DATABASE_URL")
+}
+
+model examples {
+  id                           String    @id
+  archived                     Boolean?
+  associatedDefinitionsSchemas String[]
+  associatedWords              String[]
+  createdAt                    DateTime? @db.Date
+  english                      Json?
+  meaning                      String?
+  nsibidi                      String?
+  nsibidiCharacters            Json?
+  projectId                    String
+  source                       Json
+  style                        String
+  translations                 Json[]
+  type                         String?
+  updatedAt                    DateTime
+  viewableSectionIds           String[]
+
+  @@index([projectId])
+}
+
+model examplesuggestions {
+  id                           String    @id
+  approvals                    String[]
+  associatedDefinitionsSchemas String[]
+  associatedWords              String[]
+  authorEmail                  String?
+  authorId                     String?
+  createdAt                    DateTime? @db.Date
+  denials                      String[]
+  editorsNotes                 String
+  exampleForSuggestion         Boolean
+  meaning                      String
+  merged                       String?
+  mergedBy                     String?
+  nsibidi                      String?
+  nsibidiCharacters            Json?
+  origin                       String?
+  originalExampleId            String?
+  projectId                    String
+  source                       Json
+  style                        String
+  translations                 Json[]
+  type                         String?
+  updatedAt                    DateTime
+  userComments                 String
+  userInteractions             String[]
+  viewableSectionIds           String[]
+
+  @@index([originalExampleId])
+  @@index([associatedWords])
+  @@index([authorId, mergedBy, updatedAt(sort: Desc)])
+  @@index([projectId])
+}

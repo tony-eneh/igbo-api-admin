@@ -5,7 +5,6 @@ import AudioEventType from 'src/backend/shared/constants/AudioEventType';
 import removeAccents from 'src/backend/utils/removeAccents';
 import initializeAPI from './initializeAPI';
 
-const { bucket, uriPath, dummyUriPath, mediaPath, s3, baseParams } = initializeAPI('audio-pronunciations');
 const DEFAULT_CONTENT_LENGTH = 1024;
 
 const generateExtension = (isMp3: boolean) => (isMp3 ? 'mp3' : 'webm');
@@ -16,12 +15,25 @@ export const createAudioPronunciation = (
   pronunciationData: string,
   speakerId: string,
   projectId: string,
+  access_key?: string,
+  secret_key?: string,
+  region?: string,
+  bucket?: string,
 ): Promise<string> =>
   new Promise((resolve) => {
     console.log(`Attempting to create audio pronunciation for ${id}`);
     if (!id || !pronunciationData) {
       throw new Error('id and pronunciation must be provided');
     }
+
+    // Re-initialize S3 API for external customers
+    const { dummyUriPath, mediaPath, s3, baseParams } = initializeAPI(
+      'audio-pronunciations',
+      access_key,
+      secret_key,
+      region,
+      bucket,
+    );
     const audioId = removeAccents.remove(id);
     if (!isAWSProduction) {
       const Key = `${dummyUriPath}${audioId}`;
@@ -43,10 +55,15 @@ export const createAudioPronunciation = (
       ContentType: 'audio/mp3',
     };
 
+    if (bucket) {
+      params.Bucket = bucket;
+    }
+
     return s3
       .upload(params)
       .promise()
       .then(async ({ Location }) => {
+        console.log(`uploaded audio is here: ${Location}`);
         const data = await s3
           .headObject(pick(params, ['Bucket', 'Key']))
           .promise()
@@ -67,9 +84,22 @@ export const createAudioPronunciation = (
   });
 
 /* Deletes an audio object in the AWS S3 Bucket */
-export const deleteAudioPronunciation = (id: string, isMp3 = false): Promise<any> =>
+export const deleteAudioPronunciation = (
+  id: string,
+  isMp3 = false,
+  access_key?: string,
+  secret_key?: string,
+  region?: string,
+  bucket?: string,
+): Promise<any> =>
   new Promise((resolve) => {
-    console.log(`Attempting to delete audio pronunciation for ${id}`, { isMp3 });
+    const { dummyUriPath, mediaPath, s3, baseParams } = initializeAPI(
+      'audio-pronunciations',
+      access_key,
+      secret_key,
+      region,
+      bucket,
+    );
     if (!id) {
       throw new Error('No pronunciation id provided');
     }
@@ -115,8 +145,19 @@ export const copyAudioPronunciation = (
   isMp3: boolean,
   speakerId: string,
   projectId: string,
+  access_key?: string,
+  secret_key?: string,
+  region?: string,
+  awsBucket?: string,
 ): Promise<string> =>
   new Promise((resolve) => {
+    const { bucket, uriPath, dummyUriPath, mediaPath, s3, baseParams } = initializeAPI(
+      'audio-pronunciations',
+      access_key,
+      secret_key,
+      region,
+      awsBucket,
+    );
     const oldAudioId = removeAccents.remove(oldDocId);
     const newAudioId = removeAccents.remove(newDocId);
     try {
@@ -186,7 +227,13 @@ export const renameAudioPronunciation = async (
   isMp3: boolean,
   speakerId: string,
   projectId: string,
+  access_key?: string,
+  secret_key?: string,
+  region?: string,
+  bucket?: string,
 ): Promise<string> => {
+  const { dummyUriPath } = initializeAPI('audio-pronunciations', access_key, secret_key, region, bucket);
+
   if (!isAWSProduction) {
     if (!oldDocId) {
       return '';

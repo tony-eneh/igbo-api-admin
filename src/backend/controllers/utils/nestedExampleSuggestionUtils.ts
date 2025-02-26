@@ -225,7 +225,8 @@ export const assignExampleSuggestionToExampleData = async ({
       if (!removeSuggestionAssociatedIds.associatedWords.includes(originalWord.id.toString())) {
         removeSuggestionAssociatedIds.associatedWords.push(originalWord.id.toString());
       }
-      return executeMergeExample(removeSuggestionAssociatedIds, mergedBy, mongooseConnection);
+      // This doesn't need Prisma bc it's exclusive to word suggestions
+      return executeMergeExample(removeSuggestionAssociatedIds, mergedBy, mongooseConnection, undefined);
     }),
   );
 };

@@ -1,4 +1,5 @@
 import { Connection, Document, Query } from 'mongoose';
+import { PrismaClient } from '@prisma/client';
 import { exampleSuggestionSchema } from '../../../models/ExampleSuggestion';
 import * as Interfaces from '../../utils/interfaces';
 
@@ -27,5 +28,25 @@ const findExampleSuggestions = ({
 
   return ExampleSuggestion.find(query).skip(skip).limit(limit).sort(sort);
 };
+
+export const prismaFindExampleSuggestions = ({
+  prismaClient,
+  projectId,
+  skip,
+  limit,
+}: {
+  prismaClient: PrismaClient;
+  projectId: string;
+  skip?: number;
+  limit?: number;
+}) =>
+  prismaClient.examplesuggestions.findMany({
+    where: {
+      projectId,
+      merged: null,
+    },
+    skip,
+    take: limit,
+  });
 
 export default findExampleSuggestions;

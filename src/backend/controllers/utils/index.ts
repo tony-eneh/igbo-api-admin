@@ -142,6 +142,12 @@ export const packageResponse = async <T>({
   return res.send(docs);
 };
 
+export const addContentRange = (res: Response, docsToReturn: any[], docsToCount: any[]): Response<any> => {
+  const count = docsToCount.length;
+  res.setHeader('Content-Range', count);
+  return res.send(docsToReturn);
+};
+
 /* Converts the filter query into a word to be used as the keyword query */
 const parseFilter = (
   filter: string | { [key: string]: string } = '{"word": ""}',

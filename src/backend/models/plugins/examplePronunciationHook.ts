@@ -35,13 +35,17 @@ const handleDeletingAudio = (pronunciations: PronunciationSchema[]) => {
 };
 
 /* Helper function to handle uploading audio files */
-const handleUploadingAudio = async (
+export const handleUploadingAudio = async (
   id: string,
   // Incoming document about to by saved. We want to edit this document to save.
   incomingPronunciations: PronunciationSchema[],
   currentPronunciations: PronunciationSchema[],
   isNew: boolean,
   projectId: string,
+  access_key?: string,
+  secret_key?: string,
+  region?: string,
+  bucket?: string,
 ) => {
   const deletedAudioPronunciations = currentPronunciations.length > incomingPronunciations.length;
   // Handle deleting audio pronunciations
@@ -75,6 +79,10 @@ const handleUploadingAudio = async (
         incomingPronunciations[index].audio,
         incomingPronunciations[index].speaker,
         projectId,
+        access_key,
+        secret_key,
+        region,
+        bucket,
       );
     } else if (
       incomingPronunciations[index].audio?.startsWith('data:audio/mp3') &&
@@ -88,6 +96,10 @@ const handleUploadingAudio = async (
         incomingPronunciations[index].audio,
         incomingPronunciations[index].speaker,
         projectId,
+        access_key,
+        secret_key,
+        region,
+        bucket,
       );
     } else if (
       incomingPronunciations[index].audio.startsWith('https://') &&

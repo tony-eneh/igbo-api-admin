@@ -2,6 +2,7 @@ import { assign } from 'lodash';
 import { Connection } from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
+import { PrismaClient } from '@prisma/client';
 
 /**
  * Helper function that updates an Example Suggestion
@@ -13,11 +14,13 @@ const updateExampleSuggestion = ({
   projectId,
   data: clientData,
   mongooseConnection,
+  prismaClient,
 }: {
   id: string;
   projectId: string;
   data: Partial<Interfaces.ExampleClientData>;
   mongooseConnection: Connection;
+  prismaClient: PrismaClient | undefined;
 }): Promise<(Interfaces.ExampleSuggestion & Partial<Interfaces.ExampleClientData>) | void> => {
   const data = assign(clientData);
   delete data.authorId;
@@ -25,26 +28,43 @@ const updateExampleSuggestion = ({
     'ExampleSuggestion',
     exampleSuggestionSchema,
   );
-  const exampleSuggestion = ExampleSuggestion.findOne({ _id: id, projectId }).then(
-    async (exampleSuggestion: Interfaces.ExampleSuggestion) => {
-      if (!exampleSuggestion) {
-        throw new Error("Example suggestion doesn't exist");
-      }
-      if (exampleSuggestion.merged) {
-        throw new Error('Unable to edit a merged example suggestion');
-      }
+  let exampleSuggestionDB;
+  if (prismaClient) {
+    exampleSuggestionDB = prismaClient.examplesuggestions.findUnique({
+      where: {
+        id,
+        projectId,
+      },
+    });
+  } else {
+    exampleSuggestionDB = ExampleSuggestion.findOne({ _id: id, projectId });
+  }
+  const exampleSuggestion = exampleSuggestionDB.then(async (exampleSuggestion: Interfaces.ExampleSuggestion) => {
+    if (!exampleSuggestion) {
+      throw new Error("Example suggestion doesn't exist");
+    }
+    if (exampleSuggestion.merged) {
+      throw new Error('Unable to edit a merged example suggestion');
+    }
 
-      const updatedExampleSuggestion = assign(exampleSuggestion, data);
+    const updatedExampleSuggestion = assign(exampleSuggestion, data);
 
-      // Updates the user interactions to include the current user
-      const updatedUserInteractions = new Set(
-        updatedExampleSuggestion.userInteractions.concat(data?.userInteractions || []),
-      );
-      updatedExampleSuggestion.userInteractions = Array.from(updatedUserInteractions);
-
-      return updatedExampleSuggestion.save();
-    },
-  );
+    // Updates the user interactions to include the current user
+    const updatedUserInteractions = new Set(
+      updatedExampleSuggestion.userInteractions.concat(data?.userInteractions || []),
+    );
+    updatedExampleSuggestion.userInteractions = Array.from(updatedUserInteractions);
+    if (prismaClient) {
+      return prismaClient.examplesuggestions.update({
+        where: {
+          id: updatedExampleSuggestion.id,
+        },
+        // @ts-ignore
+        data: { ...updatedExampleSuggestion },
+      });
+    }
+    return updatedExampleSuggestion.save();
+  });
 
   return exampleSuggestion;
 };

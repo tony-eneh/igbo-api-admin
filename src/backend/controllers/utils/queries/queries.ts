@@ -1,3 +1,4 @@
+import { PrismaClient } from '@prisma/client';
 import moment from 'moment';
 import { Types } from 'mongoose';
 import { SearchRegExp } from 'src/backend/controllers/utils/interfaces';
@@ -137,6 +138,24 @@ export const searchExamplesRegexQuery = (
   ...(filters ? generateSearchFilters(filters) : {}),
 });
 
+// adding filters in #636
+export const prismaSearchExamplesRegexQuery = (
+  prismaClient: PrismaClient,
+  regex: SearchRegExp,
+  filters: { [key: string]: string },
+  projectId: string,
+  limit?: number,
+) =>
+  prismaClient.examples.findMany({
+    take: limit,
+    where: {
+      projectId,
+      archived: {
+        not: true,
+      },
+    },
+  });
+
 export const searchExampleSuggestionsRegexQuery = (
   regex: SearchRegExp,
   projectId: string,
@@ -233,6 +252,49 @@ export const searchRandomExampleSuggestionsToRecordRegexQuery = ({
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
+export const prismaSearchRandomExampleSuggestionsToRecord = async (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+  languages: string[],
+  limit?: number,
+) => {
+  const eligibleSuggestions = await prismaClient.examplesuggestions.findMany({
+    where: {
+      merged: null,
+      exampleForSuggestion: false,
+      projectId,
+      AND: [
+        {
+          source: {
+            path: ['text'],
+            not: '',
+          },
+        },
+        {
+          OR: languages.map((language) => ({
+            source: {
+              path: ['language'],
+              equals: language,
+            },
+          })),
+        },
+      ],
+    },
+  });
+  return eligibleSuggestions
+    .filter((suggestion) => {
+      // @ts-expect-error
+      const hasPronunciations = suggestion.source.pronunciations.length > 0;
+      // @ts-expect-error
+      const userHasAlreadyRecorded = suggestion.source.pronunciations.some(
+        (pronunciation) => pronunciation?.speaker === uid,
+      );
+      return !hasPronunciations || (hasPronunciations && !userHasAlreadyRecorded);
+    })
+    .slice(0, limit);
+};
+
 /**
  * Returns ExampleSuggestion documents that are marked for review
  * @param uid
@@ -289,6 +351,43 @@ export const searchRandomExampleSuggestionsToReviewRegexQuery = ({
   ],
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
+
+export const prismaSearchRandomExampleSuggestionsToReview = async (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+  languages: string[],
+  limit?: number,
+) => {
+  const eligibleSuggestions = await prismaClient.examplesuggestions.findMany({
+    where: {
+      merged: null,
+      exampleForSuggestion: false,
+      projectId,
+      AND: [
+        {
+          OR: languages.map((language) => ({
+            source: {
+              path: ['language'],
+              equals: language,
+            },
+          })),
+        },
+      ],
+    },
+  });
+  return eligibleSuggestions
+    .filter((suggestion) => {
+      // @ts-expect-error
+      const isReviewable = suggestion.source.pronunciations.some((p) => p.review);
+      // @ts-expect-error
+      const userHasApproved = suggestion.source.pronunciations.map((p) => p.approvals).includes(uid);
+      // @ts-expect-error
+      const userHasDenied = suggestion.source.pronunciations.map((p) => p.denials).includes(uid);
+      return isReviewable && !(userHasApproved || userHasDenied);
+    })
+    .slice(0, limit);
+};
 
 /**
  * ProjectType.TRANSLATION
@@ -366,6 +465,70 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
+export const prismaSearchRandomExampleSuggestionsToTranslate = async (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+  languages: string[],
+  limit: number,
+) => {
+  const examplesSuggestions = await prismaClient.examplesuggestions.findMany({
+    where: {
+      projectId,
+      merged: null,
+      exampleForSuggestion: false,
+      OR: [
+        {
+          AND: [
+            {
+              OR: languages.map((language) => ({
+                source: {
+                  path: ['language'],
+                  equals: language,
+                },
+              })),
+            },
+          ],
+        },
+        {
+          translations: {
+            isEmpty: true,
+          },
+        },
+        ...languages.map((language) => ({
+          source: {
+            path: ['language'],
+            equals: language,
+          },
+        })),
+      ],
+    },
+  });
+
+  // Filter result to remove examples suggestions where
+  // 1. translations exist in every other language that the user speaks, OR
+  // 2. this user has completed a translation each language they speak
+  return examplesSuggestions
+    .filter((suggestion) => {
+      // @ts-expect-error
+      const sourceLanguage: string = suggestion.source.language;
+      const otherLanguages = languages.filter((currentLanguage) => currentLanguage !== sourceLanguage);
+      const translationExistInAllOtherLanguages = otherLanguages.every((language) =>
+        // @ts-expect-error
+        suggestion.translations.map((translation) => translation.language).includes(language),
+      );
+      const translationDoneByThisUser = otherLanguages.every((language) =>
+        suggestion.translations
+          // @ts-expect-error
+          .filter((translation) => !('authorId' in translation) || translation.language === language)
+          // @ts-expect-error
+          .map((translation) => translation.authorId)
+          .includes(uid),
+      );
+      return !(translationExistInAllOtherLanguages || translationDoneByThisUser);
+    })
+    .slice(0, limit);
+};
 /**
  * ProjectType.AUDIO_TRANSCRIPTION
  */
@@ -403,6 +566,41 @@ export const searchRandomExampleSuggestionsToTranscribeRegexQuery = ({
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
+export const prismaSearchRandomExampleSuggestionsToTranscribe = (
+  prismaClient: PrismaClient,
+  projectId: string,
+  languages: LanguageEnum[],
+  limit: number,
+) =>
+  prismaClient.examplesuggestions.findMany({
+    take: limit,
+    where: {
+      merged: null,
+      projectId,
+      exampleForSuggestion: false,
+      OR: [
+        ...languages.map((language) => ({
+          source: {
+            path: ['language'],
+            equals: language,
+          },
+        })),
+        {
+          source: {
+            path: ['text'],
+            equals: '',
+          },
+        },
+        {
+          source: {
+            path: ['text'],
+            equals: null,
+          },
+        },
+      ],
+    },
+  });
+
 /**
  * Returns ExampleSuggestion documents that need to be reviewed for transcription
  * @param uid
@@ -436,6 +634,56 @@ export const searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery = ({
   'source.denials': { $nin: [uid] },
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
+
+export const prismaSearchRandomExampleSuggestionsToReviewTranscriptions = (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+  languages: LanguageEnum[],
+  limit,
+) =>
+  prismaClient.examplesuggestions.findMany({
+    take: limit,
+    where: {
+      projectId,
+      merged: null,
+      exampleForSuggestion: false,
+      AND: [
+        {
+          OR: [
+            ...languages.map((language) => ({
+              source: {
+                path: ['language'],
+                equals: language,
+              },
+            })),
+          ],
+        },
+        {
+          source: {
+            path: ['text'],
+            not: '',
+          },
+        },
+        {
+          NOT: {
+            source: {
+              path: ['approvals'],
+              array_contains: uid,
+            },
+          },
+        },
+        {
+          NOT: {
+            source: {
+              path: ['denials'],
+              array_contains: uid,
+            },
+          },
+        },
+      ],
+    },
+  });
 
 /**
  * Returns ExampleSuggestion documents that need to be reviewed for translation
@@ -494,6 +742,47 @@ export const searchRandomExampleSuggestionsToReviewTranslationsRegexQuery = ({
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
+export const prismaSearchRandomExampleSuggestionsToReviewTranslations = async (
+  prismaClient: PrismaClient,
+  projectId: string,
+  languages: LanguageEnum[],
+  uid: string,
+  limit: number,
+) => {
+  const eligibleSuggestions = await prismaClient.examplesuggestions.findMany({
+    where: {
+      projectId,
+      merged: null,
+      exampleForSuggestion: false,
+      OR: [
+        ...languages.map((language) => ({
+          source: {
+            path: ['language'],
+            equals: language,
+          },
+        })),
+      ],
+    },
+  });
+  // Filter should only suggestions with:
+  // 1. translations in languages that the user can speak
+  // 2. translations the user hasn't already approved or denied
+  return eligibleSuggestions
+    .filter((suggestion) => {
+      const userCanSpeakTranslatedLanguage = suggestion.translations.some((translation) =>
+        // @ts-expect-error
+        languages.includes(translation.language),
+      );
+      // @ts-expect-error
+      const translationApprovals = suggestion.translations.flatMap((translation) => translation.approvals);
+      // @ts-expect-error
+      const translationDenials = suggestion.translations.flatMap((translation) => translation.denials);
+      const userHasApprovedOrDenied = translationApprovals.includes(uid) || translationDenials.includes(uid);
+      return userCanSpeakTranslatedLanguage && !userHasApprovedOrDenied;
+    })
+    .slice(0, limit);
+};
+
 export const searchPreExistingExampleSuggestionsRegexQuery = ({
   text,
 }: {
@@ -502,6 +791,25 @@ export const searchPreExistingExampleSuggestionsRegexQuery = ({
   'source.text': text,
   merged: null,
 });
+
+export const prismaSearchPreExistingExampleSuggestions = ({
+  prismaClient,
+  text,
+}: {
+  prismaClient: PrismaClient;
+  text: string;
+}) =>
+  prismaClient.examplesuggestions.findMany({
+    where: {
+      source: {
+        path: ['text'],
+        equals: text,
+      },
+      merged: {
+        equals: null,
+      },
+    },
+  });
 export const searchPreExistingWordSuggestionsRegexQuery = (
   regex: SearchRegExp,
   projectId: string,
@@ -613,6 +921,20 @@ export const searchForAssociatedExampleSuggestions = (
   merged: { $eq: null },
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
+
+export const prismaSearchForAssociatedExampleSuggestions = (
+  prismaClient: PrismaClient,
+  originalExampleId: string,
+  projectId: string,
+) =>
+  prismaClient.examplesuggestions.findMany({
+    where: {
+      originalExampleId,
+      merged: null,
+      projectId,
+    },
+  });
+
 export const searchForAssociatedSuggestionsByTwitterId = (
   twitterPollId: string,
   projectId: string,
@@ -740,3 +1062,21 @@ export const searchTotalTranslationsOnExampleSuggestionsForUser = ({
   'translations.authorId': { $eq: uid },
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
+
+export const prismaSearchTotalTranslationsOnExampleSuggestionsForUser = async (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+) => {
+  // Right now Prisma doesn't support filtering inner JSON fields for postgres
+  // https://github.com/prisma/prisma/discussions/20497
+  const allSuggestions = await prismaClient.examplesuggestions.findMany({
+    where: {
+      projectId,
+    },
+  });
+  return allSuggestions.filter((suggestion) =>
+    // @ts-ignore
+    suggestion.translations.some((translation) => translation.authorId === uid),
+  );
+};

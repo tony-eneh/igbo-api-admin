@@ -2,22 +2,29 @@ import { NextFunction, Response } from 'express';
 import { assign, map, some, trim, uniq } from 'lodash';
 import mongoose, { Connection, Document } from 'mongoose';
 import { DICTIONARY_APP_URL } from 'src/backend/config';
+import { isPronunciationMp3, getPronunciationId } from 'src/backend/shared/utils/splitAudioUrl';
+import { prismaFindExampleSuggestionById } from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import findExampleById, { prismaFindExampleById } from 'src/backend/controllers/examples/helpers/findExampleById';
 import createExampleFromSuggestion from 'src/backend/controllers/examples/helpers/createExampleFromSuggestion';
-import findExampleById from 'src/backend/controllers/examples/helpers/findExampleById';
 import getExampleSuggestionByIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/getExampleSuggestionByIdHelper';
 import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/unmergeLatestMergedExampleSuggestionByExampleIdHelper';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { deleteAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
-import { searchExamplesRegexQuery, searchForAssociatedExampleSuggestions } from 'src/backend/controllers/utils/queries';
 import { searchEntitiesPipeline } from 'src/backend/controllers/utils/queries/pipelines';
 import { exampleSchema } from 'src/backend/models/Example';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { wordSchema } from 'src/backend/models/Word';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
-import { getPronunciationId, isPronunciationMp3 } from 'src/backend/shared/utils/splitAudioUrl';
+import {
+  prismaSearchExamplesRegexQuery,
+  prismaSearchForAssociatedExampleSuggestions,
+  searchExamplesRegexQuery,
+  searchForAssociatedExampleSuggestions,
+} from 'src/backend/controllers/utils/queries';
+import { PrismaClient } from '@prisma/client';
+import { packageResponse, handleQueries, updateDocumentMerge, addContentRange } from '../utils';
 import { sendMergedEmail } from '../email';
-import { handleQueries, packageResponse, updateDocumentMerge } from '../utils';
 
 /**
  *
@@ -27,12 +34,21 @@ import { handleQueries, packageResponse, updateDocumentMerge } from '../utils';
 export const getExamplesHelper = ({
   mongooseConnection,
   projectId,
+  prismaClient,
 }: {
   mongooseConnection: Connection;
   projectId: string;
+  prismaClient: PrismaClient | undefined;
 }): Promise<Interfaces.Example[]> => {
+  if (prismaClient) {
+    // @ts-ignore
+    return prismaClient.examples.findMany({
+      where: {
+        projectId,
+      },
+    });
+  }
   const Example = mongooseConnection.model('Example', exampleSchema);
-
   return Example.find({ projectId });
 };
 
@@ -42,14 +58,26 @@ export const getExamplesHelper = ({
  * @returns Delete result
  */
 export const deleteExampleByIdHelper = async ({
+  prismaClient,
   mongooseConnection,
   exampleId,
   projectId,
 }: {
+  prismaClient: PrismaClient | undefined;
   mongooseConnection: Connection;
   exampleId: string;
   projectId: string;
 }): Promise<mongoose.mongo.DeleteResult> => {
+  if (prismaClient) {
+    const deleted = await prismaClient.examples.delete({
+      where: {
+        id: exampleId,
+        projectId,
+      },
+    });
+    // @ts-expect-error
+    return deleted;
+  }
   const Example = mongooseConnection.model('Example', exampleSchema);
 
   const deleteResult = await Example.deleteOne({ _id: exampleId, projectId });
@@ -63,14 +91,28 @@ export const deleteExampleByIdHelper = async ({
  * @returns Delete result
  */
 export const deleteExamplesByIdsHelper = async ({
+  prismaClient,
   mongooseConnection,
   exampleIds,
   projectId,
 }: {
+  prismaClient: PrismaClient | undefined;
   mongooseConnection: Connection;
   exampleIds: string[];
   projectId: string;
 }): Promise<mongoose.mongo.DeleteResult> => {
+  if (prismaClient) {
+    const deleted = await prismaClient.examples.deleteMany({
+      where: {
+        projectId,
+        id: {
+          in: exampleIds,
+        },
+      },
+    });
+    // @ts-expect-error
+    return deleted;
+  }
   const Example = mongooseConnection.model('Example', exampleSchema);
 
   const deleteResult = await Example.deleteMany({ _id: exampleIds, projectId });
@@ -105,9 +147,15 @@ export const getExamples = async (
 ): Promise<Response | void> => {
   try {
     const { regexKeyword, skip, limit, filters, user, mongooseConnection, ...rest } = handleQueries(req);
-    const { query } = req;
+    const { query, prismaClient } = req;
     const { projectId } = query;
+    if (prismaClient) {
+      const allAvailableExamples = await prismaSearchExamplesRegexQuery(prismaClient, regexKeyword, filters, projectId);
+      const examples = await prismaSearchExamplesRegexQuery(prismaClient, regexKeyword, filters, projectId, limit);
+      return addContentRange(res, examples, allAvailableExamples);
+    }
     const Example = mongooseConnection.model('Example', exampleSchema);
+
     const regexMatch = searchExamplesRegexQuery(regexKeyword, filters, projectId);
 
     const { docs: examples, count } = await searchEntitiesPipeline<Interfaces.Example>({
@@ -137,10 +185,16 @@ export const getExample = async (
   next: NextFunction,
 ): Promise<Response | void> => {
   try {
-    const { mongooseConnection } = req;
+    const { mongooseConnection, prismaClient } = req;
     const { id } = req.params;
     const { projectId } = req.query;
-    const foundExample = await findExampleById({ id, projectId, mongooseConnection }).then((example) => {
+    let dbExample;
+    if (prismaClient) {
+      dbExample = prismaFindExampleById(prismaClient, id, projectId);
+    } else {
+      dbExample = findExampleById({ id, projectId, mongooseConnection });
+    }
+    const foundExample = await dbExample.then((example) => {
       if (!example) {
         throw new Error('No example exists with the provided id.');
       }
@@ -153,11 +207,30 @@ export const getExample = async (
 };
 
 /* Merges new data into an existing Example document */
-const mergeIntoExample = (
+const mergeIntoExample = async (
   exampleSuggestion: Interfaces.ExampleSuggestion,
   mergedBy: string,
   mongooseConnection: Connection,
-): Promise<Interfaces.Example> => {
+  prismaClient: PrismaClient | undefined,
+) => {
+  if (prismaClient) {
+    const example = await prismaClient.examples.update({
+      where: {
+        id: exampleSuggestion.originalExampleId,
+      },
+      // @ts-ignore
+      data: { ...exampleSuggestion },
+    });
+    return prismaClient.examplesuggestions.update({
+      where: {
+        id: example.id,
+      },
+      data: {
+        merged: example.id,
+        mergedBy,
+      },
+    });
+  }
   const Example = mongooseConnection.model('Example', exampleSchema);
   return Example.findOneAndUpdate({ _id: exampleSuggestion.originalExampleId }, exampleSuggestion.toObject()).then(
     async (example: Interfaces.Example) => {
@@ -175,6 +248,7 @@ export const executeMergeExample = async (
   exampleSuggestion: Interfaces.ExampleSuggestion,
   mergedBy: string,
   mongooseConnection: Connection,
+  prismaClient: PrismaClient | undefined,
 ): Promise<Interfaces.Example> => {
   const Word = mongooseConnection.model('Word', wordSchema);
 
@@ -186,25 +260,36 @@ export const executeMergeExample = async (
     throw new Error('Required information is missing, double check your provided data');
   }
 
-  if (some(exampleSuggestion.associatedWords, (associatedWord) => !mongoose.Types.ObjectId.isValid(associatedWord))) {
+  if (
+    !prismaClient &&
+    some(exampleSuggestion.associatedWords, (associatedWord) => !mongoose.Types.ObjectId.isValid(associatedWord))
+  ) {
     throw new Error('Invalid id found in associatedWords');
   }
 
-  await Promise.all(
-    map(exampleSuggestion.associatedWords, async (associatedWordId) => {
-      if (!(await Word.findById(associatedWordId))) {
-        throw new Error('Example suggestion associated words can only contain Word ids before merging');
-      }
-    }),
-  );
+  if (!prismaClient) {
+    await Promise.all(
+      map(exampleSuggestion.associatedWords, async (associatedWordId) => {
+        if (!(await Word.findById(associatedWordId))) {
+          throw new Error('Example suggestion associated words can only contain Word ids before merging');
+        }
+      }),
+    );
+  }
 
   if (exampleSuggestion.associatedWords.length !== uniq(exampleSuggestion.associatedWords).length) {
     throw new Error('Duplicates are not allows in associated words');
   }
 
   return exampleSuggestion.originalExampleId
-    ? mergeIntoExample(exampleSuggestion, mergedBy, mongooseConnection)
-    : createExampleFromSuggestion(exampleSuggestion, mergedBy, mongooseConnection);
+    ? mergeIntoExample(exampleSuggestion, mergedBy, mongooseConnection, prismaClient)
+    : createExampleFromSuggestion(
+        exampleSuggestion,
+        mergedBy,
+        mongooseConnection,
+        prismaClient,
+        exampleSuggestion.projectId,
+      );
 };
 
 /* Sends confirmation merged email to user if they provided an email */
@@ -244,11 +329,18 @@ export const mergeExample = async (
   next: NextFunction,
 ): Promise<Response | void> => {
   try {
-    const { body: data, user, mongooseConnection } = req;
+    const { body: data, user, mongooseConnection, prismaClient } = req;
     const { projectId } = req.query;
 
-    const exampleSuggestion = await getExampleSuggestionByIdHelper({ mongooseConnection, id: data.id, projectId });
-    const result: Interfaces.Example = await executeMergeExample(exampleSuggestion, user.uid, mongooseConnection);
+    const exampleSuggestion = prismaClient
+      ? await prismaFindExampleSuggestionById(prismaClient, data.id, projectId)
+      : await getExampleSuggestionByIdHelper({ mongooseConnection, id: data.id, projectId });
+    const result: Interfaces.Example = await executeMergeExample(
+      exampleSuggestion,
+      user.uid,
+      mongooseConnection,
+      prismaClient,
+    );
     await handleSendingMergedEmail(
       {
         ...(result.toObject ? result.toObject() : result),
@@ -282,6 +374,7 @@ export const putExample = async (
       params: { id },
       query: { projectId },
       mongooseConnection,
+      prismaClient,
     } = req;
 
     if (!data.source?.text && !data.translations?.[0]?.text) {
@@ -300,15 +393,20 @@ export const putExample = async (
       return next(new Error('Duplicates are not allows in associated words'));
     }
 
-    const savedExample = await findExampleById({ id, projectId, mongooseConnection }).then(
-      async (example: Interfaces.Example) => {
-        if (!example) {
-          throw new Error("Example doesn't exist");
-        }
-        const updatedExample = assign(example, data);
-        return updatedExample.save();
-      },
-    );
+    let dbExample;
+    if (prismaClient) {
+      dbExample = prismaFindExampleById(prismaClient, id, projectId);
+    } else {
+      findExampleById({ id, projectId, mongooseConnection });
+    }
+
+    const savedExample = await dbExample.then(async (example: Interfaces.Example) => {
+      if (!example) {
+        throw new Error("Example doesn't exist");
+      }
+      const updatedExample = assign(example, data);
+      return updatedExample.save();
+    });
     return res.send(savedExample);
   } catch (err) {
     return next(err);
@@ -331,14 +429,16 @@ export const downgradeExample = async (
       params: { id },
       query: { projectId },
       mongooseConnection,
+      prismaClient,
     } = req;
 
     const unmergedExampleSuggestion = await unmergeLatestMergedExampleSuggestionByExampleIdHelper({
+      prismaClient,
       mongooseConnection,
       exampleId: id,
       projectId,
     });
-    await deleteExampleByIdHelper({ mongooseConnection, exampleId: id, projectId });
+    await deleteExampleByIdHelper({ prismaClient, mongooseConnection, exampleId: id, projectId });
 
     return res.send({ unmergedExampleSuggestion });
   } catch (err) {
@@ -362,12 +462,14 @@ export const downgradeExamples = async (
       body: ids,
       query: { projectId },
       mongooseConnection,
+      prismaClient,
     } = req;
 
     await ids.reduce(
       (promise, id) =>
         promise.then(async () => {
           const res = await unmergeLatestMergedExampleSuggestionByExampleIdHelper({
+            prismaClient,
             mongooseConnection,
             exampleId: id,
             projectId,
@@ -376,7 +478,7 @@ export const downgradeExamples = async (
         }),
       Promise.resolve(),
     );
-    await deleteExamplesByIdsHelper({ mongooseConnection, exampleIds: ids, projectId });
+    await deleteExamplesByIdsHelper({ prismaClient, mongooseConnection, exampleIds: ids, projectId });
 
     return res.send({ success: ids.length });
   } catch (err) {
@@ -391,11 +493,17 @@ export const getAssociatedExampleSuggestions = async (
   next: NextFunction,
 ): Promise<Response | void> => {
   try {
-    const { mongooseConnection } = req;
+    const { mongooseConnection, prismaClient } = req;
     const { id } = req.params;
     const { projectId } = req.query;
-    const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
-    const exampleSuggestions = await ExampleSuggestion.find(searchForAssociatedExampleSuggestions(id, projectId));
+    let exampleSuggestionsDB;
+    if (prismaClient) {
+      exampleSuggestionsDB = prismaSearchForAssociatedExampleSuggestions(prismaClient, id, projectId);
+    } else {
+      const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
+      exampleSuggestionsDB = ExampleSuggestion.find(searchForAssociatedExampleSuggestions(id, projectId));
+    }
+    const exampleSuggestions = await exampleSuggestionsDB;
     return res.send(exampleSuggestions);
   } catch (err) {
     return next(err);

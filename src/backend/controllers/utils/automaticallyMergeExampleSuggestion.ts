@@ -7,6 +7,7 @@ import Author from 'src/backend/shared/constants/Author';
 import LacunaFundExtensionCrowdsourcers from 'src/backend/shared/constants/LacunaFundExtensionCrowdsourcers';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
+import { PrismaClient } from '@prisma/client';
 import { executeMergeExample } from '../examples';
 
 const MINIMUM_REVIEWS = 2;
@@ -69,9 +70,11 @@ const removeDeniedAudio = async (rawExampleSuggestion: ExampleSuggestion) => {
 const automaticallyMergeExampleSuggestion = async ({
   exampleSuggestion,
   mongooseConnection,
+  prismaClient,
 }: {
   exampleSuggestion: ExampleSuggestion;
   mongooseConnection: Connection;
+  prismaClient: PrismaClient | undefined;
 }): Promise<Example | null> => {
   if (
     !exampleSuggestion.exampleForSuggestion &&
@@ -93,7 +96,12 @@ const automaticallyMergeExampleSuggestion = async ({
     })
   ) {
     const cleanedExampleSuggestion = await removeDeniedAudio(exampleSuggestion);
-    const example = await executeMergeExample(cleanedExampleSuggestion, Author.SYSTEM, mongooseConnection);
+    const example = await executeMergeExample(
+      cleanedExampleSuggestion,
+      Author.SYSTEM,
+      mongooseConnection,
+      prismaClient,
+    );
     return example;
   }
   return null;
