@@ -34,10 +34,10 @@ const fallbackUser = {
 
 /* Given a list of keys, where each key's value is a list of Firebase uids,
  * replace each uid with a user object */
-export const populateFirebaseUsers = async (
+export const populateFirebaseUsers = async <T>(
   doc: { [key: string]: string | number | { [key: string]: string } },
   keys: string[],
-): Promise<{ [key: string]: string | number | { [key: string]: string } }> => {
+): Promise<T> => {
   const docWithPopulateFirebaseUsers = assign(doc);
   await Promise.all(
     map(keys, async (key) => {
@@ -56,6 +56,7 @@ export const populateFirebaseUsers = async (
       console.warn(`The user with the id ${docWithPopulateFirebaseUsers.authorId} doesn't exist in this database`);
       return fallbackUser;
     })) || {};
+
   return assign(doc, { author: authorRes });
 };
 
