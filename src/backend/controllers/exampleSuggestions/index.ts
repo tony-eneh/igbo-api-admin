@@ -403,7 +403,7 @@ export const postBulkUploadExampleSuggestions = async (
       success: true,
       message: 'Success',
       meta: {
-        sentenceData: prismaClient ? example.source.text : JSON.parse(example.source).text,
+        sentenceData: example.source.text,
         id: prismaClient ? example.id : example._id,
       },
     }));
