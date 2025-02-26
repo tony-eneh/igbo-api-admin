@@ -114,7 +114,7 @@ const streamFiles = async ({
   mongooseConnection: Connection;
   projectId: string;
   archiveStream: { append: (buffer: string, path: string) => void; finalize: () => void };
-  prismaClient: PrismaClient;
+  prismaClient?: PrismaClient;
 }) => {
   const examples = await getExamplesHelper({ mongooseConnection, projectId, prismaClient });
   const cleanedExamples = examples.map(cleanExample);
@@ -171,7 +171,7 @@ export const onExportData = async ({
 }): Promise<void> => {
   const mongooseConnection = await connectDatabase();
   // TODO: check if self hosted and get from client arg
-  const prismaClient = new PrismaClient();
+  // const prismaClient = new PrismaClient();
   const archiveStream = archiver('zip');
   const passthrough = new stream.PassThrough();
 
@@ -183,7 +183,7 @@ export const onExportData = async ({
   });
 
   // Stream all files to archive stream, upload to AWS S3, and create DatasetExport
-  await streamFiles({ mongooseConnection, projectId, archiveStream, prismaClient });
+  await streamFiles({ mongooseConnection, projectId, archiveStream });
   const [destinationBucket, exportFileKey] = await uploadTask(passthrough, projectId);
   await postDatasetExportHelper({ mongooseConnection, projectId, fileName: exportFileKey });
 
