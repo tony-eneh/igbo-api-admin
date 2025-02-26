@@ -107,7 +107,6 @@ export const combineWords = ({
     tags = [],
   } = wordToDelete;
   updatedWord.pronunciation = updatedWord.pronunciation || pronunciation;
-  // @ts-expect-error
   const updatedDefinitions: Interfaces.Word['definitions'] =
     // @ts-expect-error
     [...updatedWord.definitions].map((definitionGroup) => definitionGroup.toObject());
