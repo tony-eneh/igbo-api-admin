@@ -1,6 +1,11 @@
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 
-const LanguageLabels = {
+const LanguageLabels: {
+  [key in LanguageEnum]: {
+    value: LanguageEnum;
+    label: string;
+  };
+} = {
   [LanguageEnum.UNSPECIFIED]: {
     value: LanguageEnum.UNSPECIFIED,
     label: 'Unspecified',
@@ -8,6 +13,10 @@ const LanguageLabels = {
   [LanguageEnum.ENGLISH]: {
     value: LanguageEnum.ENGLISH,
     label: 'English',
+  },
+  [LanguageEnum.LIBERIA_KPELLE]: {
+    value: LanguageEnum.LIBERIA_KPELLE,
+    label: 'Liberia Kpelle',
   },
   [LanguageEnum.FRENCH]: {
     value: LanguageEnum.FRENCH,
