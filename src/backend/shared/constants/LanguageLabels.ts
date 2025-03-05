@@ -14,6 +14,10 @@ const LanguageLabels: {
     value: LanguageEnum.ENGLISH,
     label: 'English',
   },
+  [LanguageEnum.EZAA]: {
+    value: LanguageEnum.EZAA,
+    label: 'Ezaa',
+  },
   [LanguageEnum.LIBERIA_KPELLE]: {
     value: LanguageEnum.LIBERIA_KPELLE,
     label: 'Liberia Kpelle',

@@ -2,6 +2,7 @@
 enum LanguageEnum {
   UNSPECIFIED = 'UNSPECIFIED',
   ENGLISH = 'eng',
+  EZAA = 'eza',
   LIBERIA_KPELLE = 'xpe',
   FRENCH = 'fra',
   HAUSA = 'hau',
