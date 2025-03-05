@@ -1,5 +1,5 @@
+import { NextFunction, Response } from 'express';
 import Joi from 'joi';
-import { Response, NextFunction } from 'express';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 
@@ -15,7 +15,7 @@ export const translationSchema = Joi.object().keys({
           .messages({ 'alternatives.types': 'A language is required.' }),
         pronunciations: Joi.array().items(
           Joi.object().keys({
-            audio: Joi.string().messages({ 'string.empty': 'An audio pronunciation is required.' }),
+            audio: Joi.string().messages({ 'string.empty': 'An audio pronunciation is required.' }).optional(),
           }),
         ),
       }),
