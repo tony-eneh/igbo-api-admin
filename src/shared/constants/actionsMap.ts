@@ -159,6 +159,26 @@ export default {
     },
     successMessage: 'User role has been updated 👩🏾‍💻',
   },
+  [ActionTypes.DOWNGRADE]: {
+    type: 'Downgrade Document',
+    title: 'Downgrade Document',
+    content: `Are you sure you want to downgrade this document? 
+    Downgrading a document will move it from Finalized data to Draft data. 
+    This will not delete your document data.`,
+    executeAction: ({ resource, record }: { resource: Collections; record: Record }): Promise<any> =>
+      deleteDocument({ resource, record }),
+    successMessage: 'Document has been downgraded.',
+  },
+  [ActionTypes.BULK_DOWNGRADE]: {
+    type: 'Bulk Downgrade Documents',
+    title: 'Bulk Downgrade Documents',
+    content: `Are you sure you want to downgrade these documents? 
+    Downgrading documents will move them from Finalized data to Draft data.
+    This will not delete your document data.`,
+    executeAction: ({ ids, resource }: { ids: string[]; resource: Collections }): Promise<any> =>
+      bulkDeleteDocuments({ resource, ids }),
+    successMessage: 'Documents have been downgraded.',
+  },
   [ActionTypes.ASSIGNED_GROUPS]: {
     type: 'Assign groups',
     title: 'Edit Assigned Groups',
