@@ -97,6 +97,7 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
             className="w-full flex-1"
             placeholder="Select source language"
             options={Object.values(LanguageLabels).filter((label) => label.value !== LanguageEnum.UNSPECIFIED)}
+            defaultValue={get(getValues(), `examples[${index}].source.language`)}
             onChange={onSelectSourceLanguage}
           />
         </HStack>
@@ -120,6 +121,7 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
             className="w-full flex-1"
             placeholder="Select destination language"
             options={Object.values(LanguageLabels).filter((label) => label.value !== LanguageEnum.UNSPECIFIED)}
+            defaultValue={get(getValues(), `examples[${index}].translations.0.language`)}
             onChange={onSelectDestinationLanguage}
           />
         </HStack>

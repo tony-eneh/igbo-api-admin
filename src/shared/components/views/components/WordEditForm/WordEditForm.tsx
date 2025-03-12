@@ -1,5 +1,5 @@
 import { Box, Button, Heading, Text, useToast } from '@chakra-ui/react';
-import { assign, compact, flow, get, map, omit, uniqBy } from 'lodash';
+import { assign, compact, flow, get, map, omit } from 'lodash';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { Record, useNotify } from 'react-admin';
 import { Controller, useForm } from 'react-hook-form';
@@ -58,8 +58,8 @@ const createCacheWordData = (data: FormData, record: Record | Word = { id: null,
       igboDefinitions: definition.igboDefinitions || [],
     })),
     variations: sanitizeWith(data.variations || [], 'text'),
-    relatedTerms: sanitizeWith(uniqBy(data.relatedTerms || [], 'id')),
-    stems: sanitizeWith(uniqBy(data.stems || [], 'id')),
+    relatedTerms: (data.relatedTerms || []).map(({ text }) => text),
+    stems: (data.stems || []).map(({ text }) => text),
     examples: sanitizeExamples(data.examples || []),
     pronunciation: data.pronunciation || '',
     tags: sanitizeTags(data.tags || []),

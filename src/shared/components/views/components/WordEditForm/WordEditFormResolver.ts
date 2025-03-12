@@ -104,6 +104,7 @@ const schema = Joi.object({
     .items(
       Joi.object({
         id: Joi.string(),
+        text: Joi.string(),
       }),
     ),
   relatedTerms: Joi.array()
@@ -111,6 +112,7 @@ const schema = Joi.object({
     .items(
       Joi.object({
         id: Joi.string(),
+        text: Joi.string(),
       }),
     ),
   pronunciation: Joi.string().allow('').optional(),
