@@ -415,7 +415,7 @@ export const bulkDeleteWordSuggestions = async (
       exampleSuggestionSchema,
     );
     const WordSuggestion = mongooseConnection.model<Interfaces.WordSuggestion>('WordSuggestion', wordSuggestionSchema);
-    const result = await WordSuggestion.find({ _id: { $in: ids }, projectId, merged: null })
+    await WordSuggestion.find({ _id: { $in: ids }, projectId, merged: null })
       .then(async (wordSuggestions: Interfaces.WordSuggestion[]) => {
         if (!wordSuggestions) {
           throw new Error('No word suggestions exist with the provided id.');
@@ -428,7 +428,8 @@ export const bulkDeleteWordSuggestions = async (
       .catch((err) => {
         throw new Error(err.message || 'An error has occurred while deleting and return a single word suggestion');
       });
-    return res.send(result);
+    const deleteResult = await WordSuggestion.deleteMany({ _id: { $in: ids }, projectId, merge: null });
+    return res.send(deleteResult);
   } catch (err) {
     return next(err);
   }
