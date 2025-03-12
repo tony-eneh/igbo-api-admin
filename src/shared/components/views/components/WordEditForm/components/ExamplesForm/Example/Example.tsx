@@ -1,19 +1,21 @@
-import React, { ReactElement, useEffect, useState } from 'react';
+import { Box, HStack, Spinner } from '@chakra-ui/react';
 import { get } from 'lodash';
-import { Box, Spinner } from '@chakra-ui/react';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { Input } from 'src/shared/primitives';
-import network from 'src/utils/dataProvider';
-import Collection from 'src/shared/constants/Collection';
+import Select from 'react-select';
+import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
+import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import useFirebaseUid from 'src/hooks/useFirebaseUid';
 import ResourceConnectionButton from 'src/shared/components/buttons/ResourceConnectionButton';
-import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
-import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import Collection from 'src/shared/constants/Collection';
+import { Input } from 'src/shared/primitives';
 import getRecordLanguages from 'src/shared/utils/getRecordLanguages';
+import network from 'src/utils/dataProvider';
 import AudioRecorder from '../../../../AudioRecorder';
-import ExamplesInterface from './ExamplesInterface';
 import NsibidiInput from '../../NsibidiForm/NsibidiInput';
+import ExamplesInterface from './ExamplesInterface';
 
 const Example = ({ example, index, remove, control, setValue, getValues }: ExamplesInterface): ReactElement => {
   const [originalRecord, setOriginalRecord] = useState(null);
@@ -27,12 +29,23 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
     exampleId = '',
     originalExampleId,
   } = example;
+  const [localExample, setLocalExample] = useState(example);
   const [isExistingExample, setIsExistingExample] = useState(!!originalExampleId);
-  const { sourceLanguage, destinationLanguage } = getRecordLanguages(example);
+  const { sourceLanguage, destinationLanguage } = getRecordLanguages(localExample);
   const deleteMessage = isExistingExample
     ? `This is an existing example suggestion that is being updated. Clicking this button will NOT
     permanently delete the example sentence, rather it will be archived (saved) but hidden.`
     : 'This is a new example suggestion. Clicking this button will delete it permanently.';
+
+  const onSelectSourceLanguage = ({ value }) => {
+    setValue(`examples[${index}].source.language`, value);
+    setLocalExample(getValues(`examples[${index}]`));
+  };
+
+  const onSelectDestinationLanguage = ({ value }) => {
+    setValue(`examples[${index}].translations.0.language`, value);
+    setLocalExample(getValues(`examples[${index}]`));
+  };
 
   useEffect(() => {
     setIsExistingExample(!!originalExampleId);
@@ -45,6 +58,8 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
       );
     })();
   }, []);
+
+  console.log(example);
 
   return originalRecord ? (
     <Box className="list-container" key={`${exampleId}-${get(source, 'text')}-${get(translations, '0.text')}`}>
@@ -67,27 +82,50 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
           control={control}
         />
         <h3 className="text-gray-700">{`${sourceLanguage}:`}</h3>
-        <Controller
-          render={({ field: props }) => (
-            <Input {...props} placeholder={`Example in ${sourceLanguage}`} data-test={`examples-${index}-igbo-input`} />
-          )}
-          name={`examples[${index}].source.text`}
-          defaultValue={get(source, 'text')}
-          control={control}
-        />
+        <HStack>
+          <Controller
+            render={({ field: props }) => (
+              <Input
+                {...props}
+                flex={2}
+                placeholder={`Example in ${sourceLanguage}`}
+                data-test={`examples-${index}-igbo-input`}
+              />
+            )}
+            name={`examples[${index}].source.text`}
+            defaultValue={get(source, 'text')}
+            control={control}
+          />
+          <Select
+            className="w-full flex-1"
+            placeholder="Select the source language"
+            options={Object.values(LanguageLabels).filter((label) => label.value !== LanguageEnum.UNSPECIFIED)}
+            onChange={onSelectSourceLanguage}
+          />
+        </HStack>
         <h3 className="text-gray-700">{`${destinationLanguage}:`}</h3>
-        <Controller
-          render={({ field: props }) => (
-            <Input
-              {...props}
-              placeholder="Example in English (literal)"
-              data-test={`examples-${index}-english-input`}
-            />
-          )}
-          name={`examples[${index}].translations.0.text`}
-          defaultValue={get(source, 'translations.0.text')}
-          control={control}
-        />
+        <HStack gap="4">
+          <Controller
+            render={({ field: props }) => (
+              <Input
+                {...props}
+                flex={2}
+                isDisabled={Boolean(destinationLanguage === 'Destination language')}
+                placeholder={`Example in ${destinationLanguage} (literal)`}
+                data-test={`examples-${index}-english-input`}
+              />
+            )}
+            name={`examples[${index}].translations.0.text`}
+            defaultValue={get(source, 'translations.0.text')}
+            control={control}
+          />
+          <Select
+            className="w-full flex-1"
+            placeholder="Select the destination language"
+            options={Object.values(LanguageLabels).filter((label) => label.value !== LanguageEnum.UNSPECIFIED)}
+            onChange={onSelectDestinationLanguage}
+          />
+        </HStack>
         <h3 className="text-gray-700">Meaning:</h3>
         <Controller
           render={({ field: props }) => (
@@ -101,31 +139,34 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
           defaultValue={meaning}
           control={control}
         />
-        <h3 className="text-gray-700">Nsịbịdị:</h3>
-        <Controller
-          render={({ field: props }) => (
-            <NsibidiInput
-              {...props}
-              placeholder="Example in Nsịbịdị"
-              data-test={`examples-${index}-nsibidi-input`}
-              nsibidiFormName={`examples[${index}].nsibidiCharacters`}
+        {/* Only render Nsibidi if working with Igbo */}
+        {destinationLanguage === LanguageLabels[LanguageEnum.IGBO]?.label ? (
+          <>
+            <h3 className="text-gray-700">Nsịbịdị:</h3>
+            <Controller
+              render={({ field: props }) => (
+                <NsibidiInput
+                  {...props}
+                  placeholder="Example in Nsịbịdị"
+                  data-test={`examples-${index}-nsibidi-input`}
+                  nsibidiFormName={`examples[${index}].nsibidiCharacters`}
+                  control={control}
+                />
+              )}
+              name={`examples[${index}].nsibidi`}
+              defaultValue={nsibidi}
               control={control}
-            />
-          )}
-          name={`examples[${index}].nsibidi`}
-          defaultValue={nsibidi}
-          control={control}
-        />
+            />{' '}
+          </>
+        ) : null}
         <input
           style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
-          name={`examples[${index}].style.value`}
-          ref={control.register}
+          {...control.register(`examples[${index}].style.value`)}
           defaultValue={get(example, 'style.value') || ExampleStyleEnum.NO_STYLE}
         />
         <input
           style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
-          name={`examples[${index}].style.label`}
-          ref={control.register}
+          {...control.register(`examples[${index}].style.value`)}
           defaultValue={get(example, 'style.label') || ExampleStyle[ExampleStyleEnum.NO_STYLE].label}
         />
         {source.pronunciations?.length ? (
@@ -133,14 +174,12 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
             <>
               <input
                 style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
-                name={`examples[${index}].source.pronunciations[${pronunciationIndex}].audio`}
-                ref={control.register}
+                {...control.register(`examples[${index}].source.pronunciations[${pronunciationIndex}].audio`)}
                 defaultValue={source.pronunciations[pronunciationIndex]?.audio}
               />
               <input
                 style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
-                name={`examples[${index}].source.pronunciations[${pronunciationIndex}].speaker`}
-                ref={control.register}
+                {...control.register(`examples[${index}].source.pronunciations[${pronunciationIndex}].speaker`)}
                 defaultValue={source.pronunciations[pronunciationIndex]?.speaker}
               />
             </>
@@ -149,14 +188,13 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
           <>
             <input
               style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
-              name={`examples[${index}].pronunciations[0].audio`}
-              ref={control.register}
+              {...control.register(`examples[${index}].pronunciations[0].audio`)}
               defaultValue={source.pronunciations[0]?.audio}
             />
             <input
               style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
               name={`examples[${index}].pronunciations[0].speaker`}
-              ref={control.register}
+              {...control.register(`examples[${index}].pronunciations[0].audio`)}
               defaultValue={source.pronunciations[0]?.speaker}
             />
           </>

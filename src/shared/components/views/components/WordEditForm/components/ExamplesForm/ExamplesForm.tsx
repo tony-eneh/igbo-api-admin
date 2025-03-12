@@ -1,15 +1,15 @@
-import React, { ReactElement } from 'react';
 import { Accordion, AccordionButton, AccordionIcon, AccordionItem, AccordionPanel, Box, Text } from '@chakra-ui/react';
 import { get } from 'lodash';
+import React, { ReactElement } from 'react';
+import ReactAudioPlayer from 'react-audio-player';
 import { useFieldArray } from 'react-hook-form';
 import { LuArchive } from 'react-icons/lu';
-import ReactAudioPlayer from 'react-audio-player';
+import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
 import ShowTextRenderer from 'src/shared/components/views/components/ShowDocumentStats/component/ShowTextRenderer';
-import AddExampleButton from './AddExampleButton';
-import SearchAndAddExampleButton from './SearchAndAddExampleButton';
 import FormHeader from '../../../FormHeader';
-import ExamplesFormInterface from './ExamplesFormInterface';
+import AddExampleButton from './AddExampleButton';
 import Example from './Example';
+import ExamplesFormInterface from './ExamplesFormInterface';
 
 const ExamplesForm = ({ control, setValue, getValues }: ExamplesFormInterface): ReactElement => {
   const {
@@ -21,6 +21,26 @@ const ExamplesForm = ({ control, setValue, getValues }: ExamplesFormInterface): 
     name: 'examples',
   });
   const archivedExamples = examples.filter(({ archived = false }) => archived);
+
+  const handleAddExample = () => {
+    append({
+      originalExampleId: '',
+      translations: [
+        {
+          language: LanguageEnum.UNSPECIFIED,
+          text: '',
+          pronunciations: [],
+          approvals: [],
+          denials: [],
+        },
+      ],
+      meaning: '',
+      nsibidi: '',
+      nsibidiCharacters: [],
+      editorsNotes: '',
+      userComments: '',
+    });
+  };
 
   return (
     <>
@@ -63,8 +83,8 @@ const ExamplesForm = ({ control, setValue, getValues }: ExamplesFormInterface): 
         </Accordion>
       </Box>
       <Box className="w-full flex flex-col lg:flex-row justify-center items-center space-y-3 lg:space-y-0 lg:space-x-3">
-        <AddExampleButton append={append} />
-        <SearchAndAddExampleButton append={append} />
+        <AddExampleButton append={handleAddExample} />
+        {/* <SearchAndAddExampleButton append={append} /> */}
       </Box>
       {archivedExamples.length ? (
         <ShowTextRenderer title="Archived sentences" icon={<LuArchive />}>
