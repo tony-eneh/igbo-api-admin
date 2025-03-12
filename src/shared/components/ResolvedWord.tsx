@@ -1,19 +1,28 @@
 import { Box, Spinner, Text, Tooltip } from '@chakra-ui/react';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { LuFileWarning } from 'react-icons/lu';
-import { getWord } from '../API';
+import { getWord, getWordSuggestion } from '../API';
 import Collections from '../constants/Collection';
 
-const ResolvedWord = ({ wordId }: { wordId: string }): ReactElement => {
+const ResolvedWord = ({ wordId, isSuggestion }: { wordId: string; isSuggestion?: boolean }): ReactElement => {
   const [resolvedWord, setResolvedWord] = useState(null);
   const [isLinked, setIsLinked] = useState(true);
 
   useEffect(() => {
     (async () => {
-      const word = await getWord(wordId, { dialects: true }).catch(() => {
-        setIsLinked(false);
-        return { word: wordId };
-      });
+      let word = { word: wordId };
+
+      if (isSuggestion) {
+        word = await getWordSuggestion(wordId, { dialects: true }).catch(() => {
+          setIsLinked(false);
+          return { word: wordId };
+        });
+      } else {
+        word = await getWord(wordId, { dialects: true }).catch(() => {
+          setIsLinked(false);
+          return { word: wordId };
+        });
+      }
       setResolvedWord(word);
     })();
   }, []);

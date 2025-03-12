@@ -1,6 +1,6 @@
 import { Box, chakra, HStack, Skeleton, Text, Tooltip, VStack } from '@chakra-ui/react';
 import diff from 'deep-diff';
-import { get } from 'lodash';
+import { get, has } from 'lodash';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { ShowProps, useShowController } from 'react-admin';
 import ReactAudioPlayer from 'react-audio-player';
@@ -260,7 +260,11 @@ const ExampleShow = (props: ShowProps): ReactElement => {
                   associatedWords?.map((associatedWord, index) => (
                     <Box key={associatedWord} className="flex flex-row items-center space-x-2">
                       <Text>{`${index + 1}. `}</Text>
-                      <ResolvedWord key={associatedWord} wordId={associatedWord} />
+                      <ResolvedWord
+                        key={associatedWord}
+                        wordId={associatedWord}
+                        isSuggestion={has(record, 'originalExampleId') || record.exampleForSuggestion}
+                      />
                     </Box>
                   ))
                 ) : (

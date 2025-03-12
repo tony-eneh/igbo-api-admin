@@ -36,6 +36,14 @@ export const getWords = async (word: string): Promise<Word[]> =>
     })
   ).data;
 
+export const getWordSuggestion = async (id: string, { dialects } = { dialects: true }): Promise<WordSuggestion> => {
+  const { data: result } = await request({
+    method: 'GET',
+    url: `${Collection.WORD_SUGGESTIONS}/${id}?dialects=${dialects}`,
+  });
+  return result;
+};
+
 export const getWordSuggestions = async (word: string): Promise<any> =>
   (
     await request({
