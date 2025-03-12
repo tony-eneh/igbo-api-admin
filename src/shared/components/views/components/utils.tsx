@@ -1,8 +1,9 @@
 import { Avatar, Link } from '@chakra-ui/react';
-import { compact, get, trim } from 'lodash';
+import { compact, get, omit, trim } from 'lodash';
 import React, { ReactElement } from 'react';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import View from 'src/shared/constants/Views';
 
 /* Removes white space from arrays that contains spaces */
@@ -34,26 +35,29 @@ export const sanitizeExamples = (examples = []): ExampleClientData[] => {
   return examples
     .map(({ source, translations, meaning, nsibidi, nsibidiCharacters, exampleId }, index) => {
       const { originalExampleId } = originalExamplesFromIds[index]?.dataset || {};
-      return {
-        source: {
-          language: get(source, 'language') || LanguageEnum.UNSPECIFIED,
-          text: get(source, 'text') || '',
-          pronunciations: (get(source, 'pronunciations') || []).filter(({ audio }) => audio),
+      return omit(
+        {
+          source: {
+            language: get(source, 'language.value') || LanguageEnum.UNSPECIFIED,
+            text: get(source, 'text') || '',
+            pronunciations: (get(source, 'pronunciations') || []).filter(({ audio }) => audio),
+          },
+          translations: (translations || []).map(
+            ({ language = LanguageLabels.UNSPECIFIED, pronunciations = [], text = '' }) => ({
+              language: language.value,
+              text,
+              pronunciations: pronunciations.filter(({ audio }) => audio),
+            }),
+          ),
+          nsibidi,
+          meaning,
+          ...(originalExampleId ? { originalExampleId } : {}),
+          ...(exampleId ? { id: exampleId } : {}),
+          associatedWords: compact(examplesFromAssociatedWords[index]?.dataset?.associatedWords.split(',')),
+          nsibidiCharacters: sanitizeWith(nsibidiCharacters || []),
         },
-        translations: (translations || []).map(
-          ({ language = LanguageEnum.UNSPECIFIED, pronunciations = [], text = '' }) => ({
-            language,
-            text,
-            pronunciations: pronunciations.filter(({ audio }) => audio),
-          }),
-        ),
-        nsibidi,
-        meaning,
-        ...(originalExampleId ? { originalExampleId } : {}),
-        ...(exampleId ? { id: exampleId } : {}),
-        associatedWords: compact(examplesFromAssociatedWords[index]?.dataset?.associatedWords.split(',')),
-        nsibidiCharacters: sanitizeWith(nsibidiCharacters || []),
-      };
+        'pronunciations',
+      );
     })
     .filter((example) => get(example, 'source.text') && get(example, 'translations.0.text'));
 };

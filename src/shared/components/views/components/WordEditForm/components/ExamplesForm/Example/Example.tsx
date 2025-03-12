@@ -29,6 +29,7 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
     exampleId = '',
     originalExampleId,
   } = example;
+  // Need localExample to rerender on state change
   const [localExample, setLocalExample] = useState(example);
   const [isExistingExample, setIsExistingExample] = useState(!!originalExampleId);
   const { sourceLanguage, destinationLanguage } = getRecordLanguages(localExample);
@@ -37,14 +38,14 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
     permanently delete the example sentence, rather it will be archived (saved) but hidden.`
     : 'This is a new example suggestion. Clicking this button will delete it permanently.';
 
-  const onSelectSourceLanguage = ({ value }) => {
-    setValue(`examples[${index}].source.language`, value);
-    setLocalExample(getValues(`examples[${index}]`));
+  const onSelectSourceLanguage = (languageLabel) => {
+    setValue(`examples[${index}].source.language`, languageLabel);
+    setLocalExample({ ...(getValues(`examples[${index}]`) || {}) });
   };
 
-  const onSelectDestinationLanguage = ({ value }) => {
-    setValue(`examples[${index}].translations.0.language`, value);
-    setLocalExample(getValues(`examples[${index}]`));
+  const onSelectDestinationLanguage = (languageLabel) => {
+    setValue(`examples[${index}].translations.0.language`, languageLabel);
+    setLocalExample({ ...(getValues(`examples[${index}]`) || {}) });
   };
 
   useEffect(() => {
@@ -58,8 +59,6 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
       );
     })();
   }, []);
-
-  console.log(example);
 
   return originalRecord ? (
     <Box className="list-container" key={`${exampleId}-${get(source, 'text')}-${get(translations, '0.text')}`}>
@@ -104,7 +103,7 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
           />
         </HStack>
         <h3 className="text-gray-700">{`${destinationLanguage}:`}</h3>
-        <HStack gap="4">
+        <HStack>
           <Controller
             render={({ field: props }) => (
               <Input
@@ -140,7 +139,8 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
           control={control}
         />
         {/* Only render Nsibidi if working with Igbo */}
-        {destinationLanguage === LanguageLabels[LanguageEnum.IGBO]?.label ? (
+        {destinationLanguage === LanguageLabels[LanguageEnum.IGBO].label ||
+        sourceLanguage === LanguageLabels[LanguageEnum.IGBO].label ? (
           <>
             <h3 className="text-gray-700">Nsịbịdị:</h3>
             <Controller
@@ -188,13 +188,12 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
           <>
             <input
               style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
-              {...control.register(`examples[${index}].pronunciations[0].audio`)}
+              {...control.register(`examples[${index}].source.pronunciations[0].audio`)}
               defaultValue={source.pronunciations[0]?.audio}
             />
             <input
               style={{ position: 'absolute', pointerEvents: 'none', opacity: 0 }}
-              name={`examples[${index}].pronunciations[0].speaker`}
-              {...control.register(`examples[${index}].pronunciations[0].audio`)}
+              {...control.register(`examples[${index}].source.pronunciations[0].audio`)}
               defaultValue={source.pronunciations[0]?.speaker}
             />
           </>
@@ -202,13 +201,13 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
         {/* Only updates the first audio in the example's pronunciation array */}
         <AudioRecorder
           path="pronunciations[0].audio"
-          getFormValues={() => get(getValues(), `examples[${index}].pronunciations[0].audio`)}
+          getFormValues={() => get(getValues(), `examples[${index}].source.pronunciations[0].audio`)}
           setPronunciation={(_, value) => {
-            if (!get(getValues(), `examples[${index}].pronunciations[0]`)) {
-              setValue(`examples[${index}].pronunciations`, [{ audio: value, speaker: uid }]);
+            if (!get(getValues(), `examples[${index}].source.pronunciations[0]`)) {
+              setValue(`examples[${index}].source.pronunciations`, [{ audio: value, speaker: uid }]);
             } else {
-              setValue(`examples[${index}].pronunciations[0].audio`, value);
-              setValue(`examples[${index}].pronunciations[0].speaker`, uid);
+              setValue(`examples[${index}].source.pronunciations[0].audio`, value);
+              setValue(`examples[${index}].source.pronunciations[0].speaker`, uid);
             }
           }}
           record={example}

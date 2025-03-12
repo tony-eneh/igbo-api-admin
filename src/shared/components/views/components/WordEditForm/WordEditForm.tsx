@@ -259,7 +259,7 @@ const WordEditForm = ({
       </Box>
       <DefinitionsForm errors={errors} control={control} record={record} getValues={getValues} />
       {isAnyDefinitionGroupAVerb ? <TensesForm record={record} errors={errors} control={control} /> : null}
-      <ExamplesForm control={control} setValue={setValue} getValues={getValues} />
+      <ExamplesForm control={control} setValue={setValue} getValues={getValues} errors={errors} />
       <Box
         className={
           'flex ' +

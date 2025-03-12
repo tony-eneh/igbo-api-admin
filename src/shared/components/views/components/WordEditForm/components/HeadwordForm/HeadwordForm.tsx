@@ -53,16 +53,19 @@ const HeadwordForm = ({ errors, control, getValues, record, watch, onChange }: H
         />
         <Controller
           render={({ field: props }) => (
-            <Input
-              {...props}
-              onChange={(e) => {
-                onChange(e);
-                return props.onChange(e);
-              }}
-              placeholder="i.e. ụgbo ala, biko, igwe, mmiri"
-              mb={2}
-              data-test="word-input"
-            />
+            <>
+              <Input
+                {...props}
+                onChange={(e) => {
+                  onChange(e);
+                  return props.onChange(e);
+                }}
+                placeholder="i.e. ụgbo ala, biko, igwe, mmiri"
+                mb={2}
+                data-test="word-input"
+              />
+              {errors.word && <p className="error">Word is required</p>}
+            </>
           )}
           name="word"
           control={control}
@@ -126,7 +129,6 @@ const HeadwordForm = ({ errors, control, getValues, record, watch, onChange }: H
         ) : null,
       )}
       <SuggestedWords word={watchedWord || ''} id={get(record, 'id')} />
-      {errors.word && <p className="error">Word is required</p>}
     </Box>
   );
 };

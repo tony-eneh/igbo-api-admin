@@ -1,11 +1,11 @@
-import mongoose from 'mongoose';
-import { Response, NextFunction } from 'express';
+import { NextFunction, Response } from 'express';
 import Joi from 'joi';
+import mongoose from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
-import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
-import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 
 const { Types } = mongoose;
 

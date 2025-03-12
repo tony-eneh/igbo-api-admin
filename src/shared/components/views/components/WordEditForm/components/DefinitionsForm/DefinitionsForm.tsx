@@ -80,6 +80,9 @@ const DefinitionsForm = ({ errors, control, getValues, record }: DefinitionsForm
           </Box>
         ))}
       </Box>
+      {!Array.isArray(errors.definitions) && errors.definitions ? (
+        <p className="error relative">There must be at least one definition</p>
+      ) : null}
     </Box>
   );
 };

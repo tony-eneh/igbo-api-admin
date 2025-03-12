@@ -4,14 +4,14 @@ import React, { ReactElement } from 'react';
 import ReactAudioPlayer from 'react-audio-player';
 import { useFieldArray } from 'react-hook-form';
 import { LuArchive } from 'react-icons/lu';
-import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import ShowTextRenderer from 'src/shared/components/views/components/ShowDocumentStats/component/ShowTextRenderer';
 import FormHeader from '../../../FormHeader';
 import AddExampleButton from './AddExampleButton';
 import Example from './Example';
 import ExamplesFormInterface from './ExamplesFormInterface';
 
-const ExamplesForm = ({ control, setValue, getValues }: ExamplesFormInterface): ReactElement => {
+const ExamplesForm = ({ control, setValue, getValues, errors }: ExamplesFormInterface): ReactElement => {
   const {
     fields: examples,
     append,
@@ -24,21 +24,17 @@ const ExamplesForm = ({ control, setValue, getValues }: ExamplesFormInterface): 
 
   const handleAddExample = () => {
     append({
-      originalExampleId: '',
       translations: [
         {
-          language: LanguageEnum.UNSPECIFIED,
+          language: LanguageLabels.UNSPECIFIED,
           text: '',
           pronunciations: [],
-          approvals: [],
-          denials: [],
         },
       ],
       meaning: '',
       nsibidi: '',
       nsibidiCharacters: [],
       editorsNotes: '',
-      userComments: '',
     });
   };
 
@@ -69,6 +65,7 @@ const ExamplesForm = ({ control, setValue, getValues }: ExamplesFormInterface): 
                     control={control}
                     setValue={setValue}
                     getValues={getValues}
+                    errors={errors}
                   />
                 ))
               ) : (

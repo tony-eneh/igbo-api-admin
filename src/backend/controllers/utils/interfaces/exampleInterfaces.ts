@@ -1,8 +1,5 @@
 import { Document, Types } from 'mongoose';
-import {
-  PronunciationData,
-  PronunciationSchema,
-} from 'src/backend/controllers/utils/interfaces/pronunciationInterfaces';
+import { PronunciationSchema } from 'src/backend/controllers/utils/interfaces/pronunciationInterfaces';
 import { ViewableSection } from 'src/backend/controllers/utils/interfaces/viewableSectionInterfaces';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import LanguageEnum from 'src/backend/shared/constants/LanguageEnum';
@@ -15,7 +12,6 @@ export interface ExampleClientData {
   meaning: string;
   nsibidi: string;
   nsibidiCharacters: string[];
-  pronunciations: Partial<PronunciationData>[];
   type: SentenceTypeEnum;
   style: ExampleStyleEnum;
   origin: SuggestionSourceEnum;
