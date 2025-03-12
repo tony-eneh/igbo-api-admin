@@ -1,5 +1,5 @@
-import { Record } from 'react-admin';
 import { assign, pick } from 'lodash';
+import { Record } from 'react-admin';
 import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 
@@ -22,7 +22,7 @@ const createDefaultExampleFormValues = (record: Record = { id: '' }): any => {
       ['value', 'label'],
     ) || { value: '', label: '' },
     nsibidiCharacters: (record?.nsibidiCharacters || []).map((nsibidiCharacterId) => ({ text: nsibidiCharacterId })),
-    associatedWords: (record?.associatedWords || []).map((associatedWordId) => ({ text: associatedWordId })),
+    associatedWords: (record?.associatedWords || []).map((associatedWordId) => ({ id: associatedWordId })),
   });
   return data;
 };

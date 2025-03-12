@@ -1,27 +1,22 @@
+import { pick } from 'lodash';
 import { Record } from 'react-admin';
-import { omit } from 'lodash';
-import WordClass from 'src/backend/shared/constants/WordClass';
 import WordAttributeEnum from 'src/backend/shared/constants/WordAttributeEnum';
+import WordClass from 'src/backend/shared/constants/WordClass';
 import WordTags from 'src/backend/shared/constants/WordTags';
 import createDefaultExampleFormValues from 'src/shared/components/views/components/WordEditForm/utils/createDefaultExampleFormValues';
 
 const createDefaultWordFormValues = (record: Record): any => {
   const defaultValues = {
     word: record?.word,
-    definitions: (record?.definitions || []).map((definition) =>
-      omit(
-        {
-          ...definition,
-          definitions: (definition?.definitions || []).map((text) => ({ text })),
-          wordClass: WordClass[definition?.wordClass] || null,
-          nsibidiCharacters: (definition?.nsibidiCharacters || []).map((nsibidiCharacterId) => ({
-            text: nsibidiCharacterId,
-          })),
-          nsibidi: definition?.nsibidi || undefined,
-        },
-        ['id'],
-      ),
-    ),
+    definitions: (record?.definitions || []).map((definition) => ({
+      definitions: (definition?.definitions || []).map((text) => ({ text })),
+      igboDefinitions: definition?.igboDefinitions || [],
+      wordClass: pick(WordClass[definition?.wordClass] || WordClass.ADJ, ['label', 'value']),
+      nsibidiCharacters: (definition?.nsibidiCharacters || []).map((nsibidiCharacterId) => ({
+        text: nsibidiCharacterId,
+      })),
+      nsibidi: definition?.nsibidi || undefined,
+    })),
     dialects: record?.dialects || [],
     examples: record?.examples
       ? record.examples.map((example) => {

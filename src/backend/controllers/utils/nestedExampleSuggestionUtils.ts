@@ -97,6 +97,7 @@ export const handleDeletingExampleSuggestions = async ({
 const updateExistingExampleSuggestion = async (
   example: Interfaces.ExampleClientData,
   mongooseConnection: Connection,
+  prismaClient: PrismaClient | undefined,
 ) => {
   const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
   return ExampleSuggestion.findById(example.id)
@@ -108,8 +109,7 @@ const updateExistingExampleSuggestion = async (
         id: example.id,
         data: example,
         mongooseConnection,
-        // TODO: this is unsafe and should be provided by the backend
-        projectId: example.projectId,
+        prismaClient,
       });
     })
     .catch((error) => {

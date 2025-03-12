@@ -25,7 +25,6 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
     translations = [{ language: LanguageEnum.UNSPECIFIED, text: '', pronunciations: [] }],
     meaning = '',
     nsibidi = '',
-    associatedWords = [],
     exampleId = '',
     originalExampleId,
   } = example;
@@ -65,7 +64,6 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
       <Box
         data-example-id={exampleId}
         data-original-example-id={originalExampleId}
-        data-associated-words={associatedWords}
         className="flex flex-col w-full space-y-3"
       >
         <Controller
@@ -97,7 +95,7 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
           />
           <Select
             className="w-full flex-1"
-            placeholder="Select the source language"
+            placeholder="Select source language"
             options={Object.values(LanguageLabels).filter((label) => label.value !== LanguageEnum.UNSPECIFIED)}
             onChange={onSelectSourceLanguage}
           />
@@ -120,7 +118,7 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
           />
           <Select
             className="w-full flex-1"
-            placeholder="Select the destination language"
+            placeholder="Select destination language"
             options={Object.values(LanguageLabels).filter((label) => label.value !== LanguageEnum.UNSPECIFIED)}
             onChange={onSelectDestinationLanguage}
           />

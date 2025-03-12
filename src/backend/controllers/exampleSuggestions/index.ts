@@ -139,7 +139,6 @@ export const putExampleSuggestion = async (
 
     const updatedExampleSuggestion = updateExampleSuggestion({
       id,
-      projectId,
       data,
       mongooseConnection,
       prismaClient,
@@ -1384,7 +1383,6 @@ export const approveExampleSuggestion = async (
     exampleSuggestionSchema,
   );
   try {
-    // @ts-ignore
     const exampleSuggestion: Interfaces.ExampleSuggestion = prismaClient
       ? await prismaClient.examplesuggestions.findUnique({
           where: {
@@ -1439,7 +1437,6 @@ export const denyExampleSuggestion = async (
   );
 
   try {
-    // @ts-expect-error
     const exampleSuggestion: Interfaces.ExampleSuggestion = prismaClient
       ? await prismaClient.examplesuggestions.findUnique({
           where: {

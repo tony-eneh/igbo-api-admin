@@ -29,10 +29,9 @@ export const sanitizeWith = (idObjects: { [key: string]: string }[], sanitizeKey
 /* Gets the original example id and associated words to prepare to send to the API */
 export const sanitizeExamples = (examples = []): ExampleClientData[] => {
   const originalExamplesFromIds: NodeListOf<HTMLElement> = document.querySelectorAll('[data-original-example-id]');
-  const examplesFromAssociatedWords: NodeListOf<HTMLElement> = document.querySelectorAll('[data-associated-words]');
 
   const sanitizedExamples = examples
-    .map(({ source, translations, meaning, nsibidi, nsibidiCharacters, exampleId }, index) => {
+    .map(({ source, translations, meaning, nsibidi, nsibidiCharacters, exampleId, associatedWords }, index) => {
       const { originalExampleId } = originalExamplesFromIds[index]?.dataset || {};
       return omit(
         {
@@ -52,15 +51,13 @@ export const sanitizeExamples = (examples = []): ExampleClientData[] => {
           meaning,
           ...(originalExampleId ? { originalExampleId } : {}),
           ...(exampleId ? { id: exampleId } : {}),
-          associatedWords: compact(examplesFromAssociatedWords[index]?.dataset?.associatedWords.split(',')),
+          associatedWords: compact(associatedWords.map(({ id }) => id)),
           nsibidiCharacters: sanitizeWith(nsibidiCharacters || []),
         },
         'pronunciations',
       );
     })
     .filter((example) => get(example, 'source.text') && get(example, 'translations.0.text'));
-
-  console.log(sanitizedExamples);
   // @ts-expect-error
   return sanitizedExamples;
 };

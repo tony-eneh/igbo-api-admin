@@ -1,9 +1,9 @@
 import { joiResolver } from '@hookform/resolvers/joi';
 import Joi from 'joi';
 import Tense from 'src/backend/shared/constants/Tense';
+import WordAttributeEnum from 'src/backend/shared/constants/WordAttributeEnum';
 import WordAttributes from 'src/backend/shared/constants/WordAttributes';
 import WordClass from 'src/backend/shared/constants/WordClass';
-import WordAttributeEnum from 'src/backend/shared/constants/WordAttributeEnum';
 import WordTagEnum from 'src/backend/shared/constants/WordTagEnum';
 import { ExampleEditFormSchema } from '../ExampleEditForm/ExampleEditFormResolver';
 
@@ -37,6 +37,7 @@ const schema = Joi.object({
           value: Joi.alternatives().try(...Object.values(WordClass).map(({ value }) => value)),
           label: Joi.alternatives().try(...Object.values(WordClass).map(({ label }) => label)),
         }).required(),
+        label: Joi.string().allow('').optional(),
         nsibidi: Joi.string().allow('').optional(),
         nsibidiCharacters: Joi.array()
           .min(0)
