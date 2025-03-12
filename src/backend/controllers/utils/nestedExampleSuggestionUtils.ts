@@ -18,6 +18,8 @@ export const placeExampleSuggestionsOnSuggestionDoc = async (
     'english',
     'associatedWords',
     'id',
+    'source',
+    'translations',
     'authorId',
     'exampleForSuggestion',
     'meaning',
@@ -25,6 +27,7 @@ export const placeExampleSuggestionsOnSuggestionDoc = async (
     'nsibidiCharacters',
     'pronunciations',
     'originalExampleId',
+    'viewableSectionIds',
   ].join(' ');
   const ExampleSuggestion = mongooseConnection.model('ExampleSuggestion', exampleSuggestionSchema);
   const examples: Interfaces.ExampleSuggestion[] = await ExampleSuggestion.find({

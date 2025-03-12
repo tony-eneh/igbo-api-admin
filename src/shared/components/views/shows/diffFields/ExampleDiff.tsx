@@ -1,12 +1,13 @@
-import React, { ReactElement } from 'react';
-import { Box } from '@chakra-ui/react';
+import { Box, HStack, Text } from '@chakra-ui/react';
 import { get } from 'lodash';
+import React, { ReactElement } from 'react';
 import { Record } from 'react-admin';
 import ReactAudioPlayer from 'react-audio-player';
 import { ExampleClientData } from 'src/backend/controllers/utils/interfaces';
-import DiffField from './DiffField';
+import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
 import ArrayDiff from './ArrayDiff';
 import ArrayDiffField from './ArrayDiffField';
+import DiffField from './DiffField';
 
 const ExampleDiff = ({
   value,
@@ -30,18 +31,24 @@ const ExampleDiff = ({
         className="akagu"
         fontSize="xs"
       />
-      <DiffField
-        path={`examples[${index}].source.text`}
-        diffRecord={diffRecord}
-        fallbackValue={get(value, 'source.text')}
-      />
-      <DiffField
-        path={`examples[${index}].translations.0.text`}
-        diffRecord={diffRecord}
-        fallbackValue={get(value, 'translations.0.text')}
-      />
+      <HStack>
+        <DiffField
+          path={`examples[${index}].source.text`}
+          diffRecord={diffRecord}
+          fallbackValue={get(value, 'source.text')}
+        />
+        -<Text>({LanguageLabels[get(value, 'source.language')].label || 'No language'})</Text>
+      </HStack>
+      <HStack>
+        <DiffField
+          path={`examples[${index}].translations.0.text`}
+          diffRecord={diffRecord}
+          fallbackValue={get(value, 'translations.0.text')}
+        />
+        -<Text>({LanguageLabels[get(value, 'translations.0.language')].label || 'No language'})</Text>
+      </HStack>
       <DiffField path={`examples[${index}].meaning`} diffRecord={diffRecord} fallbackValue={get(value, 'meaning')} />
-      <ArrayDiffField recordField={`examples[${index}].pronunciations`} record={record}>
+      <ArrayDiffField recordField={`examples[${index}].source.pronunciations`} record={record}>
         <ArrayDiff
           diffRecord={diffRecord}
           renderNestedObject={(pronunciation) => (

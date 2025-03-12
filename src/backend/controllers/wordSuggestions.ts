@@ -64,8 +64,8 @@ export const createWordSuggestion = async ({
   projectId: string;
 }): Promise<Interfaces.WordSuggestion> => {
   let wordSuggestion;
+  const WordSuggestion = mongooseConnection.model<Interfaces.WordSuggestion>('WordSuggestion', wordSuggestionSchema);
   try {
-    const WordSuggestion = mongooseConnection.model<Interfaces.WordSuggestion>('WordSuggestion', wordSuggestionSchema);
     data.authorId = user.uid;
     data = assignEditorsToDialects({
       clientData: data,
@@ -90,6 +90,10 @@ export const createWordSuggestion = async ({
     console.log('Unable to create word suggestion', err);
     if (wordSuggestion?.delete) {
       await wordSuggestion.delete();
+    }
+
+    if (wordSuggestion?.id) {
+      await WordSuggestion.findByIdAndDelete(wordSuggestion.id);
     }
     throw err;
   }
