@@ -1,5 +1,5 @@
-import React, { ReactElement } from 'react';
 import { Box, Checkbox, Tooltip, chakra } from '@chakra-ui/react';
+import React, { ReactElement } from 'react';
 import { Controller, UseFormGetValues } from 'react-hook-form';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import WordAttributeEnum from 'src/backend/shared/constants/WordAttributeEnum';
@@ -45,7 +45,15 @@ const HeadwordAttributes = ({
       name={`attributes.${WordAttributeEnum.IS_STANDARD_IGBO}`}
       control={control}
     />
-    <Tooltip label={!isAsCompleteAsPossible ? 'Unable to mark as complete until all necessary fields are filled' : ''}>
+    <Tooltip
+      label={
+        !isAsCompleteAsPossible
+          ? `Each word is recommended to include accent marks to be treated as a "complete" word. 
+          If this word is not expected to have any accent marks or you and your team do not care 
+          to add accent marks, then check this box to bypass the expectation that each word has accent marks.`
+          : ''
+      }
+    >
       <Box display="flex">
         <Controller
           render={({ field: { onChange, value, ref } }) => (
