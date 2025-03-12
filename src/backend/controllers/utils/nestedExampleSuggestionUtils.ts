@@ -1,11 +1,11 @@
+import { assign, differenceBy, filter, map, pick, reduce } from 'lodash';
 import { Connection, Document, LeanDocument } from 'mongoose';
-import { assign, filter, pick, differenceBy, reduce, map } from 'lodash';
-import { exampleSchema } from 'src/backend/models/Example';
-import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { executeMergeExample } from 'src/backend/controllers/examples';
 import createExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/createExampleSuggestion';
-import updateExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/updateExampleSuggestion';
 import removeExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/removeExampleSuggestion';
+import updateExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/updateExampleSuggestion';
+import { exampleSchema } from 'src/backend/models/Example';
+import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import * as Interfaces from './interfaces';
 
 /* Adds the example key on each wordSuggestion returned back to the client */
@@ -273,11 +273,15 @@ export const updateNestedExampleSuggestions = async ({
   clientExamples,
   mongooseConnection,
   user,
+  prismaClient,
+  projectId,
 }: {
   suggestionDocId: string;
   clientExamples: Interfaces.ExampleClientData[];
   mongooseConnection: Connection;
   user: Interfaces.FirebaseUser;
+  prismaClient: PrismaClient;
+  projectId: string;
 }): Promise<Interfaces.ExampleSuggestion[]> => {
   const existingExampleSuggestionIds = await generateExistingExampleSuggestionsObject({
     wordSuggestionId: suggestionDocId,
@@ -291,8 +295,12 @@ export const updateNestedExampleSuggestions = async ({
        * for the Word Suggestion
        */
       if (!example.id) {
-        const exampleData = createNestedExampleSuggestionBody({ example, user, suggestionDocId });
-        const exampleSuggestion = await createExampleSuggestion(exampleData, mongooseConnection);
+        const exampleData = createNestedExampleSuggestionBody({
+          example: { ...example, projectId },
+          user,
+          suggestionDocId,
+        });
+        const exampleSuggestion = await createExampleSuggestion(exampleData, mongooseConnection, prismaClient);
         return exampleSuggestion;
       }
       delete existingExampleSuggestionIds[example.id];

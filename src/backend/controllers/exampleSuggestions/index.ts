@@ -8,11 +8,11 @@ import { prismaFindExampleSuggestionById } from 'src/backend/controllers/example
 import findExampleSuggestions, {
   prismaFindExampleSuggestions,
 } from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestions';
+import getExampleSuggestionByIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/getExampleSuggestionByIdHelper';
 import handleReviewingResources, {
   prismaHandleReviewingResources,
   ResourceType,
 } from 'src/backend/controllers/exampleSuggestions/helpers/handleReviewingResources';
-import getExampleSuggestionByIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/getExampleSuggestionByIdHelper';
 import handleSentenceRecordingCount from 'src/backend/controllers/exampleSuggestions/helpers/handleSentenceRecordingCount';
 import { insertManyExampleSuggestionsHelper } from 'src/backend/controllers/exampleSuggestions/helpers/insertManyExampleSuggestionsHelper';
 import leanTranslation from 'src/backend/controllers/exampleSuggestions/helpers/leanTranslation';
@@ -92,7 +92,7 @@ export const postExampleSuggestion = async (
       );
     }
 
-    const createdExampleSuggestion = await createExampleSuggestion(data, mongooseConnection, prismaClient, projectId);
+    const createdExampleSuggestion = await createExampleSuggestion(data, mongooseConnection, prismaClient);
     console.log('created prisma example suggestion!');
     return res.send(createdExampleSuggestion);
   } catch (err) {
@@ -928,7 +928,7 @@ export const postExampleSuggestionAudio = async (
           exampleForSuggestion: false,
           authorId: user.uid,
         };
-        return createExampleSuggestion(updatedExample, mongooseConnection, req.prismaClient, req.project.id.toString());
+        return createExampleSuggestion(updatedExample, mongooseConnection, req.prismaClient);
       }),
     );
     return res.send({ ids: exampleSuggestions.map((exampleSuggestion) => exampleSuggestion.toJSON().id) });

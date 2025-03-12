@@ -1,3 +1,4 @@
+import { PrismaClient } from '@prisma/client';
 import mongoose, { Connection } from 'mongoose';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import {
@@ -5,7 +6,6 @@ import {
   searchPreExistingExampleSuggestionsRegexQuery,
 } from 'src/backend/controllers/utils/queries';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
-import { PrismaClient } from '@prisma/client';
 import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 
 /**
@@ -18,7 +18,6 @@ const createExampleSuggestion = async (
   data: Interfaces.ExampleClientData,
   mongooseConnection: Connection,
   prismaClient: PrismaClient,
-  projectId: string,
 ): Promise<Interfaces.ExampleSuggestion> => {
   const ExampleSuggestion = mongooseConnection.model<Interfaces.ExampleSuggestion>(
     'ExampleSuggestion',

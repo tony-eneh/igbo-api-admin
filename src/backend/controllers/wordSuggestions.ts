@@ -1,3 +1,4 @@
+import { PrismaClient } from '@prisma/client';
 import { NextFunction, Response } from 'express';
 import { assign, compact, map, omit } from 'lodash';
 import mongoose, { Connection, Document, Model, Query, Types } from 'mongoose';
@@ -52,12 +53,14 @@ export const createWordSuggestion = async ({
   word,
   user,
   mongooseConnection,
+  prismaClient,
   projectId,
 }: {
   data: any;
   word: Interfaces.Word;
   user: { uid: string };
   mongooseConnection: Connection;
+  prismaClient: PrismaClient;
   projectId: string;
 }): Promise<Interfaces.WordSuggestion> => {
   let wordSuggestion;
@@ -78,6 +81,8 @@ export const createWordSuggestion = async ({
       clientExamples,
       mongooseConnection,
       user,
+      prismaClient,
+      projectId,
     });
     const savedWordSuggestion = await placeExampleSuggestionsOnSuggestionDoc(wordSuggestion, mongooseConnection);
     return savedWordSuggestion;
@@ -97,7 +102,7 @@ export const postWordSuggestion = async (
   next: NextFunction,
 ): Promise<Response | void> => {
   try {
-    const { body: rawData, word, user, mongooseConnection } = req;
+    const { body: rawData, word, user, mongooseConnection, prismaClient } = req;
     const { projectId } = req.query;
     const data = { ...rawData, projectId };
 
@@ -106,7 +111,8 @@ export const postWordSuggestion = async (
       word,
       user,
       mongooseConnection,
-      projectId: req.query.projectId,
+      prismaClient,
+      projectId,
     });
     return res.send(savedWordSuggestion);
     // console.log('An error occurred while posting new word suggestion:', error.message);
@@ -165,6 +171,7 @@ export const putWordSuggestion = (
       query: { projectId },
       user,
       mongooseConnection,
+      prismaClient,
     } = req;
     let data = rawData;
     const clientExamples = getExamplesFromClientData(data);
@@ -202,6 +209,8 @@ export const putWordSuggestion = (
           clientExamples,
           mongooseConnection,
           user,
+          prismaClient,
+          projectId,
         });
         /* We call updatedWordSuggestion.save() before handling audio pronunciations to work with only URIs */
         await updatedWordSuggestion.save();
@@ -567,7 +576,7 @@ export const postRandomWordSuggestionsForIgboDefinitions = async (
   res: Response,
   next: NextFunction,
 ): Promise<Response<{ message: boolean }> | void> => {
-  const { mongooseConnection, body: data = {} } = req;
+  const { mongooseConnection, body: data = {}, prismaClient } = req;
   const { projectId } = req.query;
   const Word = mongooseConnection.model<Interfaces.Word>('Word', wordSchema);
   const WordSuggestion = mongooseConnection.model<Interfaces.WordSuggestion>('WordSuggestion', wordSuggestionSchema);
@@ -615,7 +624,8 @@ export const postRandomWordSuggestionsForIgboDefinitions = async (
             word,
             user: systemUser,
             mongooseConnection,
-            projectId: req.query.projectId,
+            prismaClient,
+            projectId,
           });
           createdWordSuggestionsCount += 1;
           return savedWordSuggestion.id;
