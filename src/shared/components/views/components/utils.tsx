@@ -31,8 +31,7 @@ export const sanitizeExamples = (examples = []): ExampleClientData[] => {
   const originalExamplesFromIds: NodeListOf<HTMLElement> = document.querySelectorAll('[data-original-example-id]');
   const examplesFromAssociatedWords: NodeListOf<HTMLElement> = document.querySelectorAll('[data-associated-words]');
 
-  // @ts-expect-error
-  return examples
+  const sanitizedExamples = examples
     .map(({ source, translations, meaning, nsibidi, nsibidiCharacters, exampleId }, index) => {
       const { originalExampleId } = originalExamplesFromIds[index]?.dataset || {};
       return omit(
@@ -60,6 +59,10 @@ export const sanitizeExamples = (examples = []): ExampleClientData[] => {
       );
     })
     .filter((example) => get(example, 'source.text') && get(example, 'translations.0.text'));
+
+  console.log(sanitizedExamples);
+  // @ts-expect-error
+  return sanitizedExamples;
 };
 
 export const renderUserDisplayName = (user = { displayName: '', email: '', photoURL: '' }): ReactElement => (

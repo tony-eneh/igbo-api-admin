@@ -200,7 +200,7 @@ const Example = ({ example, index, remove, control, setValue, getValues }: Examp
         )}
         {/* Only updates the first audio in the example's pronunciation array */}
         <AudioRecorder
-          path="pronunciations[0].audio"
+          path="source.pronunciations[0].audio"
           getFormValues={() => get(getValues(), `examples[${index}].source.pronunciations[0].audio`)}
           setPronunciation={(_, value) => {
             if (!get(getValues(), `examples[${index}].source.pronunciations[0]`)) {

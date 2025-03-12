@@ -52,14 +52,15 @@ export const createWordSuggestion = async ({
   word,
   user,
   mongooseConnection,
+  projectId,
 }: {
   data: any;
   word: Interfaces.Word;
   user: { uid: string };
   mongooseConnection: Connection;
+  projectId: string;
 }): Promise<Interfaces.WordSuggestion> => {
   let wordSuggestion;
-  const { projectId } = req.query;
   try {
     const WordSuggestion = mongooseConnection.model<Interfaces.WordSuggestion>('WordSuggestion', wordSuggestionSchema);
     data.authorId = user.uid;
@@ -105,6 +106,7 @@ export const postWordSuggestion = async (
       word,
       user,
       mongooseConnection,
+      projectId: req.query.projectId,
     });
     return res.send(savedWordSuggestion);
     // console.log('An error occurred while posting new word suggestion:', error.message);
@@ -613,6 +615,7 @@ export const postRandomWordSuggestionsForIgboDefinitions = async (
             word,
             user: systemUser,
             mongooseConnection,
+            projectId: req.query.projectId,
           });
           createdWordSuggestionsCount += 1;
           return savedWordSuggestion.id;
