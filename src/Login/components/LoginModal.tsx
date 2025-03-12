@@ -1,36 +1,35 @@
-import React, { ReactElement, useEffect, useState } from 'react';
-import { act } from 'react-dom/test-utils';
 import {
   Box,
   Button,
+  FormLabel,
   Heading,
   Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalFooter,
   ModalBody,
   ModalCloseButton,
-  useToast,
+  ModalContent,
+  ModalFooter,
+  ModalOverlay,
   Text,
-  FormLabel,
+  useToast,
 } from '@chakra-ui/react';
 import {
-  UserCredential,
-  getAuth,
-  updateProfile,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  sendEmailVerification,
-  signInWithPhoneNumber,
   RecaptchaVerifier,
+  UserCredential,
+  createUserWithEmailAndPassword,
+  getAuth,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPhoneNumber,
+  updateProfile,
 } from 'firebase/auth';
-import errorCodes from 'src/Login/constants/errorCodes';
-import EmailAndPhoneLogin from 'src/Login/components/EmailAndPhoneLogin';
+import React, { ReactElement, useEffect, useState } from 'react';
 import UserLoginState from 'src/backend/shared/constants/UserLoginState';
-import { IdentifierType } from 'src/Login/components/types';
-import ProgressHeader from 'src/Login/components/ProgressHeader';
 import ConfirmationCodeInput from 'src/Login/components/ConfirmationCodeInput';
+import EmailAndPhoneLogin from 'src/Login/components/EmailAndPhoneLogin';
+import ProgressHeader from 'src/Login/components/ProgressHeader';
+import { IdentifierType } from 'src/Login/components/types';
+import errorCodes from 'src/Login/constants/errorCodes';
 import { handleUserResult } from '../utils/handleUserResult';
 
 const auth = getAuth();
@@ -85,9 +84,7 @@ const LoginModal = ({
     setIsLoading(true);
     await signInWithPhoneNumber(auth, phoneNumber, window.recaptchaVerifier)
       .then((confirmationResult) => {
-        act(() => {
-          setIsLoading(false);
-        });
+        setIsLoading(false);
         if (userLoginState === UserLoginState.SIGN_UP) {
           setUserLoginState(UserLoginState.CONFIRM_NUMBER);
           window.confirmationResult = confirmationResult;

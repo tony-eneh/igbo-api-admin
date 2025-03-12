@@ -156,7 +156,7 @@ const theme = createTheme({
         padding: '0 !important',
         overflowY: 'scroll',
         height: '100vh',
-        '& .list-page:first-child': {
+        '& .list-page:first-of-type': {
           padding: '0 var(--chakra-sizes-4) var(--chakra-sizes-12) !important',
         },
       },

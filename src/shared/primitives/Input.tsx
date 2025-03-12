@@ -1,14 +1,13 @@
-import React, { useCallback, useEffect, useState, useRef, ReactElement } from 'react';
-import { act } from 'react-dom/test-utils';
-import { debounce, omit, noop } from 'lodash';
 import { Box, Input as ChakraInput, InputProps } from '@chakra-ui/react';
+import { debounce, noop, omit } from 'lodash';
+import React, { ReactElement, useCallback, useEffect, useRef, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import useEventListener from 'src/hooks/useEventListener';
 import SearchResults from 'src/shared/primitives/SearchResults';
-import { getNsibidiCharacters, getWords, getExamples, getExampleSuggestions } from '../API';
-import DiacriticsBankPopup from './DiacriticsBankPopup';
-import { handlePosition, handleIsEditing } from './utils/positions';
+import { getExamples, getExampleSuggestions, getNsibidiCharacters, getWords } from '../API';
 import Collections from '../constants/Collection';
+import DiacriticsBankPopup from './DiacriticsBankPopup';
+import { handleIsEditing, handlePosition } from './utils/positions';
 
 const Input = React.forwardRef(
   (
@@ -81,9 +80,7 @@ const Input = React.forwardRef(
         }
         try {
           const results = await fetchMethod(search);
-          act(() => {
-            setAutoCompleteResults(results);
-          });
+          setAutoCompleteResults(results);
           setIsAutoCompleteVisible(!!results.length);
         } finally {
           setIsSearchingAutoCompleteResults(false);
@@ -97,9 +94,7 @@ const Input = React.forwardRef(
         !e.target.closest('[data-test="search-bar-form"]') &&
         !e.target.closest('[data-test="accented-letter-popup"]')
       ) {
-        act(() => {
-          setAutoCompleteResults([]);
-        });
+        setAutoCompleteResults([]);
       }
     };
 

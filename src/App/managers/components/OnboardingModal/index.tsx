@@ -63,6 +63,7 @@ const OnboardingModal = ({
             <HStack gap={2}>
               {times(onboardingConfig.length).map((_, stepIndex) => (
                 <Box
+                  key={`${new Date()}`}
                   height={stepIndex === index ? '10px' : '8px'}
                   width={stepIndex === index ? '10px' : '8px'}
                   backgroundColor={stepIndex === index ? 'gray.600' : 'gray.400'}

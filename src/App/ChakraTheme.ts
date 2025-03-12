@@ -236,7 +236,7 @@ export default extendTheme({
         '&:disabled': {
           pointerEvents: 'none',
         },
-        '& span:first-child': {
+        '& span:first-of-type': {
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',

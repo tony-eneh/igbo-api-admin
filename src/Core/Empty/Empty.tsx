@@ -19,7 +19,7 @@ const Empty = ({ showCreate }: { showCreate: boolean }): ReactElement => {
   return (
     <Box className="flex flex-col justify-center items-center text-center pt-6 lg:py-12 lg:px-6">
       <Box className="flex flex-col justify-center items-center w-11/12 lg:w-8/12 lg:space-y-6 h-72">
-        <LuInfo w={12} h={12} color="gray.500" />
+        <LuInfo width="32px" height="32px" color="gray.500" />
         <Box textAlign="center" m={1} className="lg:space-y-2">
           <Heading fontSize="xl" fontFamily="Silka">{`No ${startCase(emptyMap[resource] || resource)}`}</Heading>
           {showCreate ? (
