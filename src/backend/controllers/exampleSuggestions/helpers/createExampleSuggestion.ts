@@ -24,9 +24,13 @@ const createExampleSuggestion = async (
     exampleSuggestionSchema,
   );
   if (data.source.text) {
-    const query = searchPreExistingExampleSuggestionsRegexQuery({ text: data.source.text });
+    const query = searchPreExistingExampleSuggestionsRegexQuery({ text: data.source.text, projectId: data.projectId });
     const identicalExampleSuggestions = prismaClient
-      ? await prismaSearchPreExistingExampleSuggestions({ prismaClient, text: data.source.text })
+      ? await prismaSearchPreExistingExampleSuggestions({
+          prismaClient,
+          text: data.source.text,
+          projectId: data.projectId,
+        })
       : await ExampleSuggestion.find(query);
 
     if (identicalExampleSuggestions.length) {

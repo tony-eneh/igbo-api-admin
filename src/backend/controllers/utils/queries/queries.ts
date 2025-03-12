@@ -785,20 +785,25 @@ export const prismaSearchRandomExampleSuggestionsToReviewTranslations = async (
 
 export const searchPreExistingExampleSuggestionsRegexQuery = ({
   text,
+  projectId,
 }: {
   text: string;
-}): { 'source.text': string; merged: null } => ({
+  projectId: string;
+}): { 'source.text': string; merged: null; projectId: Types.ObjectId } => ({
   'source.text': text,
   merged: null,
+  projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
 export const prismaSearchPreExistingExampleSuggestions = ({
   prismaClient,
   text,
+  projectId,
 }: {
   prismaClient: PrismaClient;
   text: string;
-}) =>
+  projectId: string;
+}): any =>
   prismaClient.examplesuggestions.findMany({
     where: {
       source: {
@@ -807,6 +812,9 @@ export const prismaSearchPreExistingExampleSuggestions = ({
       },
       merged: {
         equals: null,
+      },
+      projectId: {
+        equals: projectId,
       },
     },
   });
