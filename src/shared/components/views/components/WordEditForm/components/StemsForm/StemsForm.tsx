@@ -111,6 +111,8 @@ const StemsForm = ({ errors, control, record }: StemsFormInterface): ReactElemen
           title="Word Stems"
           tooltip={`Root or stem Igbo words when combined with other stems create new words.
           Please add tone markings.`}
+          subtitle="All suggested words come from your project's 'Words' list. 
+          You will not see any words from your 'Word Drafts' list."
         />
       </Box>
       <Box className="flex flex-row mb-4 space-x-2">
