@@ -24,6 +24,7 @@ const pricingOptions = [
     button: {
       label: 'Get started',
       onClick: (): void => {
+        window.location.hash = '';
         window.location.href = '#/login';
       },
     },
@@ -51,6 +52,7 @@ const pricingOptions = [
     button: {
       label: 'Get started',
       onClick: (): void => {
+        window.location.hash = '';
         window.location.href = '#/login';
       },
     },
