@@ -1,5 +1,5 @@
 import { Box, Text, VStack } from '@chakra-ui/react';
-import { noop } from 'lodash';
+import { compact, noop } from 'lodash';
 import React, { ReactElement, useState } from 'react';
 import { usePermissions } from 'react-admin';
 import ReactAudioPlayer from 'react-audio-player';
@@ -28,7 +28,7 @@ const SandboxTranscriptionReviewer = ({
   const speakers = useFetchSpeakers({
     permissions,
     setIsLoading: setIsLoadingSpeakers,
-    speakerIds: [source.pronunciations[0].speaker],
+    speakerIds: compact([source.pronunciations[0]?.speaker]),
   });
   const { approvals, denials, pronunciations, text, language, _id } = source;
   const { review } = pronunciations?.[0] || { review: false };

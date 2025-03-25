@@ -534,7 +534,7 @@ export const getRandomExampleSuggestionsToTranslate = (
     return (
       examplesFromDB
         // @ts-ignore
-        .then((exampleSuggestions: Interfaces.ExampleSuggestion[]) => {
+        .then(({ docs: exampleSuggestions }: { docs: Interfaces.ExampleSuggestion[] }) => {
           const filteredExampleSuggestions = exampleSuggestions
             .map((exampleSuggestion) => {
               // Reduce translations to include translations that only the current user would understand
@@ -548,7 +548,6 @@ export const getRandomExampleSuggestionsToTranslate = (
               // then don't return the ExampleSuggestion
               (exampleSuggestion) => exampleSuggestion.translations.length !== languages.length,
             )
-            .map((exampleSuggestion) => (prismaClient ? exampleSuggestion : exampleSuggestion.toJSON()))
             .map((dbExampleSuggestion) => omit(dbExampleSuggestion, ['viewableSectionIds']));
 
           return res.send({ exampleSuggestions: filteredExampleSuggestions });
@@ -617,13 +616,13 @@ export const getRandomExampleSuggestionForTranslationReview = async (
       });
     }
 
-    return exampleSuggestionsDB.then((exampleSuggestions: Interfaces.ExampleSuggestion[]) => {
+    return exampleSuggestionsDB.then(({ docs: exampleSuggestions }: { docs: Interfaces.ExampleSuggestion[] }) => {
       const filteredExampleSuggestions = exampleSuggestions
         .map((exampleSuggestion) => {
           exampleSuggestion.translations = exampleSuggestion.translations.filter(({ language }) =>
             languages.includes(language),
           );
-          return prismaClient ? exampleSuggestion : exampleSuggestion.toJSON();
+          return exampleSuggestion;
         })
         .filter((exampleSuggestion) => exampleSuggestion.translations.length)
         .map((exampleSuggestion) => {

@@ -471,7 +471,7 @@ export const prismaSearchRandomExampleSuggestionsToTranslate = async (
   projectId: string,
   languages: string[],
   limit: number,
-) => {
+): Promise<{ docs: Record[] }> => {
   const examplesSuggestions = await prismaClient.examplesuggestions.findMany({
     where: {
       projectId,
@@ -508,7 +508,7 @@ export const prismaSearchRandomExampleSuggestionsToTranslate = async (
   // Filter result to remove examples suggestions where
   // 1. translations exist in every other language that the user speaks, OR
   // 2. this user has completed a translation each language they speak
-  return examplesSuggestions
+  const filteredExampleSuggestions = await examplesSuggestions
     .filter((suggestion) => {
       // @ts-expect-error
       const sourceLanguage: string = suggestion.source.language;
@@ -528,6 +528,8 @@ export const prismaSearchRandomExampleSuggestionsToTranslate = async (
       return !(translationExistInAllOtherLanguages || translationDoneByThisUser);
     })
     .slice(0, limit);
+
+  return { docs: filteredExampleSuggestions };
 };
 /**
  * ProjectType.AUDIO_TRANSCRIPTION
@@ -622,6 +624,7 @@ export const searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery = ({
   'source.text': { $ne: string };
   'source.approvals': { $nin: [string] };
   'source.denials': { $nin: [string] };
+  'source.pronunciations.0': { $exists: true };
   projectId: { $eq: Types.ObjectId };
 } => ({
   merged: null,
@@ -632,6 +635,7 @@ export const searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery = ({
   // Returns an example where the user hasn't approved or denied an audio pronunciation
   'source.approvals': { $nin: [uid] },
   'source.denials': { $nin: [uid] },
+  'source.pronunciations.0': { $exists: true },
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
