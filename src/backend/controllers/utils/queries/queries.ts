@@ -456,6 +456,9 @@ export const searchRandomExampleSuggestionsToTranslateRegexQuery = ({
               {
                 viewableSectionIds: { $exists: false },
               },
+              {
+                viewableSectionIds: { $eq: [] },
+              },
             ],
           },
         ],
