@@ -10,6 +10,7 @@ enum LanguageEnum {
   IDOMA = 'idu',
   IGBO = 'ibo',
   IGEDE = 'ige',
+  SWAHILI = 'swa',
   YORUBA = 'yor',
   ZULU = 'zul',
 }

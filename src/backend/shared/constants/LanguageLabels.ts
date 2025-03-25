@@ -46,6 +46,10 @@ const LanguageLabels: {
     value: LanguageEnum.IGEDE,
     label: 'Igede',
   },
+  [LanguageEnum.SWAHILI]: {
+    value: LanguageEnum.SWAHILI,
+    label: 'Swahili',
+  },
   [LanguageEnum.YORUBA]: {
     value: LanguageEnum.YORUBA,
     label: 'Yoruba',
