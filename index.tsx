@@ -88,7 +88,7 @@ export const calculateTotalAudioHours = functions
   .onRun(onUpdateTotalAudioDashboardStats);
 
 /* Exports project data */
-export const exportData = onMessagePublished(PubSubTopic.EXPORT_DATA, async (event) => {
+export const exportDataViaEmail = onMessagePublished(PubSubTopic.EXPORT_DATA, async (event) => {
   console.log('Starting to export data');
   const { message } = event.data;
   console.log('What is the message: ', message);
