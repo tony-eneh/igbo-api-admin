@@ -227,13 +227,16 @@ export const postExport = async (
       `Publishing pubsub topic: ${PubSubTopic.EXPORT_DATA}, 
       with projectId: ${project.id}, and admin email: ${user.email}`,
     );
-    await pubsub.topic(PubSubTopic.EXPORT_DATA).publishMessage({
-      json: {
+    const data = Buffer.from(
+      JSON.stringify({
         projectId: project.id,
         adminEmail: user.email,
-      },
+      }),
+    );
+    const messageId = await pubsub.topic(PubSubTopic.EXPORT_DATA).publishMessage({
+      data,
     });
-    return res.send({ success: true });
+    return res.send({ success: true, messageId });
   } catch (err) {
     console.log('Unable to make request to export data:', err.message);
     return next(err);
