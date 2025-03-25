@@ -1,20 +1,20 @@
+import { PubSub } from '@google-cloud/pubsub';
+import { PrismaClient } from '@prisma/client';
+import archiver from 'archiver';
+import { NextFunction, Response } from 'express';
+import { Connection } from 'mongoose';
 import fs from 'node:fs';
 import stream from 'node:stream';
-import { Connection } from 'mongoose';
-import archiver from 'archiver';
-import { Response, NextFunction } from 'express';
-import { PubSub } from '@google-cloud/pubsub';
 import parquet from 'parquetjs';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
-import initializeAPI from 'src/backend/controllers/utils/MediaAPIs/initializeAPI';
-import { getExamplesHelper } from 'src/backend/controllers/examples';
-import { connectDatabase } from 'src/backend/utils/database';
 import { sendExportedDataset } from 'src/backend/controllers/email';
-import PubSubTopic from 'src/backend/shared/constants/PubSubTopic';
+import { getExamplesHelper } from 'src/backend/controllers/examples';
 import { exampleSchema } from 'src/backend/controllers/exports/schemas';
 import { CleanedExample, cleanExample } from 'src/backend/controllers/exports/utils';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import initializeAPI from 'src/backend/controllers/utils/MediaAPIs/initializeAPI';
 import { datasetExportSchema } from 'src/backend/models/DatasetExport';
-import { PrismaClient } from '@prisma/client';
+import PubSubTopic from 'src/backend/shared/constants/PubSubTopic';
+import { connectDatabase } from 'src/backend/utils/database';
 
 const { bucket, s3 } = initializeAPI('audio-pronunciations');
 
@@ -223,6 +223,10 @@ export const postExport = async (
   try {
     const { project, user } = req;
     const pubsub = new PubSub();
+    console.log(
+      `Publishing pubsub topic: ${PubSubTopic.EXPORT_DATA}, 
+      with projectId: ${project.id}, and admin email: ${user.email}`,
+    );
     await pubsub.topic(PubSubTopic.EXPORT_DATA).publishMessage({
       json: {
         projectId: project.id,
