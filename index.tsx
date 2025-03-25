@@ -2,7 +2,6 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import express from 'express';
 import * as functions from 'firebase-functions/v1';
-import { onMessagePublished } from 'firebase-functions/v2/pubsub';
 import fs from 'fs';
 import mongoose from 'mongoose';
 import {
@@ -88,13 +87,13 @@ export const calculateTotalAudioHours = functions
   .onRun(onUpdateTotalAudioDashboardStats);
 
 /* Exports project data */
-export const exportDataViaEmail = onMessagePublished(PubSubTopic.EXPORT_DATA, async (event) => {
+export const exportCsvData = functions.pubsub.topic(PubSubTopic.EXPORT_DATA).onPublish(async (event) => {
   console.log('Starting to export data');
-  const { message } = event.data;
-  console.log('What is the message: ', message);
-  const payload: { projectId: string; adminEmail: string } = message.data
-    ? JSON.parse(Buffer.from(message.data, 'base64').toString())
-    : event.data.message.json;
+  event.data;
+  console.log('What is the message: ', event);
+  const payload: { projectId: string; adminEmail: string } = event.data
+    ? JSON.parse(Buffer.from(event.data, 'base64').toString())
+    : event.json;
 
   await onExportData(payload);
 });
