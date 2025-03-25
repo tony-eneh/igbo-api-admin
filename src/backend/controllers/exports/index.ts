@@ -53,7 +53,7 @@ const streamParquetFile = async ({
 
     archiveStream.append(file.Body, { name: `data/${fileName}` });
   } catch (err) {
-    console.log('An error occurred while writing parquet file:', err.message);
+    console.trace('An error occurred while writing parquet file:', err.message);
   }
 };
 
@@ -127,7 +127,7 @@ const streamFiles = async ({
   });
 
   // Places files into archive stream
-  await streamParquetFile({ archiveStream, projectId });
+  await streamParquetFile({ archiveStream, projectId, cleanedExamples });
   await streamAudioPronunciations({ archiveStream, audioPronunciationIds });
 
   archiveStream.finalize();

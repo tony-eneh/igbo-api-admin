@@ -47,6 +47,7 @@ jobs:
           firebase use default --token $FIREBASE_TOKEN
           firebase functions:config:set runtime.production.project_id=$FIREBASE_PRODUCTION_PROJECT_ID runtime.production.private_key="$FIREBASE_PRODUCTION_PRIVATE_KEY" runtime.production.client_email=$FIREBASE_PRODUCTION_CLIENT_EMAIL --token $FIREBASE_TOKEN
           firebase functions:config:set runtime.env="production" env.main_key=$MAIN_KEY env.mongo_uri=$MONGO_URI --token $FIREBASE_TOKEN
+          firebase functions:config:set sendgrid.dataset_export=$SENDGRID_DATASET_EXPORT --token $FIREBASE_TOKEN
           firebase functions:config:set sendgrid.api_key=$SENDGRID_API_KEY sendgrid.merged_suggestion_template=$SENDGRID_MERGED_SUGGESTION_TEMPLATE --token $FIREBASE_TOKEN
           firebase functions:config:set sendgrid.rejected_suggestion_template=$SENDGRID_REJECTED_SUGGESTION_TEMPLATE sendgrid.merged_stats_template=$SENDGRID_MERGED_STATS_TEMPLATE sendgrid.suggestions_review_reminder_template=$SENDGRID_SUGGESTIONS_REVIEW_REMINDER_TEMPLATE --token $FIREBASE_TOKEN
           firebase functions:config:set sendgrid.new_user_notification_template=$SENDGRID_NEW_USER_NOTIFICATION_TEMPLATE --token $FIREBASE_TOKEN
@@ -69,6 +70,7 @@ jobs:
           MAIN_KEY: ${{ secrets.MAIN_KEY }}
           MONGO_URI: ${{ secrets.MONGO_URI }}
           SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+          SENDGRID_DATASET_EXPORT: ${{ secrets.DATASET_EXPORT }}
           SENDGRID_MERGED_SUGGESTION_TEMPLATE: ${{ secrets.SENDGRID_MERGED_SUGGESTION_TEMPLATE }}
           SENDGRID_REJECTED_SUGGESTION_TEMPLATE: ${{ secrets.SENDGRID_REJECTED_SUGGESTION_TEMPLATE }}
           SENDGRID_MERGED_STATS_TEMPLATE: ${{ secrets.SENDGRID_MERGED_STATS_TEMPLATE }}

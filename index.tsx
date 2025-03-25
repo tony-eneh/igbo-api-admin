@@ -89,14 +89,14 @@ export const calculateTotalAudioHours = functions
 /* Exports project data */
 export const exportCsvData = functions.pubsub.topic(PubSubTopic.EXPORT_DATA).onPublish(async (event) => {
   console.log('Starting to export data');
-  event.data;
-  console.log('What is the message: ', event);
+  console.log('What is the message: ', event, JSON.parse(Buffer.from(event.data, 'base64').toString()));
   const payload: { projectId: string; adminEmail: string } = event.data
     ? JSON.parse(Buffer.from(event.data, 'base64').toString())
     : event.json;
 
   await onExportData(payload);
 });
+
 /**
  * Determines whether or not in a backend testing environment or in a
  * frontend testing or development environment.
