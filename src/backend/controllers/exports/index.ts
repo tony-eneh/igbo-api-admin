@@ -2,6 +2,7 @@ import { PubSub } from '@google-cloud/pubsub';
 import { PrismaClient } from '@prisma/client';
 import archiver from 'archiver';
 import { NextFunction, Response } from 'express';
+import { last } from 'lodash';
 import { Connection } from 'mongoose';
 import fs from 'node:fs';
 import stream from 'node:stream';
@@ -200,7 +201,7 @@ export const onExportData = async ({
 
     await sendExportedDataset({
       to: adminEmail,
-      exportFileName: exportFileKey,
+      exportFileName: last(exportFileKey.split('/')),
       downloadUrl: url,
     });
   } catch (err) {
