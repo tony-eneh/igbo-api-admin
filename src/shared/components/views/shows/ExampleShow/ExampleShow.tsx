@@ -4,7 +4,17 @@ import { get, has } from 'lodash';
 import React, { ReactElement, useEffect, useState } from 'react';
 import { ShowProps, useShowController } from 'react-admin';
 import ReactAudioPlayer from 'react-audio-player';
-import { LuArchive, LuBrain, LuCheck, LuFileAudio, LuLink, LuPaintbrush, LuScrollText, LuX } from 'react-icons/lu';
+import {
+  LuArchive,
+  LuBrain,
+  LuCheck,
+  LuFileAudio,
+  LuLink,
+  LuPaintbrush,
+  LuScrollText,
+  LuUser,
+  LuX,
+} from 'react-icons/lu';
 import { PronunciationData, Translation } from 'src/backend/controllers/utils/interfaces';
 import ExampleStyle from 'src/backend/shared/constants/ExampleStyle';
 import LanguageLabels from 'src/backend/shared/constants/LanguageLabels';
@@ -63,7 +73,7 @@ const ExampleShow = (props: ShowProps): ReactElement => {
   );
 
   const renderNestedAudioPronunciation = (
-    { audio, approvals = [], denials = [], archived }: PronunciationData = {
+    { audio, approvals = [], denials = [], archived, speaker }: PronunciationData = {
       audio: '',
       speaker: '',
       approvals: [],
@@ -100,6 +110,12 @@ const ExampleShow = (props: ShowProps): ReactElement => {
             >
               <LuCheck />
               {denials.length}
+            </chakra.span>
+          </Tooltip>
+          <Tooltip label="Speaker">
+            <chakra.span fontSize="sm" display="flex" alignItems="center" gap={1}>
+              <LuUser />
+              {typeof speaker === 'string' ? speaker : speaker?.displayName || 'Speaker'}
             </chakra.span>
           </Tooltip>
         </Text>

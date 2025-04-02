@@ -1,8 +1,9 @@
 import { Document } from 'mongoose';
+import { FormattedUser } from 'src/backend/controllers/utils/interfaces/userInterfaces';
 
 export interface PronunciationData {
   audio: string;
-  speaker: string;
+  speaker: string | FormattedUser;
   review: boolean;
   approvals: string[];
   denials: string[];

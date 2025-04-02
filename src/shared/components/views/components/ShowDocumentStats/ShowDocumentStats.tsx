@@ -74,17 +74,11 @@ const ShowDocumentStats = ({ record, showFull }: DocumentStatsInterface): ReactE
       label: 'Approvals',
       icon: <LuCheck />,
       value: approvals?.length ? renderUserDisplayNameList(approvals) : 'No approvals',
-      options: {
-        color: Boolean(approvals?.length) ? 'gray.400' : '',
-      },
     },
     showFull && {
       label: 'Denials',
       icon: <LuX />,
       value: denials?.length ? renderUserDisplayNameList(denials) : 'No denials',
-      options: {
-        color: Boolean(denials?.length) ? 'gray.400' : '',
-      },
     },
     showFull && {
       label: 'Status',

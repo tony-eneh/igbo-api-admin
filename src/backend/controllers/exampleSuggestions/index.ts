@@ -19,6 +19,7 @@ import leanTranslation from 'src/backend/controllers/exampleSuggestions/helpers/
 import removeExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/removeExampleSuggestion';
 import updateExampleSuggestion from 'src/backend/controllers/exampleSuggestions/helpers/updateExampleSuggestion';
 import isEligibleTranslation from 'src/backend/controllers/exampleSuggestions/helpers/validation/isEligibleTranslation';
+import { findUser } from 'src/backend/controllers/users';
 import { handleQueries, packageResponse, populateFirebaseUsers } from 'src/backend/controllers/utils';
 import automaticallyMergeExampleSuggestion from 'src/backend/controllers/utils/automaticallyMergeExampleSuggestion';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
@@ -1331,14 +1332,44 @@ export const getExampleSuggestion = async (
     const { mongooseConnection, prismaClient } = req;
     const { id } = req.params;
     const { projectId } = req.query;
+    let exampleSuggestion;
     if (prismaClient) {
-      const exampleSuggestion = await prismaFindExampleSuggestionById(prismaClient, id, projectId);
-      // @ts-expect-error
-      const populatedUserExampleSuggestion = await populateFirebaseUsers(exampleSuggestion, ['approvals', 'denials']);
-      // @ts-expect-error
-      return populatedUserExampleSuggestion;
+      exampleSuggestion = await prismaFindExampleSuggestionById(prismaClient, id, projectId);
+    } else {
+      const dbExampleSuggestion = await getExampleSuggestionByIdHelper({ mongooseConnection, id, projectId });
+      exampleSuggestion = dbExampleSuggestion.toJSON();
     }
-    const exampleSuggestion = await getExampleSuggestionByIdHelper({ mongooseConnection, id, projectId });
+    exampleSuggestion = await populateFirebaseUsers(exampleSuggestion, ['approvals', 'denials']);
+
+    // Resolving each speaker in source pronunciation
+    exampleSuggestion.source.pronunciations = await Promise.all(
+      exampleSuggestion.source.pronunciations.map(async (pronunciation) => {
+        const speaker = pronunciation?.speaker
+          ? await findUser(pronunciation.speaker as string).catch(() => '')
+          : pronunciation?.speaker;
+
+        return {
+          ...pronunciation,
+          speaker,
+        };
+      }),
+    );
+
+    // Resolving each speaker in translation
+    exampleSuggestion.translations = await Promise.all(
+      exampleSuggestion.translations.map(async (translation) => {
+        const updatedTranslation = { ...translation };
+        updatedTranslation.pronunciations = await Promise.all(
+          exampleSuggestion.source.pronunciations.map(async (pronunciation) => ({
+            ...pronunciation,
+            speaker: pronunciation?.speaker
+              ? await findUser(pronunciation.speaker as string).catch(() => '')
+              : pronunciation?.speaker,
+          })),
+        );
+        return updatedTranslation;
+      }),
+    );
 
     return res.send(exampleSuggestion);
   } catch (err) {
