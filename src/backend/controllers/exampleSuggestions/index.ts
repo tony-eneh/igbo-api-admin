@@ -42,6 +42,7 @@ import {
   searchRandomExampleSuggestionsToReviewTranslationsRegexQuery,
   searchRandomExampleSuggestionsToTranscribeRegexQuery,
   searchRandomExampleSuggestionsToTranslateRegexQuery,
+  searchTotalMergedExampleSuggestionsForUser,
   searchTotalTranslationsOnExampleSuggestionsForUser,
 } from 'src/backend/controllers/utils/queries/queries';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
@@ -878,6 +879,65 @@ export const getUserExampleSuggestionTranslations = async (
     return next(err);
   }
 };
+
+/**
+ * returns total number of Example Suggestion translations the user has recorded
+ * per month
+ * @param req Request
+ * @param res Response
+ * @param next NextFunction
+ * @returns Total number of translations on an Example Suggestion
+ */
+export const getUserMergedExampleSuggestions = async (
+  req: Interfaces.EditorRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<any> => {
+  const { user, mongooseConnection, uidQuery } = await handleQueries(req);
+  const { projectId } = req.query;
+  const { prismaClient } = req;
+  const uid = uidQuery || user.uid;
+
+  const incrementCount = ({
+    exampleSuggestion: dbExampleSuggestion,
+    final,
+  }: {
+    exampleSuggestion: Interfaces.ExampleSuggestion;
+    final: { [key: string]: number };
+  }) => {
+    const translationSuggestionMonth = moment(dbExampleSuggestion.updatedAt).startOf('month').format(TIMESTAMP_FORMAT);
+    final[translationSuggestionMonth] += 1;
+  };
+
+  try {
+    let dbExamplesSuggestions: Interfaces.ExampleSuggestion[];
+    if (prismaClient) {
+      // @ts-ignore
+      dbExamplesSuggestions = await prismaSearchTotalMergedExampleSuggestionsForUser(prismaClient, uid, projectId);
+    } else {
+      const query = searchTotalMergedExampleSuggestionsForUser({ uid, projectId });
+      dbExamplesSuggestions = await findExampleSuggestions({
+        query,
+        limit: NO_LIMIT,
+        mongooseConnection,
+      });
+    }
+    const timestampedMergedExampleSuggestions = dbExamplesSuggestions.reduce(
+      (finalTimestampedExampleSuggestions, exampleSuggestion) => {
+        incrementCount({
+          exampleSuggestion,
+          final: finalTimestampedExampleSuggestions,
+        });
+        return finalTimestampedExampleSuggestions;
+      },
+      { [moment().startOf('month').format(TIMESTAMP_FORMAT)]: 0 },
+    );
+    return res.send({ timestampedMergedExampleSuggestions });
+  } catch (err) {
+    return next(err);
+  }
+};
+
 /**
  * ProjectType.AUDIO_TRANSCRIPTION
  */

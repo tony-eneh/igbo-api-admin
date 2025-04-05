@@ -17,7 +17,9 @@ const StatBody = ({
   <>
     <HStack width="full" justifyContent="space-between" alignItems="center">
       <HStack alignItems="center" gap={2} width="full">
-        <Tooltip label={description}>{leftIcon || <LuInfo color="gray.500" />}</Tooltip>
+        <Tooltip label={description}>
+          <Box>{leftIcon || <LuInfo color="gray.500" />}</Box>
+        </Tooltip>
         <Text className="text-gray-800" fontFamily="Silka">
           {heading}
         </Text>

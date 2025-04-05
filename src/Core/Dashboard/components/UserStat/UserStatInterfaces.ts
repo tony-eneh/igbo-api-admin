@@ -8,7 +8,12 @@ interface TranslatedStatInfo {
   stats: Record<string, number>;
 }
 
+interface MergedExamplesStatInfo {
+  stats: Record<string, number>;
+}
+
 export interface FetchedStats {
   [StatTypes.RECORDINGS]?: RecordedStatInfo;
   [StatTypes.TRANSLATIONS]?: TranslatedStatInfo;
+  [StatTypes.MERGED_EXAMPLE_SUGGESTIONS]?: MergedExamplesStatInfo;
 }

@@ -49,7 +49,14 @@ const IgboSoundboxStats = ({ stats }: { stats: FetchedStats }): ReactElement => 
   const showPaymentCalculations = isIgboAPIProject && hasAdminPermissions(permissions?.permissions, true);
   const [currentMonth, setCurrentMonth] = useState(moment().startOf('month').format('MMM, YYYY'));
   const contributedStats = entries(stats || {}).flatMap(
-    ([key, statInfo]: [StatTypes, FetchedStats[StatTypes.RECORDINGS] | FetchedStats[StatTypes.TRANSLATIONS]]) => {
+    ([key, statInfo]: [
+      StatTypes,
+      (
+        | FetchedStats[StatTypes.RECORDINGS]
+        | FetchedStats[StatTypes.TRANSLATIONS]
+        | FetchedStats[StatTypes.MERGED_EXAMPLE_SUGGESTIONS]
+      ),
+    ]) => {
       switch (key) {
         case StatTypes.RECORDINGS:
           return [
@@ -71,6 +78,12 @@ const IgboSoundboxStats = ({ stats }: { stats: FetchedStats }): ReactElement => 
             totalCount: statInfo.stats[currentMonth] || 0,
             heading: 'Translated sentences',
             description: 'The number of sentence translations you have created',
+          };
+        case StatTypes.MERGED_EXAMPLE_SUGGESTIONS:
+          return {
+            totalCount: statInfo.stats[currentMonth] || 0,
+            heading: 'Finalized sentences',
+            description: 'The number of sentences you have finalized',
           };
         default:
           return [];

@@ -3,6 +3,7 @@ import { createReferral } from 'src/backend/controllers/crowdsourcer';
 import {
   getUserExampleSuggestionRecordings,
   getUserExampleSuggestionTranslations,
+  getUserMergedExampleSuggestions,
 } from 'src/backend/controllers/exampleSuggestions';
 import { getLeaderboard } from 'src/backend/controllers/leaderboard';
 import { postReport } from 'src/backend/controllers/reports';
@@ -33,6 +34,11 @@ crowdsourcerRouter.get(
   `/${Collection.STATS}/users/:uid/${Collection.EXAMPLE_SUGGESTIONS}/translated`,
   resourcePermission,
   getUserExampleSuggestionTranslations,
+);
+crowdsourcerRouter.get(
+  `/${Collection.STATS}/users/:uid/${Collection.EXAMPLE_SUGGESTIONS}/merged`,
+  resourcePermission,
+  getUserMergedExampleSuggestions,
 );
 
 // Leaderboard

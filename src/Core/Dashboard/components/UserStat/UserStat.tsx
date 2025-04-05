@@ -1,12 +1,18 @@
-import React, { ReactElement, useEffect, useState } from 'react';
 import { Box, Heading, Skeleton, useToast } from '@chakra-ui/react';
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
-import { getUserExampleSuggestionRecordings, getUserExampleSuggestionTranslations } from 'src/shared/UserAPI';
+import { BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Title, Tooltip } from 'chart.js';
+import React, { ReactElement, useEffect, useState } from 'react';
 import { UserProfile } from 'src/backend/controllers/utils/interfaces';
-import UserCard from 'src/shared/components/UserCard';
 import ProjectType from 'src/backend/shared/constants/ProjectType';
+import { editorRoles } from 'src/backend/shared/constants/RolePermissions';
+import UserRoles from 'src/backend/shared/constants/UserRoles';
 import { FetchedStats } from 'src/Core/Dashboard/components/UserStat/UserStatInterfaces';
 import useProject from 'src/hooks/useProject';
+import UserCard from 'src/shared/components/UserCard';
+import {
+  getUserExampleSuggestionRecordings,
+  getUserExampleSuggestionTranslations,
+  getUserMergedExampleSuggestions,
+} from 'src/shared/UserAPI';
 import IgboSoundboxStats from '../IgboSoundboxStats';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -30,12 +36,23 @@ const UserStat = ({ user }: { user: UserProfile }): ReactElement => {
                 fetchedStats.recordings = {
                   stats: await getUserExampleSuggestionRecordings(uid),
                 };
+                if (editorRoles.includes(user.role as UserRoles)) {
+                  fetchedStats.merged_example_suggestions = {
+                    stats: await getUserMergedExampleSuggestions(uid),
+                  };
+                }
 
                 break;
               case ProjectType.TRANSLATION:
                 fetchedStats.translations = {
                   stats: await getUserExampleSuggestionTranslations(uid),
                 };
+                if (editorRoles.includes(user.role as UserRoles)) {
+                  fetchedStats.merged_example_suggestions = {
+                    stats: await getUserMergedExampleSuggestions(uid),
+                  };
+                }
+
                 break;
               default:
                 break;

@@ -165,6 +165,17 @@ export const getUserExampleSuggestionTranslations = async (uid: string): Promise
   return result.timestampedExampleSuggestions;
 };
 
+export const getUserMergedExampleSuggestions = async (uid: string): Promise<{ [key: string]: number }> => {
+  const { data: result } = await request<{
+    timestampedMergedExampleSuggestions: { [key: string]: number };
+  }>({
+    method: 'GET',
+    url: `${Collection.STATS}/users/${uid}/${Collection.EXAMPLE_SUGGESTIONS}/merged`,
+    params: { uid },
+  });
+  return result.timestampedMergedExampleSuggestions;
+};
+
 // Viewable Sections
 
 export const putUserViewableSections = async ({

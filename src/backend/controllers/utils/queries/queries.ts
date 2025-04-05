@@ -1060,6 +1060,22 @@ export const searchTotalMergedRecordedExampleSuggestionsForUser = ({
 });
 
 /**
+ * Gets information for the total merged example suggestions for the user
+ * @param param0
+ * @returns Query
+ */
+export const searchTotalMergedExampleSuggestionsForUser = ({
+  uid,
+  projectId,
+}: {
+  uid: string;
+  projectId: string;
+}): { mergedBy: string; projectId: { $eq: Types.ObjectId } } => ({
+  mergedBy: uid,
+  projectId: { $eq: new Types.ObjectId(projectId) },
+});
+
+/**
  * Gets documents that include current user as an author for a translation
  * @param param0
  * @returns
@@ -1082,7 +1098,7 @@ export const prismaSearchTotalTranslationsOnExampleSuggestionsForUser = async (
   prismaClient: PrismaClient,
   uid: string,
   projectId: string,
-) => {
+): Promise<any[]> => {
   // Right now Prisma doesn't support filtering inner JSON fields for postgres
   // https://github.com/prisma/prisma/discussions/20497
   const allSuggestions = await prismaClient.examplesuggestions.findMany({
@@ -1094,4 +1110,20 @@ export const prismaSearchTotalTranslationsOnExampleSuggestionsForUser = async (
     // @ts-ignore
     suggestion.translations.some((translation) => translation.authorId === uid),
   );
+};
+
+export const prismaSearchTotalMergedExampleSuggestionsForUser = async (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+): Promise<any[]> => {
+  // Right now Prisma doesn't support filtering inner JSON fields for postgres
+  // https://github.com/prisma/prisma/discussions/20497
+  const allSuggestions = await prismaClient.examplesuggestions.findMany({
+    where: {
+      mergedBy: uid,
+      projectId,
+    },
+  });
+  return allSuggestions;
 };
