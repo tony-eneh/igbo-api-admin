@@ -95,7 +95,7 @@ export const generateSearchFilters = (filters: { [key: string]: string }): { [ke
       }, {})
     : {};
 
-  console.log('what are they search', searchFilters);
+  console.log('searchFilters:', searchFilters);
 
   return searchFilters;
 };

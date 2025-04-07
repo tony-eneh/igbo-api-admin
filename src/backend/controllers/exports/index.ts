@@ -171,6 +171,7 @@ export const onExportData = async ({
   adminEmail: string;
 }): Promise<void> => {
   const mongooseConnection = await connectDatabase();
+  console.log('Exporting data');
   // TODO: check if self hosted and get from client arg
   // const prismaClient = new PrismaClient();
   const archiveStream = archiver('zip');
@@ -183,11 +184,13 @@ export const onExportData = async ({
     throw new Error(error);
   });
 
+  console.log('Streaming all files');
   // Stream all files to archive stream, upload to AWS S3, and create DatasetExport
   await streamFiles({ mongooseConnection, projectId, archiveStream });
   const [destinationBucket, exportFileKey] = await uploadTask(passthrough, projectId);
   await postDatasetExportHelper({ mongooseConnection, projectId, fileName: exportFileKey });
 
+  console.log('Creating download URL');
   // Create download Url for user to access for 24 hours
   const params = {
     Bucket: destinationBucket,
