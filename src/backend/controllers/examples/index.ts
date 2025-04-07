@@ -1,30 +1,30 @@
+import { PrismaClient } from '@prisma/client';
 import { NextFunction, Response } from 'express';
 import { assign, map, some, trim, uniq } from 'lodash';
-import mongoose, { Connection, Document } from 'mongoose';
+import mongoose, { Connection, Document, Query } from 'mongoose';
 import { DICTIONARY_APP_URL } from 'src/backend/config';
-import { isPronunciationMp3, getPronunciationId } from 'src/backend/shared/utils/splitAudioUrl';
-import { prismaFindExampleSuggestionById } from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
-import findExampleById, { prismaFindExampleById } from 'src/backend/controllers/examples/helpers/findExampleById';
 import createExampleFromSuggestion from 'src/backend/controllers/examples/helpers/createExampleFromSuggestion';
+import findExampleById, { prismaFindExampleById } from 'src/backend/controllers/examples/helpers/findExampleById';
+import { prismaFindExampleSuggestionById } from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
 import getExampleSuggestionByIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/getExampleSuggestionByIdHelper';
 import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/unmergeLatestMergedExampleSuggestionByExampleIdHelper';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { deleteAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
-import { searchEntitiesPipeline } from 'src/backend/controllers/utils/queries/pipelines';
-import { exampleSchema } from 'src/backend/models/Example';
-import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
-import { wordSchema } from 'src/backend/models/Word';
-import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
-import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
 import {
   prismaSearchExamplesRegexQuery,
   prismaSearchForAssociatedExampleSuggestions,
   searchExamplesRegexQuery,
   searchForAssociatedExampleSuggestions,
 } from 'src/backend/controllers/utils/queries';
-import { PrismaClient } from '@prisma/client';
-import { packageResponse, handleQueries, updateDocumentMerge, addContentRange } from '../utils';
+import { searchEntitiesPipeline } from 'src/backend/controllers/utils/queries/pipelines';
+import { exampleSchema } from 'src/backend/models/Example';
+import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
+import { wordSchema } from 'src/backend/models/Word';
+import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
+import { getPronunciationId, isPronunciationMp3 } from 'src/backend/shared/utils/splitAudioUrl';
 import { sendMergedEmail } from '../email';
+import { addContentRange, handleQueries, packageResponse, updateDocumentMerge } from '../utils';
 
 /**
  *
@@ -39,7 +39,7 @@ export const getExamplesHelper = ({
   mongooseConnection: Connection;
   projectId: string;
   prismaClient: PrismaClient | undefined;
-}): Promise<Interfaces.Example[]> => {
+}): Query<Interfaces.Example[], Interfaces.Example> => {
   if (prismaClient) {
     // @ts-ignore
     return prismaClient.examples.findMany({

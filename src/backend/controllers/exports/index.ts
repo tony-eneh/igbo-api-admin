@@ -19,29 +19,8 @@ import { connectDatabase } from 'src/backend/utils/database';
 
 const { bucket, s3 } = initializeAPI('audio-pronunciations');
 
-const streamParquetFile = async ({
-  archiveStream,
-  projectId,
-  cleanedExamples,
-}: {
-  archiveStream: any;
-  projectId: string;
-  cleanedExamples: CleanedExample[];
-}) => {
+const streamParquetFile = async ({ archiveStream, projectId }: { archiveStream: any; projectId: string }) => {
   try {
-    const writer = await parquet.ParquetWriter.openFile(exampleSchema, '/tmp/export.parquet');
-
-    if (cleanedExamples.length) {
-      // Adds all cleaned examples to parquet file
-      await Promise.all(
-        cleanedExamples.map(async (example) => {
-          await writer.appendRow(example);
-        }),
-      );
-    }
-
-    await writer.close();
-
     const fileStream = fs.createReadStream('/tmp/export.parquet');
     const fileName = `${new Date().toISOString()}.parquet`;
     const s3Key = `projects/${projectId}/parquet/${fileName}`;
@@ -106,6 +85,21 @@ const uploadTask = (passthrough: stream.PassThrough, projectId: string): Promise
     );
   });
 
+const writeToStreamWriter = async ({ cleanedExamples }: { cleanedExamples: CleanedExample[] }) => {
+  const writer = await parquet.ParquetWriter.openFile(exampleSchema, '/tmp/export.parquet');
+
+  if (cleanedExamples.length) {
+    // Adds all cleaned examples to parquet file
+    await Promise.all(
+      cleanedExamples.map(async (example) => {
+        await writer.appendRow(example);
+      }),
+    );
+  }
+
+  await writer.close();
+};
+
 const streamFiles = async ({
   mongooseConnection,
   projectId,
@@ -117,19 +111,25 @@ const streamFiles = async ({
   archiveStream: { append: (buffer: string, path: string) => void; finalize: () => void };
   prismaClient?: PrismaClient;
 }) => {
-  const examples = await getExamplesHelper({ mongooseConnection, projectId, prismaClient });
-  const cleanedExamples = examples.map(cleanExample);
-  const audioPronunciationIds = cleanedExamples.flatMap((cleanedExample) => {
-    const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
-    const translationsPronunciations = cleanedExample.translations.flatMap((translation) =>
-      translation.pronunciations.map(({ audio }) => audio),
-    );
-    return sourcePronunciations.concat(translationsPronunciations);
-  });
+  console.log('Fetching all Example Sentences with Cursor');
+  await getExamplesHelper({ mongooseConnection, projectId, prismaClient })
+    .cursor()
+    .eachAsync(async (example) => {
+      const cleanedExample = cleanExample(example);
+      const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
+      const translationsPronunciations = cleanedExample.translations.flatMap((translation) =>
+        translation.pronunciations.map(({ audio }) => audio),
+      );
+      const audioPronunciationIds = sourcePronunciations.concat(translationsPronunciations);
+      // Writes Example Sentences to parquet file
+      await writeToStreamWriter({ cleanedExamples: [cleanedExample] });
+      // Places Audio Pronunciations into archive stream
+      await streamAudioPronunciations({ archiveStream, audioPronunciationIds });
+    });
 
-  // Places files into archive stream
-  await streamParquetFile({ archiveStream, projectId, cleanedExamples });
-  await streamAudioPronunciations({ archiveStream, audioPronunciationIds });
+  console.log('Created Parquet file and Audio Pronunciation and directory');
+  // Places Example Sentence parquet file into archive stream
+  await streamParquetFile({ archiveStream, projectId });
 
   archiveStream.finalize();
 };
