@@ -113,7 +113,7 @@ const streamFiles = async ({
 }) => {
   console.log('Fetching all Example Sentences with Cursor');
   await getExamplesHelper({ mongooseConnection, projectId, prismaClient })
-    .cursor()
+    .cursor({ batchSize: 500 })
     .eachAsync(async (example) => {
       const cleanedExample = cleanExample(example);
       const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
