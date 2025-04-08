@@ -1420,7 +1420,7 @@ export const getExampleSuggestion = async (
       exampleSuggestion.translations.map(async (translation) => {
         const updatedTranslation = { ...translation };
         updatedTranslation.pronunciations = await Promise.all(
-          exampleSuggestion.source.pronunciations.map(async (pronunciation) => ({
+          updatedTranslation.pronunciations.map(async (pronunciation) => ({
             ...pronunciation,
             speaker: pronunciation?.speaker
               ? await findUser(pronunciation.speaker as string).catch(() => '')
