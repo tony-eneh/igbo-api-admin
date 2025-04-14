@@ -13,10 +13,12 @@ const ResolvedWord = ({ wordId, isSuggestion }: { wordId: string; isSuggestion?:
       let word = { word: wordId };
 
       if (isSuggestion) {
-        word = await getWordSuggestion(wordId, { dialects: true }).catch(() => {
-          setIsLinked(false);
-          return { word: wordId };
-        });
+        word = await getWordSuggestion(wordId, { dialects: true })
+          .catch(() => getWord(wordId, { dialects: true }))
+          .catch(() => {
+            setIsLinked(false);
+            return { word: wordId };
+          });
       } else {
         word = await getWord(wordId, { dialects: true }).catch(() => {
           setIsLinked(false);
