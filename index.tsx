@@ -87,15 +87,18 @@ export const calculateTotalAudioHours = functions
   .onRun(onUpdateTotalAudioDashboardStats);
 
 /* Exports project data */
-export const exportCsvData = functions.pubsub.topic(PubSubTopic.EXPORT_DATA).onPublish(async (event) => {
-  console.log('Starting to export data');
-  console.log('What is the message: ', event, JSON.parse(Buffer.from(event.data, 'base64').toString()));
-  const payload: { projectId: string; adminEmail: string } = event.data
-    ? JSON.parse(Buffer.from(event.data, 'base64').toString())
-    : event.json;
+export const exportCsvData = functions
+  .runWith({ timeoutSeconds: 540, memory: '2GB' })
+  .pubsub.topic(PubSubTopic.EXPORT_DATA)
+  .onPublish(async (event) => {
+    console.log('Starting to export data');
+    console.log('What is the message: ', event, JSON.parse(Buffer.from(event.data, 'base64').toString()));
+    const payload: { projectId: string; adminEmail: string } = event.data
+      ? JSON.parse(Buffer.from(event.data, 'base64').toString())
+      : event.json;
 
-  await onExportData(payload);
-});
+    await onExportData(payload);
+  });
 
 /**
  * Determines whether or not in a backend testing environment or in a

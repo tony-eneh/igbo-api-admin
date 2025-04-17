@@ -1,4 +1,6 @@
+import moment from 'moment';
 import { Model, PipelineStage } from 'mongoose';
+import { Suggestion } from 'src/backend/controllers/utils/interfaces';
 
 /**
  * Fetches specified documents by considering associated ViewableSections
@@ -7,7 +9,7 @@ import { Model, PipelineStage } from 'mongoose';
  *
  * `docs` is an array of POJOs
  */
-export const searchEntitiesPipeline = async <T>({
+export const searchEntitiesPipeline = async <T extends Suggestion>({
   model,
   query,
   skip,
@@ -49,7 +51,9 @@ export const searchEntitiesPipeline = async <T>({
     queryAggregationPipeline.push({ $sample: { size: limit } });
   }
 
-  const docs = await model.aggregate(queryAggregationPipeline).exec();
+  const docs = (await model.aggregate<T>(queryAggregationPipeline).exec()).sort((a, b) =>
+    moment(a.createdAt).isBefore(moment(b.createdAt)) ? -1 : 1,
+  );
 
   return { docs, count: res[0]?.count || 0 };
 };

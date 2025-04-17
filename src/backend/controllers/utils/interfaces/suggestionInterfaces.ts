@@ -14,4 +14,7 @@ export interface SuggestionData {
   projectId: string;
 }
 
-export interface Suggestion extends Document<SuggestionData, any, any> {}
+export interface Suggestion extends Document<SuggestionData, any, any> {
+  createdAt: Date;
+  updatedAt: Date;
+}

@@ -111,7 +111,7 @@ const streamFiles = async ({
   archiveStream: { append: (buffer: string, path: string) => void; finalize: () => void };
   prismaClient?: PrismaClient;
 }) => {
-  console.log('Fetching all Example Sentences with Cursor');
+  console.log('Fetching all Example Sentences with Mongoose cursor');
   await getExamplesHelper({ mongooseConnection, projectId, prismaClient })
     .cursor({ batchSize: 500 })
     .eachAsync(async (example) => {

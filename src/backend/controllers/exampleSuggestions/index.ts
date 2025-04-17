@@ -186,7 +186,7 @@ export const getExampleSuggestions = async (
     }
 
     // eslint-disable-next-line @typescript-eslint/return-await
-    return searchEntitiesPipeline({
+    return searchEntitiesPipeline<Interfaces.ExampleSuggestion>({
       model: ExampleSuggestion,
       query,
       skip,
