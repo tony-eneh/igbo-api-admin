@@ -1,4 +1,3 @@
-import moment from 'moment';
 import { Model, PipelineStage } from 'mongoose';
 import { Suggestion } from 'src/backend/controllers/utils/interfaces';
 
@@ -39,6 +38,9 @@ export const searchEntitiesPipeline = async <T extends Suggestion>({
     {
       $unset: '_id',
     },
+    {
+      $sort: { createdAt: -1 }, // desc
+    },
   ];
 
   const countAggregationPipeline = [...queryAggregationPipeline, { $count: 'count' }];
@@ -51,9 +53,7 @@ export const searchEntitiesPipeline = async <T extends Suggestion>({
     queryAggregationPipeline.push({ $sample: { size: limit } });
   }
 
-  const docs = (await model.aggregate<T>(queryAggregationPipeline).exec()).sort((a, b) =>
-    moment(a.createdAt).isBefore(moment(b.createdAt)) ? -1 : 1,
-  );
+  const docs = await model.aggregate<T>(queryAggregationPipeline).exec();
 
   return { docs, count: res[0]?.count || 0 };
 };
