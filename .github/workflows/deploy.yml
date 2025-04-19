@@ -21,75 +21,44 @@ jobs:
         run: |
           yarn install
           npm install -g firebase-tools@13.20.2
-      - name: Build Staging Project
-        if: ${{ github.event_name == 'pull_request' }}
-        run: |
-          firebase use staging --token $FIREBASE_TOKEN
-          firebase functions:config:set runtime.env="development" env.main_key=main_key --token $FIREBASE_TOKEN
-          # firebase functions:config:set runtime.staging.project_id=$FIREBASE_STAGING_PROJECT_ID runtime.staging.private_key="$FIREBASE_STAGING_PRIVATE_KEY" runtime.staging.client_email=$FIREBASE_STAGING_CLIENT_EMAIL --token $FIREBASE_TOKEN
-          yarn build:dev
-        env:
-          FIREBASE_TOKEN: ${{ secrets.STAGING_TOKEN }}
-          FIREBASE_STAGING_PROJECT_ID: ${{ secrets.FIREBASE_STAGING_PROJECT_ID }}
-          FIREBASE_STAGING_PRIVATE_KEY: ${{ secrets.FIREBASE_STAGING_PRIVATE_KEY }}
-          FIREBASE_STAGING_CLIENT_EMAIL: ${{ secrets.FIREBASE_STAGING_CLIENT_EMAIL }}
       - name: Install Cloud Dependencies
         run: cd functions; yarn; cd ..
-      - name: Deploy to staging
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: w9jds/firebase-action@master
+      - name: Create .env
+        run: touch ./functions/.env
+      - name: Update .env
+        uses: SpicyPizza/create-envfile@v2.0
         with:
-          args: deploy --project=igbo-api-admin-staging --only "functions:app,createUserAccount"
-        env:
-          FIREBASE_TOKEN: ${{ secrets.STAGING_TOKEN }}
-      - name: Deploy to prod
-        run: |
-          firebase use default --token $FIREBASE_TOKEN
-          firebase functions:config:set runtime.production.project_id=$FIREBASE_PRODUCTION_PROJECT_ID runtime.production.private_key="$FIREBASE_PRODUCTION_PRIVATE_KEY" runtime.production.client_email=$FIREBASE_PRODUCTION_CLIENT_EMAIL --token $FIREBASE_TOKEN
-          firebase functions:config:set runtime.env="production" env.main_key=$MAIN_KEY env.mongo_uri=$MONGO_URI --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.dataset_export=$SENDGRID_DATASET_EXPORT --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.api_key=$SENDGRID_API_KEY sendgrid.merged_suggestion_template=$SENDGRID_MERGED_SUGGESTION_TEMPLATE --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.rejected_suggestion_template=$SENDGRID_REJECTED_SUGGESTION_TEMPLATE sendgrid.merged_stats_template=$SENDGRID_MERGED_STATS_TEMPLATE sendgrid.suggestions_review_reminder_template=$SENDGRID_SUGGESTIONS_REVIEW_REMINDER_TEMPLATE --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.new_user_notification_template=$SENDGRID_NEW_USER_NOTIFICATION_TEMPLATE --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.updated_role_notification=$SENDGRID_UPDATED_ROLE_NOTIFICATION --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.document_deletion_request_notification=$SENDGRID_DOCUMENT_DELETION_REQUEST_NOTIFICATION --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.document_update_notification=$SENDGRID_DOCUMENT_UPDATE_NOTIFICATION --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.sender_email=$SENDGRID_SENDER_EMAIL --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.audio_pronunciation_deletion_notification=$SENDGRID_AUDIO_PRONUNCIATION_DELETION_NOTIFICATION --token $FIREBASE_TOKEN
-          firebase functions:config:set sendgrid.document_report_notification=$SENDGRID_DOCUMENT_REPORT_NOTIFICATION --token $FIREBASE_TOKEN
-          firebase functions:config:set aws.access_key=$AWS_ACCESS_KEY aws.secret_access_key=$AWS_SECRET_ACCESS_KEY aws.bucket=$AWS_BUCKET aws.region=$AWS_REGION
-          firebase functions:config:set twitter.client_id=$TWITTER_CLIENT_ID twitter.client_secret=$TWITTER_CLIENT_SECRET --token $FIREBASE_TOKEN
-          firebase functions:config:set twitter.consumer_key=$TWITTER_CONSUMER_KEY twitter.consumer_secret=$TWITTER_CONSUMER_SECRET twitter.access_token=$TWITTER_ACCESS_TOKEN twitter.access_token_secret=$TWITTER_ACCESS_TOKEN_SECRET --token $FIREBASE_TOKEN
-          firebase functions:config:set stripe.secret_key=$STRIPE_SECRET_KEY --token $FIREBASE_TOKEN
-          firebase deploy --project=igbo-api-admin --only functions,hosting
+          envkey_MAIN_KEY: ${{ secrets.MAIN_KEY }}
+          envkey_MONGO_URI: ${{ secrets.MONGO_URI }}
+          envkey_SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+          envkey_SENDGRID_DATASET_EXPORT: ${{ secrets.SENDGRID_DATASET_EXPORT }}
+          envkey_SENDGRID_MERGED_SUGGESTION_TEMPLATE: ${{ secrets.SENDGRID_MERGED_SUGGESTION_TEMPLATE }}
+          envkey_SENDGRID_REJECTED_SUGGESTION_TEMPLATE: ${{ secrets.SENDGRID_REJECTED_SUGGESTION_TEMPLATE }}
+          envkey_SENDGRID_MERGED_STATS_TEMPLATE: ${{ secrets.SENDGRID_MERGED_STATS_TEMPLATE }}
+          envkey_SENDGRID_SUGGESTIONS_REVIEW_REMINDER_TEMPLATE: ${{ secrets.SENDGRID_SUGGESTIONS_REVIEW_REMINDER_TEMPLATE }}
+          envkey_SENDGRID_NEW_USER_NOTIFICATION_TEMPLATE: ${{ secrets.SENDGRID_NEW_USER_NOTIFICATION_TEMPLATE }}
+          envkey_SENDGRID_UPDATED_ROLE_NOTIFICATION: ${{ secrets.SENDGRID_UPDATED_ROLE_NOTIFICATION }}
+          envkey_SENDGRID_DOCUMENT_DELETION_REQUEST_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_DELETION_REQUEST_NOTIFICATION }}
+          envkey_SENDGRID_DOCUMENT_UPDATE_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_UPDATE_NOTIFICATION }}
+          envkey_SENDGRID_SENDER_EMAIL: ${{ secrets.SENDGRID_SENDER_EMAIL }}
+          envkey_SENDGRID_AUDIO_PRONUNCIATION_DELETION_NOTIFICATION: ${{ secrets.SENDGRID_AUDIO_PRONUNCIATION_DELETION_NOTIFICATION }}
+          envkey_SENDGRID_DOCUMENT_REPORT_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_REPORT_NOTIFICATION }}
+          envkey_TWITTER_CLIENT_ID: ${{ secrets.TWITTER_CLIENT_ID }}
+          envkey_TWITTER_CLIENT_SECRET: ${{ secrets.TWITTER_CLIENT_SECRET }}
+          envkey_TWITTER_CONSUMER_KEY: ${{ secrets.TWITTER_CONSUMER_KEY }}
+          envkey_TWITTER_CONSUMER_SECRET: ${{ secrets.TWITTER_CONSUMER_SECRET }}
+          envkey_TWITTER_ACCESS_TOKEN: ${{ secrets.TWITTER_ACCESS_TOKEN }}
+          envkey_TWITTER_ACCESS_TOKEN_SECRET: ${{ secrets.TWITTER_ACCESS_TOKEN_SECRET }}
+          envkey_AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
+          envkey_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          envkey_AWS_BUCKET: ${{ secrets.AWS_BUCKET }}
+          envkey_AWS_REGION: ${{ secrets.AWS_REGION }}
+          envkey_STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          file_name: ./functions/.env
+      - uses: jsryudev/deploy-firebase-functions@v20.0.1
         env:
           FIREBASE_TOKEN: ${{ secrets.PROD_TOKEN }}
-          FIREBASE_PRODUCTION_PROJECT_ID: ${{ secrets.FIREBASE_PRODUCTION_PROJECT_ID }}
-          FIREBASE_PRODUCTION_PRIVATE_KEY: ${{ secrets.FIREBASE_PRODUCTION_PRIVATE_KEY }}
-          FIREBASE_PRODUCTION_CLIENT_EMAIL: ${{ secrets.FIREBASE_PRODUCTION_CLIENT_EMAIL }}
-          MAIN_KEY: ${{ secrets.MAIN_KEY }}
-          MONGO_URI: ${{ secrets.MONGO_URI }}
-          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
-          SENDGRID_DATASET_EXPORT: ${{ secrets.SENDGRID_DATASET_EXPORT }}
-          SENDGRID_MERGED_SUGGESTION_TEMPLATE: ${{ secrets.SENDGRID_MERGED_SUGGESTION_TEMPLATE }}
-          SENDGRID_REJECTED_SUGGESTION_TEMPLATE: ${{ secrets.SENDGRID_REJECTED_SUGGESTION_TEMPLATE }}
-          SENDGRID_MERGED_STATS_TEMPLATE: ${{ secrets.SENDGRID_MERGED_STATS_TEMPLATE }}
-          SENDGRID_SUGGESTIONS_REVIEW_REMINDER_TEMPLATE: ${{ secrets.SENDGRID_SUGGESTIONS_REVIEW_REMINDER_TEMPLATE }}
-          SENDGRID_NEW_USER_NOTIFICATION_TEMPLATE: ${{ secrets.SENDGRID_NEW_USER_NOTIFICATION_TEMPLATE }}
-          SENDGRID_UPDATED_ROLE_NOTIFICATION: ${{ secrets.SENDGRID_UPDATED_ROLE_NOTIFICATION }}
-          SENDGRID_DOCUMENT_DELETION_REQUEST_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_DELETION_REQUEST_NOTIFICATION }}
-          SENDGRID_DOCUMENT_UPDATE_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_UPDATE_NOTIFICATION }}
-          SENDGRID_SENDER_EMAIL: ${{ secrets.SENDGRID_SENDER_EMAIL }}
-          SENDGRID_AUDIO_PRONUNCIATION_DELETION_NOTIFICATION: ${{ secrets.SENDGRID_AUDIO_PRONUNCIATION_DELETION_NOTIFICATION }}
-          SENDGRID_DOCUMENT_REPORT_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_REPORT_NOTIFICATION }}
-          TWITTER_CLIENT_ID: ${{ secrets.TWITTER_CLIENT_ID }}
-          TWITTER_CLIENT_SECRET: ${{ secrets.TWITTER_CLIENT_SECRET }}
-          TWITTER_CONSUMER_KEY: ${{ secrets.TWITTER_CONSUMER_KEY }}
-          TWITTER_CONSUMER_SECRET: ${{ secrets.TWITTER_CONSUMER_SECRET }}
-          TWITTER_ACCESS_TOKEN: ${{ secrets.TWITTER_ACCESS_TOKEN }}
-          TWITTER_ACCESS_TOKEN_SECRET: ${{ secrets.TWITTER_ACCESS_TOKEN_SECRET }}
-          AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_BUCKET: ${{ secrets.AWS_BUCKET }}
-          AWS_REGION: ${{ secrets.AWS_REGION }}
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          FIREBASE_PROJECT: igbo-api-admin
+          FUNCTIONS_DIR: functions
+      - name: Delete .env
+        run: rm -rf ./functions/.env

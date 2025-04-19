@@ -1,8 +1,6 @@
 import mongoose from 'mongoose';
-import * as functions from 'firebase-functions/v1';
 import { MONGO_URI } from 'src/backend/services/initializeAdmin';
 
-const config = functions.config();
 const DISCONNECTED = 0;
 const mongooseConnection = mongoose.connection;
 
@@ -17,14 +15,14 @@ export const connectDatabase = async (): Promise<mongoose.Connection> =>
       mongooseConnection.on('error', console.error.bind(console, '❌ MongoDB connection error:'));
       mongooseConnection.once('open', () => {
         // console.timeEnd('Create MongoDB connection');
-        if (config?.runtime?.env === 'production') {
+        if (process.env.NODE_ENV === 'production') {
           // console.log('🆕 Created a new mongooseConnection.');
           // console.log('🗄 Database is connected', process.env.CI, MONGO_URI);
         }
         resolve(mongooseConnection);
       });
     } else {
-      if (config?.runtime?.env === 'production') {
+      if (process.env.NODE_ENV === 'production') {
         // console.log('ℹ️  mongooseConnection has already been initialized and is being reused.');
       }
       resolve(mongooseConnection);

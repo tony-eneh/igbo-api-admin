@@ -1,3 +1,4 @@
+import { PrismaClient } from '@prisma/client';
 import { NextFunction, Response } from 'express';
 import * as functions from 'firebase-functions/v1';
 import { compact } from 'lodash';
@@ -10,7 +11,6 @@ import {
 import { audioPronunciationSchema } from 'src/backend/models/AudioPronunciation';
 import ExampleStyleEnum from 'src/backend/shared/constants/ExampleStyleEnum';
 import { parseAWSFilePathFromUri } from 'src/utils/parseAWS';
-import { PrismaClient } from '@prisma/client';
 import { exampleSchema } from '../models/Example';
 import { exampleSuggestionSchema } from '../models/ExampleSuggestion';
 import { statSchema } from '../models/Stat';
@@ -473,9 +473,10 @@ export const onUpdateDashboardStats = async (): Promise<void> => {
 /**
  * Calculates the total number of audio hours
  */
-export const onUpdateTotalAudioDashboardStats = async (): Promise<
-  [{ totalExampleAudio: number }, { totalExampleSuggestionAudio: number }]
-> => {
+// Promise<
+//   [{ totalExampleAudio: number }, { totalExampleSuggestionAudio: number }]
+// >
+export const onUpdateTotalAudioDashboardStats = async (): Promise<void> => {
   const connection = await connectDatabase();
   try {
     const Example = connection.model<Interfaces.Example>('Example', exampleSchema);
@@ -490,16 +491,14 @@ export const onUpdateTotalAudioDashboardStats = async (): Promise<
     const Stat = connection.model<Interfaces.Stat>('Stat', statSchema);
     // TODO: this function should dynamically get Prisma client from args
     const prismaClient = new PrismaClient();
-    const result = await Promise.all([
+    await Promise.all([
       calculateTotalExampleAudioState(Example, AudioPronunciation, Stat, prismaClient),
       calculateTotalExampleSuggestionAudioState(ExampleSuggestion, AudioPronunciation, Stat, prismaClient),
     ]);
     await disconnectDatabase();
     await prismaClient.$disconnect();
-    return result;
   } catch (err) {
     await disconnectDatabase();
-    return null;
   }
 };
 

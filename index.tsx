@@ -1,8 +1,10 @@
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import express from 'express';
-import * as functions from 'firebase-functions/v1';
+import { SupportedRegion } from 'firebase-functions/options';
+import { onRequest } from 'firebase-functions/v2/https';
 import { onMessagePublished } from 'firebase-functions/v2/pubsub';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import fs from 'fs';
 import mongoose from 'mongoose';
 import {
@@ -22,7 +24,7 @@ import {
   onUpdateTotalAudioDashboardStats,
 } from './src/backend/controllers/stats';
 import { onRequestDeleteDocument, onUpdateDocument } from './src/backend/functions/documents';
-import { onCopyFirebaseUsers, onCreateUserAccount, onDeleteUser } from './src/backend/functions/users';
+import { onCreateUserAccount, onDeleteUser } from './src/backend/functions/users';
 import afterRes from './src/backend/middleware/afterRes';
 import errorHandler from './src/backend/middleware/errorHandler';
 import platformRouters from './src/backend/routers/platformRouters';
@@ -66,26 +68,16 @@ export const updateDocument = onUpdateDocument;
 export const generateMediaSignedRequest = onMediaSignedRequest;
 export const migrateAudioPronunciations = onMigrateAudioPronunciations;
 
-/* Runs at 6AM PST on October 11 */
-export const copyFirebaseUsers = functions.pubsub
-  .schedule('0 6 12 10 *')
-  .timeZone('America/Los_Angeles')
-  .onRun(onCopyFirebaseUsers);
-
 /* Runs at minute 0, 10, 20, 30, 40, and 50 past every hour from 8AM through 10PM WAT */
-export const calculateDashboardStats = functions
-  .region('us-central1', 'europe-west3')
-  .runWith({ timeoutSeconds: 540 })
-  .pubsub.schedule('0,10,20,30,40,50 8-22 * * *')
-  .timeZone('Africa/Lagos')
-  .onRun(onUpdateDashboardStats);
+export const calculateDashboardStats = onSchedule(
+  { schedule: '0,10,20,30,40,50 8-22 * * *', timeZone: 'Africa/Lagos', timeoutSeconds: 540 },
+  onUpdateDashboardStats,
+);
 /* Runs everyday at 6AM PST */
-export const calculateTotalAudioHours = functions
-  .region('us-central1', 'europe-west3')
-  .runWith({ timeoutSeconds: 540 })
-  .pubsub.schedule('0 6 * * *')
-  .timeZone('America/Los_Angeles')
-  .onRun(onUpdateTotalAudioDashboardStats);
+export const calculateTotalAudioHours = onSchedule(
+  { schedule: '0 6 * * *', timeZone: 'America/Los_Angeles', timeoutSeconds: 540 },
+  onUpdateTotalAudioDashboardStats,
+);
 
 /* Exports project data */
 export const exportCsvData = onMessagePublished(PubSubTopic.EXPORT_DATA, async (event) => {
@@ -98,17 +90,7 @@ export const exportCsvData = onMessagePublished(PubSubTopic.EXPORT_DATA, async (
   await onExportData(payload);
 });
 
-/**
- * Determines whether or not in a backend testing environment or in a
- * frontend testing or development environment.
- *
- * If in a backend testing environment, app will be assigned to the raw
- * Express app.
- *
- * If in a frontend testing or development environment, then app will
- * be assigned to the Firebase wrapped server.
- */
-export const app =
+const specifyAppRegion = ({ region }: { region: SupportedRegion }) =>
   process.env.NODE_ENV === 'test'
     ? (() => {
         /* Export just the Express app while testing the backend */
@@ -127,7 +109,17 @@ export const app =
         expressServer.clearDatabase = mongoose.connection.dropDatabase;
         return expressServer;
       })()
-    : functions
-        .region('us-central1', 'europe-west3')
-        .runWith({ timeoutSeconds: 540, memory: '1GB' })
-        .https.onRequest(server);
+    : onRequest({ timeoutSeconds: 540, memory: '1GiB', region }, server);
+
+/**
+ * Determines whether or not in a backend testing environment or in a
+ * frontend testing or development environment.
+ *
+ * If in a backend testing environment, app will be assigned to the raw
+ * Express app.
+ *
+ * If in a frontend testing or development environment, then app will
+ * be assigned to the Firebase wrapped server.
+ */
+export const app_us = specifyAppRegion({ region: 'us-central1' });
+export const app_eu = specifyAppRegion({ region: 'europe-west3' });

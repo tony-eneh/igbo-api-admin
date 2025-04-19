@@ -1,17 +1,15 @@
 /* eslint-disable global-require */
-import * as functions from 'firebase-functions/v1';
 import * as admin from 'firebase-admin';
-import { TEST_MONGO_URI, LOCAL_MONGO_URI, PROD_MONGO_URI } from 'src/backend/config';
+import { LOCAL_MONGO_URI, PROD_MONGO_URI, TEST_MONGO_URI } from 'src/backend/config';
 
-const config = functions.config();
-const isProduction = config?.runtime?.env === 'production';
+const isProduction = process.env.NODE_ENV === 'production';
 
 export const MONGO_URI =
   process.env.NODE_ENV === 'test'
     ? TEST_MONGO_URI
-    : config?.runtime?.env === 'development'
+    : !isProduction
     ? LOCAL_MONGO_URI
-    : config?.runtime?.env === 'production'
+    : isProduction
     ? PROD_MONGO_URI
     : LOCAL_MONGO_URI;
 
