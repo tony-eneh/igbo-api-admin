@@ -32,7 +32,7 @@ const pricingOptions = [
   },
   {
     title: 'Professional',
-    pricing: '$60 / month',
+    pricing: '$45 / month',
     subtitle: 'For teams and individuals scaling their data collection pipelines',
     productId: StripeProductEnum.PRO,
     features: [
