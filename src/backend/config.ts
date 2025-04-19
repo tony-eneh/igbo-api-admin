@@ -100,8 +100,8 @@ export const TWITTER_ACCESS_TOKEN = defineString('TWITTER_ACCESS_TOKEN').value()
 export const TWITTER_ACCESS_TOKEN_SECRET = defineString('TWITTER_TOKEN_SECRET').value();
 
 // Stripe
-export const STRIPE_SECRET_KEY = defineString('STRIPE_SECRET_KEY').value();
-('sk_test_hpwuITjteocLizB8Afq7H3cV00FEEViC1s');
+export const STRIPE_SECRET_KEY =
+  defineString('STRIPE_SECRET_KEY').value() || 'sk_test_hpwuITjteocLizB8Afq7H3cV00FEEViC1s';
 
 // Audio
 // export const BYTES_TO_SECONDS = 43800;

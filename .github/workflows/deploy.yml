@@ -40,6 +40,9 @@ jobs:
           envkey_SENDGRID_UPDATED_ROLE_NOTIFICATION: ${{ secrets.SENDGRID_UPDATED_ROLE_NOTIFICATION }}
           envkey_SENDGRID_DOCUMENT_DELETION_REQUEST_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_DELETION_REQUEST_NOTIFICATION }}
           envkey_SENDGRID_DOCUMENT_UPDATE_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_UPDATE_NOTIFICATION }}
+          envkey_SENDGRID_REPORT_USER_NOTIFICATION: ${{ secrets.SENDGRID_REPORT_USER_NOTIFICATION }}
+          envkey_SENDGRID_MEMBER_INVITE: ${{ secrets.SENDGRID_MEMBER_INVITE }}
+          envkey_SENDGRID_MEMBER_ACCEPTED_INVITE: ${{ secrets.SENDGRID_MEMBER_ACCEPTED_INVITE }}
           envkey_SENDGRID_SENDER_EMAIL: ${{ secrets.SENDGRID_SENDER_EMAIL }}
           envkey_SENDGRID_AUDIO_PRONUNCIATION_DELETION_NOTIFICATION: ${{ secrets.SENDGRID_AUDIO_PRONUNCIATION_DELETION_NOTIFICATION }}
           envkey_SENDGRID_DOCUMENT_REPORT_NOTIFICATION: ${{ secrets.SENDGRID_DOCUMENT_REPORT_NOTIFICATION }}
@@ -47,6 +50,7 @@ jobs:
           envkey_TWITTER_CLIENT_SECRET: ${{ secrets.TWITTER_CLIENT_SECRET }}
           envkey_TWITTER_CONSUMER_KEY: ${{ secrets.TWITTER_CONSUMER_KEY }}
           envkey_TWITTER_CONSUMER_SECRET: ${{ secrets.TWITTER_CONSUMER_SECRET }}
+          envkey_TWITTER_TOKEN_SECRET: ${{ secrets.TWITTER_TOKEN_SECRET }}
           envkey_TWITTER_ACCESS_TOKEN: ${{ secrets.TWITTER_ACCESS_TOKEN }}
           envkey_TWITTER_ACCESS_TOKEN_SECRET: ${{ secrets.TWITTER_ACCESS_TOKEN_SECRET }}
           envkey_AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
@@ -55,10 +59,11 @@ jobs:
           envkey_AWS_REGION: ${{ secrets.AWS_REGION }}
           envkey_STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           file_name: ./functions/.env
-      - uses: jsryudev/deploy-firebase-functions@v20.0.1
+      - name: Deploy to Production
+        run: |
+          firebase use igbo-api-admin
+          firebase deploy --project=igbo-api-admin --only functions,hosting --token $FIREBASE_TOKEN
         env:
           FIREBASE_TOKEN: ${{ secrets.PROD_TOKEN }}
-          FIREBASE_PROJECT: igbo-api-admin
-          FUNCTIONS_DIR: functions
       - name: Delete .env
         run: rm -rf ./functions/.env
