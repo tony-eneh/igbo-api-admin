@@ -121,5 +121,4 @@ const specifyAppRegion = ({ region }: { region: SupportedRegion }) =>
  * If in a frontend testing or development environment, then app will
  * be assigned to the Firebase wrapped server.
  */
-export const app_us = specifyAppRegion({ region: 'us-central1' });
-export const app_eu = specifyAppRegion({ region: 'europe-west3' });
+export const app = specifyAppRegion({ region: 'us-central1' });
