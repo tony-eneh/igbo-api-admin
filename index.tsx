@@ -80,16 +80,17 @@ export const calculateTotalAudioHours = onSchedule(
 );
 
 /* Exports project data */
-export const exportCsvData = onMessagePublished(PubSubTopic.EXPORT_DATA, async (event) => {
-  console.log(`Starting to export data: ${event.data.message.messageId}`);
-  console.log(`The message: ${event.data.message.data}`);
-  console.log(`The JSON: ${event.data.message.json}`);
-  const parsedPayload = JSON.parse(Buffer.from(event.data.message.data, 'base64').toString());
-  console.log('What is the message: ', event, parsedPayload);
-  const payload: { projectId: string; adminEmail: string } = parsedPayload;
+export const exportCsvData = onMessagePublished(
+  { topic: PubSubTopic.EXPORT_DATA, memory: '2GiB', timeoutSeconds: 1200 },
+  async (event) => {
+    console.log(`Starting to export data: ${event.data.message.messageId}`);
+    const parsedPayload = JSON.parse(Buffer.from(event.data.message.data, 'base64').toString());
+    console.log('Export payload:', event, parsedPayload);
+    const payload: { projectId: string; adminEmail: string } = parsedPayload;
 
-  await onExportData(payload);
-});
+    await onExportData(payload);
+  },
+);
 
 const specifyAppRegion = ({ region }: { region: SupportedRegion }) =>
   process.env.NODE_ENV === 'test'

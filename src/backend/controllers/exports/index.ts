@@ -112,20 +112,22 @@ const streamFiles = async ({
   prismaClient?: PrismaClient;
 }) => {
   console.log('Fetching all Example Sentences with Mongoose cursor');
-  await getExamplesHelper({ mongooseConnection, projectId, prismaClient })
-    .cursor({ batchSize: 500 })
-    .eachAsync(async (example) => {
-      const cleanedExample = cleanExample(example);
-      const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
-      const translationsPronunciations = cleanedExample.translations.flatMap((translation) =>
-        translation.pronunciations.map(({ audio }) => audio),
-      );
-      const audioPronunciationIds = sourcePronunciations.concat(translationsPronunciations);
-      // Writes Example Sentences to parquet file
-      await writeToStreamWriter({ cleanedExamples: [cleanedExample] });
-      // Places Audio Pronunciations into archive stream
-      await streamAudioPronunciations({ archiveStream, audioPronunciationIds });
-    });
+  const examplesCursor = await getExamplesHelper({ mongooseConnection, projectId, prismaClient })
+    .batchSize(500)
+    .cursor();
+  await examplesCursor.eachAsync(async (example) => {
+    const cleanedExample = cleanExample(example);
+    const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
+    const translationsPronunciations = cleanedExample.translations.flatMap((translation) =>
+      translation.pronunciations.map(({ audio }) => audio),
+    );
+    const audioPronunciationIds = sourcePronunciations.concat(translationsPronunciations);
+    // Writes Example Sentences to parquet file
+    await writeToStreamWriter({ cleanedExamples: [cleanedExample] });
+    // Places Audio Pronunciations into archive stream
+    await streamAudioPronunciations({ archiveStream, audioPronunciationIds });
+  });
+  examplesCursor.close();
 
   console.log('Created Parquet file and Audio Pronunciation and directory');
   // Places Example Sentence parquet file into archive stream
