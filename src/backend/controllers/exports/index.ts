@@ -49,9 +49,9 @@ const streamAudioPronunciations = async ({
       if (pronunciationId) {
         const params = { Bucket: bucket, Key: pronunciationId };
         try {
-          const response = await s3.getObject(params).promise();
+          const response = s3.getObject(params).createReadStream();
 
-          archiveStream.append(response.Body, { name: `data/${pronunciationId}` });
+          archiveStream.append(response, { name: `data/${pronunciationId}` });
         } catch (err) {
           console.log('Unable to fetch file:', err);
         }
@@ -85,9 +85,13 @@ const uploadTask = (passthrough: stream.PassThrough, projectId: string): Promise
     );
   });
 
-const writeToStreamWriter = async ({ cleanedExamples }: { cleanedExamples: CleanedExample[] }) => {
-  const writer = await parquet.ParquetWriter.openFile(exampleSchema, '/tmp/export.parquet');
-
+const writeToStreamWriter = async ({
+  cleanedExamples,
+  writer,
+}: {
+  cleanedExamples: CleanedExample[];
+  writer: { appendRow: (example: CleanedExample) => void; close: () => void };
+}) => {
   if (cleanedExamples.length) {
     // Adds all cleaned examples to parquet file
     await Promise.all(
@@ -96,8 +100,6 @@ const writeToStreamWriter = async ({ cleanedExamples }: { cleanedExamples: Clean
       }),
     );
   }
-
-  await writer.close();
 };
 
 const streamFiles = async ({
@@ -112,10 +114,12 @@ const streamFiles = async ({
   prismaClient?: PrismaClient;
 }) => {
   console.log('Fetching all Example Sentences with Mongoose cursor');
+  const writer = await parquet.ParquetWriter.openFile(exampleSchema, '/tmp/export.parquet');
   const examplesCursor = await getExamplesHelper({ mongooseConnection, projectId, prismaClient })
     .batchSize(500)
     .cursor();
   await examplesCursor.eachAsync(async (example) => {
+    console.log('Beginning of example', process.memoryUsage());
     const cleanedExample = cleanExample(example);
     const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
     const translationsPronunciations = cleanedExample.translations.flatMap((translation) =>
@@ -123,11 +127,14 @@ const streamFiles = async ({
     );
     const audioPronunciationIds = sourcePronunciations.concat(translationsPronunciations);
     // Writes Example Sentences to parquet file
-    await writeToStreamWriter({ cleanedExamples: [cleanedExample] });
+    await writeToStreamWriter({ cleanedExamples: [cleanedExample], writer });
     // Places Audio Pronunciations into archive stream
+    console.log('Beginning of streaming audio pronunciations', process.memoryUsage());
     await streamAudioPronunciations({ archiveStream, audioPronunciationIds });
+    console.log('End of example', process.memoryUsage());
   });
   examplesCursor.close();
+  await writer.close();
 
   console.log('Created Parquet file and Audio Pronunciation and directory');
   // Places Example Sentence parquet file into archive stream
@@ -187,9 +194,10 @@ export const onExportData = async ({
   });
 
   console.log('Streaming all files');
+  const uploadPromise = uploadTask(passthrough, projectId);
   // Stream all files to archive stream, upload to AWS S3, and create DatasetExport
   await streamFiles({ mongooseConnection, projectId, archiveStream });
-  const [destinationBucket, exportFileKey] = await uploadTask(passthrough, projectId);
+  const [destinationBucket, exportFileKey] = await uploadPromise;
   await postDatasetExportHelper({ mongooseConnection, projectId, fileName: exportFileKey });
 
   console.log('Creating download URL');
