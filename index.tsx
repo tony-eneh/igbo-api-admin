@@ -81,7 +81,7 @@ export const calculateTotalAudioHours = onSchedule(
 
 /* Exports project data */
 export const exportCsvData = onMessagePublished(
-  { topic: PubSubTopic.EXPORT_DATA, memory: '2GiB', timeoutSeconds: 1200 },
+  { topic: PubSubTopic.EXPORT_DATA, memory: '4GiB', timeoutSeconds: 1200 },
   async (event) => {
     console.log(`Starting to export data: ${event.data.message.messageId}`);
     const parsedPayload = JSON.parse(Buffer.from(event.data.message.data, 'base64').toString());
