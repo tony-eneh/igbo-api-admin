@@ -35,6 +35,7 @@ const OMIT_KEYS = [
   'twitterPollId',
   'viewableSectionIds',
   'viewableSections',
+  'crowdsourcing',
   'projectId',
 ];
 

@@ -1399,7 +1399,11 @@ export const getExampleSuggestion = async (
       const dbExampleSuggestion = await getExampleSuggestionByIdHelper({ mongooseConnection, id, projectId });
       exampleSuggestion = dbExampleSuggestion.toJSON();
     }
-    exampleSuggestion = await populateFirebaseUsers(exampleSuggestion, ['approvals', 'denials']);
+    exampleSuggestion = await populateFirebaseUsers<Interfaces.ExampleSuggestion>(exampleSuggestion, [
+      'approvals',
+      'denials',
+    ]);
+    exampleSuggestion = omit(exampleSuggestion, ['crowdsourcing']);
 
     // Resolving each speaker in source pronunciation
     exampleSuggestion.source.pronunciations = await Promise.all(
