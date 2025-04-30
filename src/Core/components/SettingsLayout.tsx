@@ -41,7 +41,13 @@ const SettingsLayout = ({
         <Divider />
         {formOptions.map(({ name, title, subtitle, defaultValue, CustomComponent }) => (
           <>
-            <HStack key={title} justifyContent="space-between" width="full">
+            <HStack
+              flexDirection={{ base: 'column', md: 'row ' }}
+              key={title}
+              alignItems="start"
+              justifyContent="space-between"
+              width="full"
+            >
               <VStack alignItems="start" flex={1}>
                 <Text fontWeight="bold">{title}</Text>
                 <Text fontSize="sm" color="gray.500">
@@ -58,7 +64,13 @@ const SettingsLayout = ({
                   }
                 />
               ) : (
-                <Input flex={1} placeholder="Full name" defaultValue={defaultValue} {...register(name)} />
+                <Input
+                  flex={1}
+                  minHeight="10"
+                  placeholder="Full name"
+                  defaultValue={defaultValue}
+                  {...register(name)}
+                />
               )}
             </HStack>
             <Divider />
