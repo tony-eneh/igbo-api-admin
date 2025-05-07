@@ -18,8 +18,6 @@ export const projectSchema = new Schema(
     languages: { type: [{ type: String, enum: Object.values(LanguageEnum) }], default: [] },
     types: { type: [{ type: String, enum: Object.values(ProjectType), default: ProjectType.UNSPECIFIED }] },
     ownerFirebaseId: { type: String, required: true, index: true },
-    // TODO: add isSelfHosted
-    // isSelfHosted: { type: Boolean, required: true, index: true },
   },
   {
     toObject: toObjectPlugin,

@@ -11,7 +11,7 @@ import {
   ModalOverlay,
   Text,
 } from '@chakra-ui/react';
-import { noop, times } from 'lodash';
+import { noop } from 'lodash';
 import React, { ReactElement, useState } from 'react';
 import { LuArrowRight } from 'react-icons/lu';
 import { OnboardingConfig } from 'src/App/managers/components/OnboardingModal/configs/ConfigInterface';
@@ -61,9 +61,9 @@ const OnboardingModal = ({
         <ModalFooter>
           <HStack width="full" justifyContent="space-between">
             <HStack gap={2}>
-              {times(onboardingConfig.length).map((_, stepIndex) => (
+              {onboardingConfig.map(({ title }, stepIndex) => (
                 <Box
-                  key={`${new Date()}`}
+                  key={title}
                   height={stepIndex === index ? '10px' : '8px'}
                   width={stepIndex === index ? '10px' : '8px'}
                   backgroundColor={stepIndex === index ? 'gray.600' : 'gray.400'}

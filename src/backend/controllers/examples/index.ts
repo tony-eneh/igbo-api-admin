@@ -198,7 +198,6 @@ export const getExample = async (
       if (!example) {
         throw new Error('No example exists with the provided id.');
       }
-      return example;
     });
     return res.send(foundExample);
   } catch (err) {

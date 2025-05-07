@@ -8,10 +8,11 @@ const { Schema, Types } = mongoose;
 export const relationalDataSourceSchema = new Schema(
   {
     title: { type: String, required: true, trim: true },
-    product: { type: String, enum: DataSourceProductType, required: true },
-    purpose: { type: String, enum: DataSourcePurposeType, required: true },
+    product: { type: String, enum: DataSourceProductType, required: true, default: DataSourceProductType.POSTGRESQL },
+    purpose: { type: String, enum: DataSourcePurposeType, required: true, default: DataSourcePurposeType.HOSTING },
     uri: { type: String, required: true },
     projectId: { type: Types.ObjectId, ref: 'Project', required: true },
+    selected: { type: Boolean, required: true, default: false },
   },
   {
     toObject: toObjectPlugin,

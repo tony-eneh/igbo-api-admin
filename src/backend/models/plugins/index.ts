@@ -22,7 +22,7 @@ export const toJSONPlugin = (schema: mongoose.Schema): void => {
 export const toObjectPlugin = {
   transform: (doc: mongoose.Document, ret: mongoose.Document): void => {
     // remove the _id and __v of every document before returning the result
-    ret.id = doc.id.toString();
+    ret.id = doc._id.toString();
     delete ret._id;
     delete ret.__v;
   },

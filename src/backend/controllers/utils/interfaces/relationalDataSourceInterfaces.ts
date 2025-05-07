@@ -10,4 +10,5 @@ export interface RelationalDataSource {
   purpose: DataSourcePurposeType;
   uri: string;
   projectId: string;
+  selected: boolean;
 }

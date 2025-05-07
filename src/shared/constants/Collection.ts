@@ -22,6 +22,8 @@ enum Collection {
   BILLING_ACCOUNTS = 'billingAccounts',
   REPORTS = 'reports',
   VIEWABLE_SECTIONS = 'viewableSections',
+  RELATIONAL_DATA_SOURCES = 'relationalDataSources',
+  OBJECT_DATA_SOURCES = 'objectDataSources',
 }
 
 export default Collection;

@@ -5,12 +5,13 @@ import DataSourcePurposeType from 'src/backend/shared/constants/DataSourcePurpos
 export interface ObjectDataSource {
   _id: Types.ObjectId;
   id: Types.ObjectId | string;
+  title: string;
   product: DataSourceProductType;
   purpose: DataSourcePurposeType;
-  uri: string;
   region: string;
   bucket: string;
   accessKey: string;
   secretAccessKey: string;
   projectId: string;
+  selected: boolean;
 }

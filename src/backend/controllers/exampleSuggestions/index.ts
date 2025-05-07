@@ -1403,7 +1403,7 @@ export const getExampleSuggestion = async (
       'approvals',
       'denials',
     ]);
-    exampleSuggestion = omit(exampleSuggestion, ['crowdsourcing']);
+    // exampleSuggestion = omit(exampleSuggestion, ['crowdsourcing']);
 
     // Resolving each speaker in source pronunciation
     exampleSuggestion.source.pronunciations = await Promise.all(

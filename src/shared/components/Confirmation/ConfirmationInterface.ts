@@ -17,6 +17,7 @@ export interface ConfirmationButtonInterface extends UpdateButtonProps {
   view: Views;
   setIsLoading?: React.Dispatch<React.SetStateAction<boolean>>;
   actionHelpers?: { [key: string]: any };
+  showToast?: boolean;
 }
 
 export interface ConfirmationInputInterface {

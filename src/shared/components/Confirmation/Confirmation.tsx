@@ -27,6 +27,7 @@ const Confirmation = ({
   view,
   setIsLoading = () => null,
   actionHelpers = {},
+  showToast = true,
 }: ConfirmationButtonInterface): ReactElement => {
   const [idValue, setIdValue] = useState('');
   const [isConfirmOpen, setIsConfirmOpen] = useState(isOpen || false);
@@ -113,13 +114,15 @@ const Confirmation = ({
       })
       .then((res = { data: { id: '' } }) => {
         const successDescription = createSuccessDescription(res?.data?.id);
-        toast({
-          title: 'Success',
-          description: successDescription,
-          status: 'success',
-          duration: 4000,
-          isClosable: true,
-        });
+        if (showToast) {
+          toast({
+            title: 'Success',
+            description: successDescription,
+            status: 'success',
+            duration: 4000,
+            isClosable: true,
+          });
+        }
         setIsLoading(false);
         if (res?.data?.id) {
           handleRedirect(res.data.id);
@@ -128,13 +131,15 @@ const Confirmation = ({
       })
       .catch((error) => {
         setIsLoading(false);
-        toast({
-          title: 'Error',
-          description: `${error?.response?.data?.error || error.message}`,
-          status: 'error',
-          duration: 4000,
-          isClosable: true,
-        });
+        if (showToast) {
+          toast({
+            title: 'Error',
+            description: `${error?.response?.data?.error || error.message}`,
+            status: 'error',
+            duration: 4000,
+            isClosable: true,
+          });
+        }
       });
   };
 

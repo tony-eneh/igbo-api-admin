@@ -1,6 +1,6 @@
-import { Response, NextFunction, RequestHandler } from 'express';
-import * as Interfaces from 'src/backend/controllers/utils/interfaces';
+import { NextFunction, RequestHandler, Response } from 'express';
 import { GET_MAIN_KEY } from 'src/backend/config';
+import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import UserRoles from '../shared/constants/UserRoles';
 
 /* Determines API permission levels based on user role */

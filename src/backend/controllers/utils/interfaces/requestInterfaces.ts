@@ -1,6 +1,8 @@
+import { PrismaClient } from '@prisma/client';
 import { Request } from 'express';
 import { UserRecord } from 'firebase-functions/v1/auth';
 import { Connection } from 'mongoose';
+import { OutgoingBillingAccount } from 'src/backend/controllers/utils/interfaces/billingAccountInterfaces';
 import { ProjectData } from 'src/backend/controllers/utils/interfaces/projectInterfaces';
 import { Suggestion } from 'src/backend/controllers/utils/interfaces/suggestionInterfaces';
 import { UserProjectPermission } from 'src/backend/controllers/utils/interfaces/userProjectPermissionInterfaces';
@@ -8,7 +10,6 @@ import { Word } from 'src/backend/controllers/utils/interfaces/wordInterfaces';
 import LeaderboardTimeRange from 'src/backend/shared/constants/LeaderboardTimeRange';
 import LeaderboardType from 'src/backend/shared/constants/LeaderboardType';
 import UserRoles from 'src/backend/shared/constants/UserRoles';
-import { PrismaClient } from '@prisma/client';
 import { ObjectDataSource } from './objectDataSourceInterfaces';
 
 export interface HandleQueries {
@@ -61,6 +62,7 @@ export interface EditorRequest extends Request {
   userProjectPermission: UserProjectPermission;
   prismaClient: PrismaClient;
   objectDataSource: ObjectDataSource;
+  billingAccount: OutgoingBillingAccount;
 }
 
 export interface SearchRegExp {

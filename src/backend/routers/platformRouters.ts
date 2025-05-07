@@ -1,6 +1,8 @@
 import express from 'express';
 import authentication from 'src/backend/middleware/authentication';
+import injectBillingAccount from 'src/backend/middleware/injectBillingAccount';
 import injectProject from 'src/backend/middleware/injectProject';
+import injectSelfHostedDataSource from 'src/backend/middleware/injectSelfHostedDataSource';
 import injectUserProjectPermission from 'src/backend/middleware/injectUserProjectPermission';
 import adminRouter from 'src/backend/routers/adminRouter';
 import apiRouter from 'src/backend/routers/apiRouter';
@@ -12,7 +14,6 @@ import mergerRouter from 'src/backend/routers/mergerRouter';
 import platformAdminRouter from 'src/backend/routers/platformAdminRouter';
 import projectsRouter from 'src/backend/routers/projectsRouter';
 import transcriberRouter from 'src/backend/routers/transcriberRouter';
-import injectSelfHostedDataSource from 'src/backend/middleware/injectSelfHostedDataSource';
 
 const platformRouters = express.Router();
 
@@ -24,7 +25,7 @@ platformRouters.use(authentication);
 platformRouters.use(projectsRouter);
 platformRouters.use(billingAccountRouter);
 
-platformRouters.use(injectProject, injectUserProjectPermission, injectSelfHostedDataSource);
+platformRouters.use(injectProject, injectUserProjectPermission, injectSelfHostedDataSource, injectBillingAccount);
 platformRouters.use(apiRouter);
 platformRouters.use(crowdsourcerRouter);
 platformRouters.use(transcriberRouter);
