@@ -2,7 +2,7 @@
 import { NextFunction, Request, Response } from 'express';
 import * as admin from 'firebase-admin';
 import { UserRecord } from 'firebase-functions/v1/auth';
-import { assign, compact, filter, merge } from 'lodash';
+import { assign, compact, filter, merge, uniqBy } from 'lodash';
 import { Connection } from 'mongoose';
 import {
   deleteUserProjectPermissionHelper,
@@ -125,17 +125,20 @@ export const getUsers = async (
     const { projectId } = req.query;
     let users = [];
 
-    const allUserProjectPermissions = (
-      await getUserProjectPermissionsByProjectHelper({
-        mongooseConnection,
-        projectId,
-        status: EntityStatus.UNSPECIFIED,
-        skip: 0,
-        limit: 10000,
-      })
-    ).map((userProjectPermission) => userProjectPermission.toJSON());
+    const allUserProjectPermissions = uniqBy(
+      (
+        await getUserProjectPermissionsByProjectHelper({
+          mongooseConnection,
+          projectId,
+          status: EntityStatus.UNSPECIFIED,
+          skip: 0,
+          limit: 10000,
+        })
+      ).map((userProjectPermission) => userProjectPermission.toJSON()),
+      'uid',
+    );
 
-    const totalUsersCount = allUserProjectPermissions.length;
+    let totalUsersCount = allUserProjectPermissions.length;
 
     // If the client is searching for a user use the following logic
     if (Object.values(filters).length || Boolean(skip)) {
@@ -149,6 +152,7 @@ export const getUsers = async (
           );
         }),
       );
+      totalUsersCount = users.length;
 
       const activeUserProjectPermissions = allUserProjectPermissions
         .filter(
