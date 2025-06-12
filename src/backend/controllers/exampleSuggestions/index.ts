@@ -38,6 +38,7 @@ import {
   prismaSearchRandomExampleSuggestionsToTranscribe,
   prismaSearchRandomExampleSuggestionsToTranslate,
   prismaSearchTotalTranslationsOnExampleSuggestionsForUser,
+  searchExampleSuggestionsUserHaReviewedQuery,
   searchRandomExampleSuggestionsToReviewTranscriptionsRegexQuery,
   searchRandomExampleSuggestionsToReviewTranslationsRegexQuery,
   searchRandomExampleSuggestionsToTranscribeRegexQuery,
@@ -933,6 +934,68 @@ export const getUserMergedExampleSuggestions = async (
       { [moment().startOf('month').format(TIMESTAMP_FORMAT)]: 0 },
     );
     return res.send({ timestampedMergedExampleSuggestions });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
+ * Gets all approvals and denials by the user for ExampleSuggestions
+ * @param req Request
+ * @param res Response
+ * @param next NextFunction
+ * @returns Map of approvals and denials for each month
+ */
+export const getUserReviews = async (req: Interfaces.EditorRequest, res: Response, next: NextFunction) => {
+  const { user, mongooseConnection, uidQuery } = await handleQueries(req);
+  const { projectId } = req.query;
+  const { prismaClient } = req;
+  const uid = uidQuery || user.uid;
+
+  const incrementCount = ({
+    exampleSuggestion: dbExampleSuggestion,
+    final,
+  }: {
+    exampleSuggestion: Interfaces.ExampleSuggestion;
+    final: { [key: string]: { approvals: number; denials: number } };
+  }) => {
+    const exampleSuggestionMonth = moment(dbExampleSuggestion.updatedAt).startOf('month').format(TIMESTAMP_FORMAT);
+    if (!final[exampleSuggestionMonth]) {
+      final[exampleSuggestionMonth] = {
+        approvals: 0,
+        denials: 0,
+      };
+    }
+    final[exampleSuggestionMonth] = {
+      approvals: final[exampleSuggestionMonth].approvals + Number(dbExampleSuggestion.approvals?.includes(uid)),
+      denials: final[exampleSuggestionMonth].denials + Number(dbExampleSuggestion.denials?.includes(uid)),
+    };
+  };
+
+  try {
+    let dbExamplesSuggestions: Interfaces.ExampleSuggestion[];
+    if (prismaClient) {
+      // @ts-ignore
+      dbExamplesSuggestions = await prismaSearchReviewedExampleSuggestionsForUser(prismaClient, uid, projectId);
+    } else {
+      const query = searchExampleSuggestionsUserHaReviewedQuery({ uid, projectId });
+      dbExamplesSuggestions = await findExampleSuggestions({
+        query,
+        limit: NO_LIMIT,
+        mongooseConnection,
+      });
+    }
+    const timestampedExampleSuggestionReviews = dbExamplesSuggestions.reduce(
+      (finalTimestampedExampleSuggestionReviews, exampleSuggestion) => {
+        incrementCount({
+          exampleSuggestion,
+          final: finalTimestampedExampleSuggestionReviews,
+        });
+        return finalTimestampedExampleSuggestionReviews;
+      },
+      { [moment().startOf('month').format(TIMESTAMP_FORMAT)]: { approvals: 0, denials: 0 } },
+    );
+    return res.send({ timestampedExampleSuggestionReviews });
   } catch (err) {
     return next(err);
   }

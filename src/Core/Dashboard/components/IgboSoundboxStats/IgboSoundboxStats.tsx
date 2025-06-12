@@ -48,13 +48,14 @@ const IgboSoundboxStats = ({ stats }: { stats: FetchedStats }): ReactElement => 
   const isIgboAPIProject = useIsIgboAPIProject();
   const showPaymentCalculations = isIgboAPIProject && hasAdminPermissions(permissions?.permissions, true);
   const [currentMonth, setCurrentMonth] = useState(moment().startOf('month').format('MMM, YYYY'));
-  const contributedStats = entries(stats || {}).flatMap(
+  const contributedStats: { totalCount: number; heading: string; description: string }[] = entries(stats || {}).flatMap(
     ([key, statInfo]: [
       StatTypes,
       (
         | FetchedStats[StatTypes.RECORDINGS]
         | FetchedStats[StatTypes.TRANSLATIONS]
         | FetchedStats[StatTypes.MERGED_EXAMPLE_SUGGESTIONS]
+        | FetchedStats[StatTypes.EXAMPLE_SUGGESTION_REVIEWS]
       ),
     ]) => {
       switch (key) {
@@ -66,8 +67,9 @@ const IgboSoundboxStats = ({ stats }: { stats: FetchedStats }): ReactElement => 
               description: 'The number of sentence audio you have recorded',
             },
             {
-              totalCount: transformBytesToTime(
-                (statInfo as FetchedStats[StatTypes.RECORDINGS]).stats[currentMonth]?.bytes || 0,
+              totalCount: parseInt(
+                transformBytesToTime((statInfo as FetchedStats[StatTypes.RECORDINGS]).stats[currentMonth]?.bytes || 0),
+                10,
               ),
               heading: 'Total audio recorded',
               description: 'The amount of time recorded',
@@ -85,6 +87,21 @@ const IgboSoundboxStats = ({ stats }: { stats: FetchedStats }): ReactElement => 
             heading: 'Finalized sentences',
             description: 'The number of sentences you have finalized',
           };
+        case StatTypes.EXAMPLE_SUGGESTION_REVIEWS:
+          return [
+            {
+              totalCount:
+                (statInfo as FetchedStats[StatTypes.EXAMPLE_SUGGESTION_REVIEWS]).stats[currentMonth]?.approvals || 0,
+              heading: 'Approved sentence drafts',
+              description: 'The number of sentence drafts you have approved',
+            },
+            {
+              totalCount:
+                (statInfo as FetchedStats[StatTypes.EXAMPLE_SUGGESTION_REVIEWS]).stats[currentMonth]?.denials || 0,
+              heading: 'Denied sentence drafts',
+              description: 'The number of sentence drafts you have denied',
+            },
+          ];
         default:
           return [];
       }

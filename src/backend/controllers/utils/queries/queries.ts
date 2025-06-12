@@ -196,6 +196,25 @@ export const searchExamplesWithoutEnoughAudioRegexQuery = (
 });
 
 /**
+ * Returns ExampleSuggestions that user has approved or denied
+ */
+export const searchExampleSuggestionsUserHaReviewedQuery = ({
+  uid,
+  projectId,
+}: {
+  uid: string;
+  projectId: string;
+}): {
+  approvals: { $in: [string] };
+  denials: { $in: [string] };
+  projectId: { $eq: Types.ObjectId };
+} => ({
+  approvals: { $in: [uid] },
+  denials: { $in: [uid] },
+  projectId: { $eq: new Types.ObjectId(projectId) },
+});
+
+/**
  * Returns ExampleSuggestion documents that don't have up to the limit of audio recordings
  * and is not a nested ExampleSuggestion
  * @param uid
@@ -1122,6 +1141,27 @@ export const prismaSearchTotalMergedExampleSuggestionsForUser = async (
   const allSuggestions = await prismaClient.examplesuggestions.findMany({
     where: {
       mergedBy: uid,
+      projectId,
+    },
+  });
+  return allSuggestions;
+};
+
+export const prismaSearchReviewedExampleSuggestionsForUser = async (
+  prismaClient: PrismaClient,
+  uid: string,
+  projectId: string,
+): Promise<any[]> => {
+  // Right now Prisma doesn't support filtering inner JSON fields for postgres
+  // https://github.com/prisma/prisma/discussions/20497
+  const allSuggestions = await prismaClient.examplesuggestions.findMany({
+    where: {
+      approvals: {
+        has: uid,
+      },
+      denials: {
+        has: uid,
+      },
       projectId,
     },
   });

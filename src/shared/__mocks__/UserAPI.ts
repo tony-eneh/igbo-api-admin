@@ -37,4 +37,6 @@ export const getUserExampleSuggestionRecordings = jest.fn();
 
 export const getUserExampleSuggestionTranslations = jest.fn();
 
+export const getUserMergedExampleSuggestions = jest.fn();
+
 export const putUserViewableSections = jest.fn();

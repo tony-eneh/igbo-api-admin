@@ -123,9 +123,7 @@ const CreateProjectSteps = (): ReactElement => {
                   className="w-full"
                   placeholder="Select a language"
                   options={compact(
-                    [{ value: 'request_language', label: 'Request a new language' }].concat(
-                      Object.values(LanguageLabels).map((value) => value.value !== LanguageEnum.UNSPECIFIED && value),
-                    ),
+                    Object.values(LanguageLabels).map((value) => value.value !== LanguageEnum.UNSPECIFIED && value),
                   )}
                 />
               )}

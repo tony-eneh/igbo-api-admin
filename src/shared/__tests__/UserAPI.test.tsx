@@ -2,6 +2,7 @@ import Collection from 'src/shared/constants/Collection';
 import {
   getUserExampleSuggestionRecordings,
   getUserExampleSuggestionTranslations,
+  getUserMergedExampleSuggestions,
   getUserProfile,
 } from 'src/shared/UserAPI';
 import * as request from '../utils/request';
@@ -37,6 +38,18 @@ describe('UserAPI', () => {
     expect(requestSpy).toHaveBeenCalledWith({
       method: 'GET',
       url: `${Collection.STATS}/users/${uid}/${Collection.EXAMPLE_SUGGESTIONS}/translated`,
+      params: { uid },
+    });
+  });
+
+  it('get user example suggestion reviews', async () => {
+    const requestSpy = jest
+      .spyOn(request, 'request')
+      .mockResolvedValue({ data: { timestampedExampleSuggestionReviews: {} } });
+    await getUserMergedExampleSuggestions(uid);
+    expect(requestSpy).toHaveBeenCalledWith({
+      method: 'GET',
+      url: `${Collection.STATS}/users/${uid}/reviews`,
       params: { uid },
     });
   });

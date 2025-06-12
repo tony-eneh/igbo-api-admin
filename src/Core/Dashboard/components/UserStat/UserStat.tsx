@@ -12,6 +12,7 @@ import {
   getUserExampleSuggestionRecordings,
   getUserExampleSuggestionTranslations,
   getUserMergedExampleSuggestions,
+  getUserReviews,
 } from 'src/shared/UserAPI';
 import IgboSoundboxStats from '../IgboSoundboxStats';
 
@@ -31,27 +32,25 @@ const UserStat = ({ user }: { user: UserProfile }): ReactElement => {
 
         await Promise.all(
           project.types.map(async (type) => {
+            if (editorRoles.includes(user.role as UserRoles)) {
+              fetchedStats.example_suggestion_reviews = {
+                stats: await getUserReviews(uid),
+              };
+              fetchedStats.merged_example_suggestions = {
+                stats: await getUserMergedExampleSuggestions(uid),
+              };
+            }
             switch (type) {
               case ProjectType.TEXT_AUDIO_ANNOTATION:
                 fetchedStats.recordings = {
                   stats: await getUserExampleSuggestionRecordings(uid),
                 };
-                if (editorRoles.includes(user.role as UserRoles)) {
-                  fetchedStats.merged_example_suggestions = {
-                    stats: await getUserMergedExampleSuggestions(uid),
-                  };
-                }
 
                 break;
               case ProjectType.TRANSLATION:
                 fetchedStats.translations = {
                   stats: await getUserExampleSuggestionTranslations(uid),
                 };
-                if (editorRoles.includes(user.role as UserRoles)) {
-                  fetchedStats.merged_example_suggestions = {
-                    stats: await getUserMergedExampleSuggestions(uid),
-                  };
-                }
 
                 break;
               default:

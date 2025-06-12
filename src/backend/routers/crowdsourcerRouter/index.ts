@@ -4,6 +4,7 @@ import {
   getUserExampleSuggestionRecordings,
   getUserExampleSuggestionTranslations,
   getUserMergedExampleSuggestions,
+  getUserReviews,
 } from 'src/backend/controllers/exampleSuggestions';
 import { getLeaderboard } from 'src/backend/controllers/leaderboard';
 import { postReport } from 'src/backend/controllers/reports';
@@ -40,6 +41,7 @@ crowdsourcerRouter.get(
   resourcePermission,
   getUserMergedExampleSuggestions,
 );
+crowdsourcerRouter.get(`/${Collection.STATS}/users/:uid/reviews`, resourcePermission, getUserReviews);
 
 // Leaderboard
 crowdsourcerRouter.get('/leaderboard', getLeaderboard);

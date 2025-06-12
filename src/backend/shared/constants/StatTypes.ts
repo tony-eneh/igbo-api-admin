@@ -21,6 +21,7 @@ enum StatTypes {
   RECORDINGS = 'recordings',
   TRANSLATIONS = 'translations',
   MERGED_EXAMPLE_SUGGESTIONS = 'merged_example_suggestions',
+  EXAMPLE_SUGGESTION_REVIEWS = 'example_suggestion_reviews',
 }
 
 export default StatTypes;
