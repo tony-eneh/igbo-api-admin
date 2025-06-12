@@ -48,7 +48,7 @@ const UserCard = ({ user }: { user: UserProfile }): ReactElement => {
   };
 
   return (
-    <Box className="flex flex-col md:flex-row items-center text-center md:text-left space-y-4 md:space-x-4 mb-4 p-6">
+    <Box className="flex flex-col md:flex-row items-center text-center md:text-left space-y-4 md:space-x-4 mb-4">
       <Avatar
         name=""
         icon={<></>}
@@ -114,7 +114,7 @@ const UserCard = ({ user }: { user: UserProfile }): ReactElement => {
                   : null}
               </HStack>
             </Text>
-            <Text>
+            <Text display="flex" justifyContent="start">
               <chakra.span mr={1} fontWeight="medium">
                 Email:
               </chakra.span>
