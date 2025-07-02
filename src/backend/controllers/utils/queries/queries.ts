@@ -205,12 +205,17 @@ export const searchExampleSuggestionsUserHaReviewedQuery = ({
   uid: string;
   projectId: string;
 }): {
-  approvals: { $in: [string] };
-  denials: { $in: [string] };
+  $or: [{ approvals: { $in: [string] } }, { denials: { $in: [string] } }];
   projectId: { $eq: Types.ObjectId };
 } => ({
-  approvals: { $in: [uid] },
-  denials: { $in: [uid] },
+  $or: [
+    {
+      approvals: { $in: [uid] },
+    },
+    {
+      denials: { $in: [uid] },
+    },
+  ],
   projectId: { $eq: new Types.ObjectId(projectId) },
 });
 
