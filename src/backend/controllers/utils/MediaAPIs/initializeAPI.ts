@@ -1,5 +1,5 @@
 import AWS from 'aws-sdk';
-import { AWS_ACCESS_KEY, AWS_SECRET_ACCESS_KEY, AWS_BUCKET, AWS_REGION } from 'src/backend/config';
+import { AWS_ACCESS_KEY, AWS_BUCKET, AWS_REGION, AWS_SECRET_ACCESS_KEY } from 'src/backend/config';
 
 const bucket = AWS_BUCKET;
 const region = AWS_REGION;
@@ -25,7 +25,7 @@ const initializeAPI = (
   mediaPath: string,
   access_key?: string,
   secret_key?: string,
-  region?: string,
+  awsRegion?: string,
   awsBucket?: string,
 ): {
   bucket: string;
@@ -44,7 +44,7 @@ const initializeAPI = (
     AWS.config.update({
       accessKeyId: access_key,
       secretAccessKey: secret_key,
-      region,
+      region: awsRegion || region,
       httpOptions: {
         timeout: 60 * 10 * 1000, // 10 minutes
       },
@@ -54,7 +54,7 @@ const initializeAPI = (
   if (!mediaPath) {
     throw new Error('Media Path is required');
   }
-  const uriPath = `https://${awsBucket || bucket}.s3.${region}.amazonaws.com/${mediaPath}`;
+  const uriPath = `https://${awsBucket || bucket}.s3.${awsRegion || region}.amazonaws.com/${mediaPath}`;
   const dummyUriPath = `https://igbo-api-test-local.com/${mediaPath}/`;
 
   return {
