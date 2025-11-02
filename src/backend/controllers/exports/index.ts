@@ -6,6 +6,7 @@ import { last } from 'lodash';
 import { Connection } from 'mongoose';
 import fs from 'node:fs';
 import stream from 'node:stream';
+import { Upload } from '@aws-sdk/lib-storage';
 import parquet from 'parquetjs';
 import { sendExportedDataset } from 'src/backend/controllers/email';
 import { getExamplesHelper } from 'src/backend/controllers/examples';
@@ -18,22 +19,21 @@ import PubSubTopic from 'src/backend/shared/constants/PubSubTopic';
 import { connectDatabase } from 'src/backend/utils/database';
 
 const { bucket, s3 } = initializeAPI('audio-pronunciations');
+// Optimized part size for massive files (50MB). Min is 5MB.
+const PART_SIZE_MB = 50;
+const PART_SIZE_BYTES = PART_SIZE_MB * 1024 * 1024;
 
-const streamParquetFile = async ({ archiveStream, projectId }: { archiveStream: any; projectId: string }) => {
+const streamParquetFile = async ({ archiveStream }: { archiveStream: any }) => {
+  const parquetPath = '/tmp/export.parquet';
+  const fileName = `${new Date().toISOString()}.parquet`;
+
   try {
-    const fileStream = fs.createReadStream('/tmp/export.parquet');
-    const fileName = `${new Date().toISOString()}.parquet`;
-    const s3Key = `projects/${projectId}/parquet/${fileName}`;
-    const params = { Bucket: bucket, Key: s3Key, Body: fileStream };
-
-    await s3.putObject(params).promise();
-    const file = await s3.getObject({ Bucket: bucket, Key: s3Key }).promise();
-
-    fs.unlink('/tmp/export.parquet', () => null);
-
-    archiveStream.append(file.Body, { name: `data/${fileName}` });
+    const fileStream = fs.createReadStream(parquetPath);
+    archiveStream.append(fileStream, { name: `data/${fileName}` });
   } catch (err) {
     console.trace('An error occurred while writing parquet file:', err.message);
+  } finally {
+    fs.unlink(parquetPath, () => null);
   }
 };
 
@@ -44,22 +44,21 @@ const streamAudioPronunciations = async ({
   archiveStream: any;
   audioPronunciationIds: string[];
 }) => {
-  await Promise.all(
-    audioPronunciationIds.map(async (pronunciationId) => {
-      if (pronunciationId) {
-        const params = { Bucket: bucket, Key: pronunciationId };
-        try {
-          const response = s3.getObject(params).createReadStream();
+  for (const pronunciationId of audioPronunciationIds) {
+    if (pronunciationId) {
+      const params = { Bucket: bucket, Key: pronunciationId };
 
-          archiveStream.append(response, { name: `data/${pronunciationId}` });
-        } catch (err) {
-          console.log('Unable to fetch file:', err);
-        }
-      } else {
-        console.log('Empty pronunciationId, skipping getting from AWS');
+      try {
+        // s3.getObject().createReadStream() returns a readable stream
+        const responseStream = s3.getObject(params).createReadStream();
+        archiveStream.append(responseStream, { name: `data/${pronunciationId}` });
+      } catch (err) {
+        console.log('Unable to fetch file:', err);
       }
-    }),
-  );
+    } else {
+      console.log('Empty pronunciationId, skipping getting from AWS');
+    }
+  }
 };
 
 /**
@@ -69,20 +68,30 @@ const streamAudioPronunciations = async ({
  * @returns Bucket and Key for zip file
  */
 const uploadTask = (passthrough: stream.PassThrough, projectId: string): Promise<[string, string]> =>
-  new Promise((resolve) => {
+  new Promise((resolve, reject) => {
     const key = `projects/${projectId}/exports/${new Date().toISOString()}.zip`;
-    s3.upload(
-      {
+    const uploader = new Upload({
+      client: s3, // The S3 client instance
+      params: {
         Bucket: bucket,
         Key: key,
         Body: passthrough,
         ContentType: 'application/zip',
       },
-      () => {
+      partSize: PART_SIZE_BYTES, // Chunk size for each part
+      queueSize: 4, // Number of concurrent part uploads
+    });
+
+    uploader
+      .done()
+      .then(() => {
         console.log('Zip uploaded:', key);
         resolve([bucket, key]);
-      },
-    );
+      })
+      .catch((err) => {
+        console.error('FATAL ERROR: S3 Multipart Upload Failed:', err);
+        reject(err);
+      });
   });
 
 const writeToStreamWriter = async ({
@@ -138,7 +147,7 @@ const streamFiles = async ({
 
   console.log('Created Parquet file and Audio Pronunciation and directory');
   // Places Example Sentence parquet file into archive stream
-  await streamParquetFile({ archiveStream, projectId });
+  await streamParquetFile({ archiveStream });
 
   archiveStream.finalize();
 };

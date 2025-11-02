@@ -13,6 +13,7 @@
   },
   "main": "index.js",
   "dependencies": {
+    "@aws-sdk/lib-storage": "^3.922.0",
     "@chakra-ui/react": "^1.6.1",
     "@emotion/react": "^11",
     "@emotion/styled": "^11",
