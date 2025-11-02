@@ -6,7 +6,7 @@ import {
   renameAudioPronunciation,
 } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
 
-jest.mock('aws-sdk');
+jest.mock('@aws-sdk/client-s3');
 jest.mock('src/backend/controllers/utils/MediaAPIs/initializeAPI');
 
 describe('AudioAPI Development', () => {

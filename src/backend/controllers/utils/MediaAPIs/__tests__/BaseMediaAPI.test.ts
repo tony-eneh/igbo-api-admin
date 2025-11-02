@@ -1,7 +1,7 @@
 import { getUploadSignature } from 'src/backend/controllers/utils/MediaAPIs/BaseMediaAPI';
 import MediaTypes from 'src/backend/shared/constants/MediaTypes';
 
-jest.mock('aws-sdk');
+jest.mock('@aws-sdk/client-s3');
 jest.mock('src/backend/controllers/utils/MediaAPIs/initializeAPI');
 
 describe('getUploadSignature', () => {

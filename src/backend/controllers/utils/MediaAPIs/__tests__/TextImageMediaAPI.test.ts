@@ -2,7 +2,7 @@ import { getTextMediaUploadSignature } from 'src/backend/controllers/utils/Media
 import MediaTypes from 'src/backend/shared/constants/MediaTypes';
 import { dropMongoDBCollections } from 'src/__tests__/shared';
 
-jest.mock('aws-sdk');
+jest.mock('@aws-sdk/client-s3');
 jest.mock('src/backend/controllers/utils/MediaAPIs/initializeAPI');
 
 describe('AudioAPI Development', () => {

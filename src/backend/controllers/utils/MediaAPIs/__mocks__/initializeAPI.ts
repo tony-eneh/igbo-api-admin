@@ -1,4 +1,4 @@
-import AWS from 'aws-sdk';
+import * as AWS from '@aws-sdk/client-s3';
 
 const bucket = 'AWS_BUCKET';
 const region = 'AWS_REGION';
@@ -7,15 +7,14 @@ const baseParams = {
   Bucket: bucket,
 };
 
-const s3 = (() => {
-  AWS.config.update({
-    accessKeyId: 'AWS_ACCESS_KEY',
-    secretAccessKey: 'AWS_SECRET_ACCESS_KEY',
+const s3 = (() =>
+  new AWS.S3({
+    credentials: {
+      accessKeyId: 'AWS_ACCESS_KEY',
+      secretAccessKey: 'AWS_SECRET_ACCESS_KEY',
+    },
     region,
-  });
-
-  return new AWS.S3();
-})();
+  }))();
 
 const initializeAPI = (
   mediaPath: string,

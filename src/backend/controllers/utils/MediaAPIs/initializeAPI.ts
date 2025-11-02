@@ -1,4 +1,4 @@
-import AWS from 'aws-sdk';
+import * as AWS from '@aws-sdk/client-s3';
 import { AWS_ACCESS_KEY, AWS_BUCKET, AWS_REGION, AWS_SECRET_ACCESS_KEY } from 'src/backend/config';
 
 const bucket = AWS_BUCKET;
@@ -7,19 +7,6 @@ const region = AWS_REGION;
 const baseParams = {
   Bucket: bucket,
 };
-
-let s3 = (() => {
-  AWS.config.update({
-    accessKeyId: AWS_ACCESS_KEY,
-    secretAccessKey: AWS_SECRET_ACCESS_KEY,
-    region,
-    httpOptions: {
-      timeout: 60 * 10 * 1000, // 10 minutes
-    },
-  });
-
-  return new AWS.S3();
-})();
 
 const initializeAPI = (
   mediaPath: string,
@@ -38,18 +25,24 @@ const initializeAPI = (
   };
   s3: AWS.S3;
 } => {
+  let s3 = new AWS.S3({
+    credentials: {
+      accessKeyId: AWS_ACCESS_KEY,
+      secretAccessKey: AWS_SECRET_ACCESS_KEY,
+    },
+    region,
+  });
+
   if (access_key) {
     // If self-hosted, re-initialize s3 with new config options
     baseParams.Bucket = awsBucket;
-    AWS.config.update({
-      accessKeyId: access_key,
-      secretAccessKey: secret_key,
-      region: awsRegion || region,
-      httpOptions: {
-        timeout: 60 * 10 * 1000, // 10 minutes
+    s3 = new AWS.S3({
+      credentials: {
+        accessKeyId: access_key,
+        secretAccessKey: secret_key,
       },
+      region: awsRegion || region,
     });
-    s3 = new AWS.S3();
   }
   if (!mediaPath) {
     throw new Error('Media Path is required');

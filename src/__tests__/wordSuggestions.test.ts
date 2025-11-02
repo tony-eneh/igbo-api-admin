@@ -33,7 +33,7 @@ import { WORD_SUGGESTION_KEYS, INVALID_ID, AUTH_TOKEN } from './shared/constants
 import { expectUniqSetsOfResponses, expectArrayIsInOrder } from './shared/utils';
 import SortingDirections from '../backend/shared/constants/sortingDirections';
 
-jest.unmock('aws-sdk');
+jest.unmock('@aws-sdk/client-s3');
 jest.unmock('src/backend/controllers/utils/MediaAPIs/initializeAPI');
 jest.unmock('src/backend/controllers/utils/MediaAPIs/utils');
 
@@ -48,7 +48,7 @@ describe('MongoDB Word Suggestions', () => {
       AWS_SECRET_ACCESS_KEY: 'test_secret_access_key',
     }));
     jest.unmock('src/backend/controllers/utils/MediaAPIs/initializeAPI');
-    jest.unmock('aws-sdk');
+    jest.unmock('@aws-sdk/client-s3');
   });
 
   beforeEach(async () => {

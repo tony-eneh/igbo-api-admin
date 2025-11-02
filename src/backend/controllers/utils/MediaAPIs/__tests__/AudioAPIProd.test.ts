@@ -5,7 +5,7 @@ import AudioEventType from 'src/backend/shared/constants/AudioEventType';
 
 const { copyAudioPronunciation, createAudioPronunciation, deleteAudioPronunciation, renameAudioPronunciation } =
   AudioAPI;
-jest.mock('aws-sdk');
+jest.mock('@aws-sdk/client-s3');
 jest.mock('src/backend/controllers/utils/MediaAPIs/initializeAPI');
 jest.mock('src/backend/config', () => ({
   isAWSProduction: true,

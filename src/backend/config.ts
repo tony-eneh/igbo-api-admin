@@ -46,7 +46,7 @@ export const NKOWAOKWU_FROM_EMAIL =
 export const AWS_ACCESS_KEY = defineString('AWS_ACCESS_KEY').value();
 export const AWS_SECRET_ACCESS_KEY = defineString('AWS_SECRET_ACCESS_KEY').value();
 export const AWS_BUCKET = defineString('AWS_BUCKET').value();
-export const AWS_REGION = defineString('AWS_REGION').value();
+export const AWS_REGION = 'us-east-2';
 
 export const EXPRESS_PORT = 5002;
 
