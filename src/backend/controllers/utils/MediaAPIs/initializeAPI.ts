@@ -10,7 +10,6 @@ const baseParams = {
 
 let s3 = (() => {
   AWS.config.update({
-    correctClockSkew: true,
     accessKeyId: AWS_ACCESS_KEY,
     secretAccessKey: AWS_SECRET_ACCESS_KEY,
     region,
@@ -43,7 +42,6 @@ const initializeAPI = (
     // If self-hosted, re-initialize s3 with new config options
     baseParams.Bucket = awsBucket;
     AWS.config.update({
-      correctClockSkew: true,
       accessKeyId: access_key,
       secretAccessKey: secret_key,
       region: awsRegion || region,
