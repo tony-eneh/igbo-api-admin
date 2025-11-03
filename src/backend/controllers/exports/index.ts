@@ -144,7 +144,7 @@ const streamFiles = async ({
   // Set to collect unique audio IDs for true deduplication and concurrency
   const uniqueAudioPronunciationIds = new Set<string>();
 
-  await examplesCursor.eachAsync(async (example) => {
+  await examplesCursor.eachAsync(async (example, index) => {
     const cleanedExample = cleanExample(example);
 
     const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
@@ -162,6 +162,7 @@ const streamFiles = async ({
         uniqueAudioPronunciationIds.add(id);
       }
     });
+    console.log(`Fetched a total of ${audioPronunciationIds.length} audio pronunciations in batch #${index + 1}.`);
   });
   examplesCursor.close();
   await writer.close();
