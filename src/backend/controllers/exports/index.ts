@@ -130,6 +130,10 @@ const streamFiles = async ({
   const parquetPassthrough = new stream.PassThrough();
   const parquetFileName = `${new Date().toISOString()}.parquet`;
 
+  // Adding close method on PassThrough to satisfy parquet.ParquetWriter.openStream.close
+  // @ts-expect-error
+  parquetPassthrough.close = () => parquetPassthrough.end();
+
   archiveStream.append(parquetPassthrough, { name: `data/${parquetFileName}` });
 
   const writer = await parquet.ParquetWriter.openStream(exampleSchema, parquetPassthrough);
