@@ -144,7 +144,7 @@ const streamFiles = async ({
   // Set to collect unique audio IDs for true deduplication and concurrency
   const uniqueAudioPronunciationIds = new Set<string>();
 
-  await examplesCursor.eachAsync(async (example, index) => {
+  await examplesCursor.eachAsync(async (example) => {
     const cleanedExample = cleanExample(example);
 
     const sourcePronunciations = cleanedExample.source.pronunciations.map(({ audio }) => audio);
@@ -162,9 +162,11 @@ const streamFiles = async ({
         uniqueAudioPronunciationIds.add(id);
       }
     });
-    console.log(`Fetched a total of ${audioPronunciationIds.length} audio pronunciations in batch #${index + 1}.`);
   });
+  console.log(`Fetched a total of ${uniqueAudioPronunciationIds.size} Audio Pronunciaiton IDs.`);
+  console.log('Closing `exampleCursor`.');
   examplesCursor.close();
+  console.log('Closing `writer`.');
   await writer.close();
 
   console.log('Completed Parquet stream write and collected unique Audio Pronunciation IDs.');
