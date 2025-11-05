@@ -167,7 +167,7 @@ const streamFiles = async ({
   console.log('Closing `exampleCursor`.');
   examplesCursor.close();
   console.log('Closing `writer`.');
-  await writer.close();
+  writer.close();
 
   console.log('Completed Parquet stream write and collected unique Audio Pronunciation IDs.');
 
