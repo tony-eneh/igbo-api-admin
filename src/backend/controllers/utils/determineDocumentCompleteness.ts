@@ -41,6 +41,9 @@ export default async (
     return resolve(pronunciation?.startsWith('https://'));
   });
 
+  // Archived example sentences are no longer used, so they shouldn't count towards a word's completeness
+  const activeExamples = Array.isArray(examples) ? examples.filter((example) => !example?.archived) : examples;
+
   const sufficientWordRequirements = compact([
     !word && 'The headword is needed',
     !word.normalize('NFD').match(/(?!\u0323)[\u0300-\u036f]/g) &&
@@ -51,7 +54,7 @@ export default async (
       definitions.some(({ definitions }) => !definitions.length) &&
       'At least one definition is needed',
     Array.isArray(definitions) && !definitions.length && 'At least one definition is needed',
-    Array.isArray(examples) && !examples?.length && 'At least one example sentence is needed',
+    Array.isArray(activeExamples) && !activeExamples.length && 'At least one example sentence is needed',
     (!pronunciation || (!skipAudioCheck && !isAudioAvailable)) && 'An audio pronunciation is needed',
     !isStandardIgbo && 'The headword needs to be marked as Standard Igbo',
   ]);
@@ -71,8 +74,8 @@ export default async (
     )
       ? 'All verb tenses are needed'
       : null,
-    Array.isArray(examples) &&
-      examples.some(
+    Array.isArray(activeExamples) &&
+      activeExamples.some(
         ({ pronunciations }) =>
           Array.isArray(pronunciations) &&
           (!pronunciations.length || pronunciations.some((pronunciation) => !pronunciation?.audio)),

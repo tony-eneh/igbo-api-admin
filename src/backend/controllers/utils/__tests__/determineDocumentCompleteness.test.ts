@@ -63,6 +63,29 @@ describe('determineDocumentCompleteness', () => {
     const result = await determineDocumentCompleteness(testWord);
     expect(result.completeWordRequirements).toHaveLength(1);
   });
+  it('ignores archived example sentences without pronunciations', async () => {
+    const testWord = cloneDeep(word);
+    testWord.stems = ['first stem'];
+    testWord.relatedTerms = ['first related term'];
+    (testWord.examples as Record<string, unknown>[]).push({
+      igbo: 'archived igbo',
+      english: 'archived english',
+      pronunciations: [],
+      archived: true,
+    });
+
+    // @ts-expect-error
+    const result = await determineDocumentCompleteness(testWord);
+    expect(result.completeWordRequirements).toHaveLength(0);
+  });
+  it('requires a non-archived example sentence', async () => {
+    const testWord = cloneDeep(word);
+    (testWord as Record<string, unknown>).examples = [{ ...testWord.examples[0], archived: true }];
+
+    // @ts-expect-error
+    const result = await determineDocumentCompleteness(testWord);
+    expect(result.sufficientWordRequirements).toContain('At least one example sentence is needed');
+  });
   it('determines word should be revisited', async () => {
     const testWord = cloneDeep(word);
     testWord.attributes.isComplete = true;
