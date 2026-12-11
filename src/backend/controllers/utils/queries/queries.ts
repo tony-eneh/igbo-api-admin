@@ -1152,6 +1152,24 @@ export const prismaSearchTotalMergedExampleSuggestionsForUser = async (
   return allSuggestions;
 };
 
+/**
+ * Prisma filter for Example Suggestions that the user has either approved or denied.
+ * A user can't both approve and deny the same suggestion, so these conditions must be OR'd.
+ * @param uid User id
+ * @param projectId Project id
+ * @returns Prisma where clause
+ */
+export const prismaReviewedExampleSuggestionsForUserWhere = (
+  uid: string,
+  projectId: string,
+): {
+  OR: [{ approvals: { has: string } }, { denials: { has: string } }];
+  projectId: string;
+} => ({
+  OR: [{ approvals: { has: uid } }, { denials: { has: uid } }],
+  projectId,
+});
+
 export const prismaSearchReviewedExampleSuggestionsForUser = async (
   prismaClient: PrismaClient,
   uid: string,
@@ -1160,15 +1178,7 @@ export const prismaSearchReviewedExampleSuggestionsForUser = async (
   // Right now Prisma doesn't support filtering inner JSON fields for postgres
   // https://github.com/prisma/prisma/discussions/20497
   const allSuggestions = await prismaClient.examplesuggestions.findMany({
-    where: {
-      approvals: {
-        has: uid,
-      },
-      denials: {
-        has: uid,
-      },
-      projectId,
-    },
+    where: prismaReviewedExampleSuggestionsForUserWhere(uid, projectId),
   });
   return allSuggestions;
 };

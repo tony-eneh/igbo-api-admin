@@ -4,6 +4,7 @@ import {
   bodyQuery,
   fullTextSearchQuery,
   generateSearchFilters,
+  prismaReviewedExampleSuggestionsForUserWhere,
   searchCorpusTextSearch,
   searchIgboTextSearch,
   searchPreExistingCorpusSuggestionsRegexQuery,
@@ -265,6 +266,14 @@ describe('queries', () => {
     expect(query).toStrictEqual({
       ...fullTextSearchQuery(igbo, regex),
       projectId: { $eq: projectId },
+    });
+  });
+
+  it('prismaReviewedExampleSuggestionsForUserWhere - matches approvals or denials', () => {
+    const where = prismaReviewedExampleSuggestionsForUserWhere(uid, projectId);
+    expect(where).toStrictEqual({
+      OR: [{ approvals: { has: uid } }, { denials: { has: uid } }],
+      projectId,
     });
   });
 
