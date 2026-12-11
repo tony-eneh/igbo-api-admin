@@ -7,6 +7,7 @@ import createExampleFromSuggestion from 'src/backend/controllers/examples/helper
 import findExampleById, { prismaFindExampleById } from 'src/backend/controllers/examples/helpers/findExampleById';
 import { prismaFindExampleSuggestionById } from 'src/backend/controllers/exampleSuggestions/helpers/findExampleSuggestionById';
 import getExampleSuggestionByIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/getExampleSuggestionByIdHelper';
+import shouldEmailExampleSuggestionAuthor from 'src/backend/controllers/exampleSuggestions/helpers/shouldEmailExampleSuggestionAuthor';
 import unmergeLatestMergedExampleSuggestionByExampleIdHelper from 'src/backend/controllers/exampleSuggestions/helpers/unmergeLatestMergedExampleSuggestionByExampleIdHelper';
 import * as Interfaces from 'src/backend/controllers/utils/interfaces';
 import { deleteAudioPronunciation } from 'src/backend/controllers/utils/MediaAPIs/AudioAPI';
@@ -21,6 +22,7 @@ import { exampleSchema } from 'src/backend/models/Example';
 import { exampleSuggestionSchema } from 'src/backend/models/ExampleSuggestion';
 import { wordSchema } from 'src/backend/models/Word';
 import SentenceTypeEnum from 'src/backend/shared/constants/SentenceTypeEnum';
+import SuggestionSourceEnum from 'src/backend/shared/constants/SuggestionSourceEnum';
 import SuggestionTypeEnum from 'src/backend/shared/constants/SuggestionTypeEnum';
 import { getPronunciationId, isPronunciationMp3 } from 'src/backend/shared/utils/splitAudioUrl';
 import { sendMergedEmail } from '../email';
@@ -298,12 +300,14 @@ const handleSendingMergedEmail = async (
     authorEmail: string;
     word: Interfaces.WordData;
     associatedWords: string[];
+    origin?: SuggestionSourceEnum;
   },
   mongooseConnection,
 ): Promise<void> => {
   try {
     const Word = mongooseConnection.model('Word', wordSchema);
-    if (result.authorEmail) {
+    // Only authors of example suggestions from Nkọwa okwu get merged emails
+    if (result.authorEmail && shouldEmailExampleSuggestionAuthor(result)) {
       const word: Document<Interfaces.Word> | Record<string, unknown> = result.associatedWords[0]
         ? await Word.findById(result.associatedWords[0])
         : {};
@@ -347,6 +351,7 @@ export const mergeExample = async (
         authorEmail: exampleSuggestion.authorEmail,
         authorId: exampleSuggestion.authorId,
         editorsNotes: exampleSuggestion.editorsNotes,
+        origin: exampleSuggestion.origin,
       },
       mongooseConnection,
     );
