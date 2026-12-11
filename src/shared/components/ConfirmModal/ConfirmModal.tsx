@@ -40,6 +40,14 @@ const ConfirmModal = ({
   const ContainerFooter = useBreakpointValue({ base: DrawerFooter, md: AlertDialogFooter });
   const cancelRef = useRef();
 
+  /* Lets power users confirm with Cmd+Enter (macOS) or Ctrl+Enter (Windows/Linux) */
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !isDisabled && !isConfirming) {
+      e.preventDefault();
+      onConfirm();
+    }
+  };
+
   return (
     <ContainerComponent
       closeOnEsc={false}
@@ -61,6 +69,8 @@ const ConfirmModal = ({
         right={isMobile ? '250px' : undefined}
         opacity={isOpen ? '1 !important' : 0}
         style={{ left: 'auto !important' }}
+        onKeyDown={handleKeyDown}
+        data-test="confirm-modal-content"
       >
         <ContainerHeader fontSize="lg" fontWeight="bold">
           {title}
