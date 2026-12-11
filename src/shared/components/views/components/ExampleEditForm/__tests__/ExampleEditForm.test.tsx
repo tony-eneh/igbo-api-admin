@@ -1,15 +1,16 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react';
+import { render, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { last } from 'lodash';
 import TestContext from 'src/__tests__/components/TestContext';
 import Collections from 'src/shared/constants/Collection';
 import Views from 'src/shared/constants/Views';
+import { getExampleTranscriptionFeedback } from 'src/shared/API';
 import ExampleEditForm from '../ExampleEditForm';
 
 describe('Example Edit', () => {
   beforeEach(() => {
-    document.getElementsByTagName('html')[0].innerHTML = '';
+    (getExampleTranscriptionFeedback as jest.Mock).mockClear();
   });
   it('render example edit form', async () => {
     const { findByText } = render(
@@ -27,6 +28,36 @@ describe('Example Edit', () => {
     await findByText('Nsịbịdị');
     await findByText('Associated Words');
     await findByText("Editor's Comments");
+  });
+
+  it('fetches transcription feedback for an existing example suggestion', async () => {
+    const { findByTestId } = render(
+      <TestContext view={Views.EDIT} resource={Collections.EXAMPLE_SUGGESTIONS} record={{ id: '123' }}>
+        <ExampleEditForm />
+      </TestContext>,
+    );
+    await findByTestId('example-submit-button');
+    await waitFor(() => expect(getExampleTranscriptionFeedback).toHaveBeenCalledWith('123'));
+  });
+
+  it('does not fetch transcription feedback when creating an example suggestion', async () => {
+    const { findByTestId } = render(
+      <TestContext view={Views.CREATE} resource={Collections.EXAMPLE_SUGGESTIONS} record={{ id: '' }}>
+        <ExampleEditForm />
+      </TestContext>,
+    );
+    await findByTestId('example-submit-button');
+    expect(getExampleTranscriptionFeedback).not.toHaveBeenCalled();
+  });
+
+  it('does not fetch transcription feedback when creating a suggestion from an example', async () => {
+    const { findByTestId } = render(
+      <TestContext view={Views.CREATE} resource={Collections.EXAMPLE_SUGGESTIONS} record={{ id: '456' }}>
+        <ExampleEditForm />
+      </TestContext>,
+    );
+    await findByTestId('example-submit-button');
+    expect(getExampleTranscriptionFeedback).not.toHaveBeenCalled();
   });
 
   it('add an associated word to word suggestion', async () => {

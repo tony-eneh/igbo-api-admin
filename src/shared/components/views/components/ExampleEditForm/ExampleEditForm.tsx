@@ -81,8 +81,12 @@ const ExampleEditForm = ({
         setOriginalRecord(await getExample(record.originalExampleId));
       }
 
-      const exampleTranscriptionFeedbackRecord = await getExampleTranscriptionFeedback(`${record.id}`);
-      setExampleTranscriptionFeedback(exampleTranscriptionFeedbackRecord);
+      // Transcription feedback is keyed by an existing Example Suggestion id, which doesn't exist yet
+      // while creating a new suggestion (record.id is either undefined or the original Example's id)
+      if (view !== View.CREATE && record.id) {
+        const exampleTranscriptionFeedbackRecord = await getExampleTranscriptionFeedback(`${record.id}`);
+        setExampleTranscriptionFeedback(exampleTranscriptionFeedbackRecord);
+      }
     })();
   }, []);
 
